@@ -1,7 +1,17 @@
 name: Publish
 
 on:
+  # 合入 main 后自动发布：版本的 bump 由 release.yml 的「version packages」PR 完成，
+  # 那个 PR 合入 main 时触发本工作流；普通的代码合入则跑一次 changeset publish，
+  # 没有未发布版本时 changesets 会输出 "No unpublished projects to publish." 并正常退出。
+  push:
+    branches: [main]
   workflow_dispatch:
+
+# 串行化：避免两次 main 推送同时 publish 造成并发写 npm / 重复建 tag。
+concurrency:
+  group: publish-${{ github.repository }}-main
+  cancel-in-progress: false
 
 permissions:
   contents: write
