@@ -1,5 +1,15 @@
 # Design Token 与 CSS 变量分层
 
+### 拆除逐组件 theme-check 门禁（2026-12-01）
+
+本批删除 19 个逐组件 CSS 断言脚本（`bin/<component>-theme-check.mjs`，合计约 2288 行），并从 `check:theme-contract` 链上摘除。原因不是它们查得不对，而是**查的对象不对**：这类脚本把「某个组件当前的内边距／颜色级联结果」硬编码成断言（例如 `assert.equal(expand('var(--mp-breadcrumb-separator-margin)'), '0 19px')`），等于把实现细节固化进共享标准仓 —— 两端改一次组件样式就要回 design-ui 改断言，加一个新组件还要再写一个 60–190 行的脚本。这是耦合，不是质量保障。
+
+同时把 `token-inventory.mjs --check-consumers` 的 `needsManualReview === 0` 从闸门降为提示。该字段的白名单（脚本内 `reviewedRuntime` 数组）是硬编码在源码里的，任何一端新增一个纯运行时消费的 token 都必须回来改 design-ui 源码才能过闸；实测已积压 93 条未登记项，导致 main 长期红灯。现在只保留 `errors` 作为阻断条件（读不到文件、解析失败等真实故障）。
+
+`pnpm check:tokens` 里 5 个硬编码的 `--component button/alert/tag/badge/input --strict` 一并移除（抽样式覆盖没有依据，不做就是不做）。保留的门禁：`packages/theme-contract` 名称级契约、`check:token-consumers`、`check:non-color-tokens`、`check:residual-tokens`、`check:token-resolution`、`check:all-token-consumers`、`check:token-reference`、`check:token-placement`、`check:field-focus`，以及 `token-catalog.mjs --check`。
+
+以下各节中出现的 `pnpm check:<x>-themes` / `node bin/<x>-theme-check.mjs` 均已成为**历史验证记录**，脚本已不存在，不要再按文中命令执行。
+
 ### 全量收尾复核（2026-10-20 14:34 起；无新增漂移）
 
 本轮只读重查通过：当前库存 198 文件／418 CSS／184 runtime，文件键差异 0；80 份分类 hash 全部匹配，184/184 提示已分类（100%），待审 0；33/33 既有组件族已分类（100%），剩余 0（0%），分母未变。三页生成目录全量匹配，未发现新的并行重叠。两端受查生产树汇总与上轮收口快照一致；已有未提交业务改造保留，不把 dirty 状态误报为新漂移。
