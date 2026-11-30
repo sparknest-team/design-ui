@@ -1,10 +1,21 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isBlock,
+  isForOfStatement,
+  isIfStatement,
+  isImportDeclaration,
+  isNamedImports,
+  isParenthesizedExpression,
+  isReturnStatement,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
+const api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(resolve(root, 'cedar-design-web/packages/ui/package.json'))
 const { parse, compileTemplate } = require('@vue/compiler-sfc')
@@ -56,75 +67,91 @@ function normalize(source) {
     .replace(/\bDirection\b/g, 'Orientation')
 }
 function tokens(source) {
-  const ast = ts.createSourceFile('contract.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  const visit = (node) => {
-    if (ts.isReturnStatement(node) && !node.expression) return [node.kind]
-    // ESLint adds braces around a single non-declaring statement; no lexical scope is introduced.
-    if (
-      ts.isBlock(node) &&
-      node.statements.length === 1 &&
-      [
-        ts.SyntaxKind.ExpressionStatement,
-        ts.SyntaxKind.ReturnStatement,
-        ts.SyntaxKind.ThrowStatement,
-        ts.SyntaxKind.BreakStatement,
-        ts.SyntaxKind.ContinueStatement,
-      ].includes(node.statements[0].kind) &&
-      ts.isIfStatement(node.parent)
-    )
-      return visit(node.statements[0])
-    if ([ts.SyntaxKind.CommaToken, ts.SyntaxKind.SemicolonToken, ts.SyntaxKind.EndOfFileToken].includes(node.kind))
-      return undefined
-    if (ts.isParenthesizedExpression(node)) return visit(node.expression)
-    if (ts.isBlock(node) && node.statements.length === 1 && ts.isForOfStatement(node.parent))
-      return visit(node.statements[0])
-    const children = []
-    ts.forEachChild(node, (child) => {
-      const value = visit(child)
-      if (value !== undefined) children.push(value)
-    })
-    if (children.length) return [node.kind, children]
-    if (ts.isBlock(node)) return [node.kind, []]
-    return [node.kind, typeof node.text === 'string' ? node.text : node.getText(ast)]
+  const astLease = api.createSourceFile('contract.ts', source, { scriptKind: ScriptKind.TS })
+  try {
+    const ast = astLease.sourceFile
+    const visit = (node) => {
+      if (isReturnStatement(node) && !node.expression) return [node.kind]
+      // ESLint adds braces around a single non-declaring statement; no lexical scope is introduced.
+      if (
+        isBlock(node) &&
+        node.statements.length === 1 &&
+        [
+          SyntaxKind.ExpressionStatement,
+          SyntaxKind.ReturnStatement,
+          SyntaxKind.ThrowStatement,
+          SyntaxKind.BreakStatement,
+          SyntaxKind.ContinueStatement,
+        ].includes(node.statements[0].kind) &&
+        node.parent &&
+        isIfStatement(node.parent)
+      )
+        return visit(node.statements[0])
+      if ([SyntaxKind.CommaToken, SyntaxKind.SemicolonToken, SyntaxKind.EndOfFileToken].includes(node.kind))
+        return undefined
+      if (isParenthesizedExpression(node)) return visit(node.expression)
+      if (isBlock(node) && node.statements.length === 1 && node.parent && isForOfStatement(node.parent))
+        return visit(node.statements[0])
+      const children = []
+      node.forEachChild((child) => {
+        const value = visit(child)
+        if (value !== undefined) children.push(value)
+      })
+      if (children.length) return [node.kind, children]
+      if (isBlock(node)) return [node.kind, []]
+      return [node.kind, typeof node.text === 'string' ? node.text : node.getText(ast)]
+    }
+    return JSON.stringify(visit(ast))
+  } finally {
+    astLease.dispose()
   }
-  return JSON.stringify(visit(ast))
 }
 function script(source) {
   source = normalize(source)
-  const ast = ts.createSourceFile('contract.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  assert.equal(ast.parseDiagnostics.length, 0, 'TypeScript syntax must parse')
-  const imports = []
-  const statements = []
-  for (const node of ast.statements) {
-    if (ts.isImportDeclaration(node)) {
-      // Only the known public import differs; runtime string values remain strict.
-      const localImports = {
-        '@cedar-design/ui-vue': '@maple-design/ui-vue',
-        '../_utils/empty-value': '../utils/empty-value',
-      }
-      const path = localImports[node.moduleSpecifier.text] ?? node.moduleSpecifier.text
-      const clause = node.importClause
-      if (!clause) imports.push([path, 'side-effect'])
-      else {
-        const type = clause.isTypeOnly ? 'type' : 'value'
-        if (clause.name) imports.push([path, type, 'default', clause.name.text])
-        const named = clause.namedBindings
-        if (named && ts.isNamedImports(named)) {
-          for (const entry of named.elements)
-            imports.push([
-              path,
-              entry.isTypeOnly ? 'type' : type,
-              entry.propertyName?.text || entry.name.text,
-              entry.name.text,
-            ])
-        } else if (named) imports.push([path, type, '*', named.name.text])
-      }
-    } else statements.push(node.getText(ast))
+  const filename = resolve('contract.ts')
+  const snapshot = api.createSnapshot({
+    fileSystem: { kind: 'full', files: { [filename]: source } },
+    createPrograms: [{ rootFiles: [filename], compilerOptions: { noLib: true, noResolve: true, types: [] } }],
+  })
+  try {
+    const [program] = snapshot.operation.createdPrograms
+    assert.equal(program.getSyntacticDiagnostics().length, 0, 'TypeScript syntax must parse')
+    const ast = program.getSourceFile(filename)
+    const imports = []
+    const statements = []
+    for (const node of ast.statements) {
+      if (isImportDeclaration(node)) {
+        // Only the known public import differs; runtime string values remain strict.
+        const localImports = {
+          '@cedar-design/ui-vue': '@maple-design/ui-vue',
+          '../_utils/empty-value': '../utils/empty-value',
+        }
+        const path = localImports[node.moduleSpecifier.text] ?? node.moduleSpecifier.text
+        const clause = node.importClause
+        if (!clause) imports.push([path, 'side-effect'])
+        else {
+          const type = clause.phaseModifier === SyntaxKind.TypeKeyword ? 'type' : 'value'
+          if (clause.name) imports.push([path, type, 'default', clause.name.text])
+          const named = clause.namedBindings
+          if (named && isNamedImports(named)) {
+            for (const entry of named.elements)
+              imports.push([
+                path,
+                entry.isTypeOnly ? 'type' : type,
+                entry.propertyName?.text || entry.name.text,
+                entry.name.text,
+              ])
+          } else if (named) imports.push([path, type, '*', named.name.text])
+        }
+      } else statements.push(node.getText(ast))
+    }
+    return (
+      JSON.stringify(imports.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))) +
+      tokens(statements.join('\n'))
+    )
+  } finally {
+    snapshot.dispose()
   }
-  return (
-    JSON.stringify(imports.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))) +
-    tokens(statements.join('\n'))
-  )
 }
 export function canonical(source, file) {
   source = normalize(source)

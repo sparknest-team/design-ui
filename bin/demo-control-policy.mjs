@@ -1,9 +1,26 @@
-import ts from 'typescript-js'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isArrayLiteralExpression,
+  isAsExpression,
+  isCallExpression,
+  isIdentifier,
+  isNumericLiteral,
+  isObjectLiteralExpression,
+  isParenthesizedExpression,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isSatisfiesExpression,
+  isSpreadElement,
+  isStringLiteral,
+  isVariableDeclaration,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
+const api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(path.join(root, 'cedar-design-web/packages/ui/package.json'))
 const { parse } = require('@vue/compiler-sfc')
@@ -13,53 +30,62 @@ const configurationNames =
 const attribute = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 
 function evaluateStatic(script) {
-  const ast = ts.createSourceFile('demo.ts', script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  const values = new Map()
-  function collect(node) {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) values.set(node.name.text, node.initializer)
-    ts.forEachChild(node, collect)
-  }
-  collect(ast)
-  function value(node, seen = new Set()) {
-    if (!node) return undefined
-    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))
-      return value(node.expression, seen)
-    if (ts.isArrayLiteralExpression(node))
-      return node.elements.some(ts.isSpreadElement) ? undefined : node.elements.map((item) => value(item, seen))
-    if (ts.isObjectLiteralExpression(node))
-      return Object.fromEntries(
-        node.properties.filter(ts.isPropertyAssignment).map((p) => [p.name.text, value(p.initializer, seen)]),
-      )
-    if (ts.isStringLiteral(node)) return node.text
-    if (ts.isNumericLiteral(node)) return Number(node.text)
-    if (node.kind === ts.SyntaxKind.TrueKeyword) return true
-    if (node.kind === ts.SyntaxKind.FalseKeyword) return false
-    if (ts.isIdentifier(node))
-      return seen.has(node.text) ? undefined : value(values.get(node.text), new Set(seen).add(node.text))
-    if (ts.isCallExpression(node)) {
-      if (ts.isIdentifier(node.expression) && ['ref', 'reactive', '__demoReactive'].includes(node.expression.text))
-        return value(node.arguments[0], seen)
-      if (ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'map')
-        return value(node.expression.expression, seen)
-      if (
-        ts.isPropertyAccessExpression(node.expression) &&
-        node.expression.expression.getText(ast) === 'Object' &&
-        node.expression.name.text === 'keys'
-      ) {
-        const object = value(node.arguments[0], seen)
-        return object && Object.keys(object)
-      }
+  const astLease = api.createSourceFile('demo.ts', script, { scriptKind: ScriptKind.TS })
+  try {
+    const ast = astLease.sourceFile
+    const values = new Map()
+    function collect(node) {
+      if (isVariableDeclaration(node) && isIdentifier(node.name)) values.set(node.name.text, node.initializer)
+      node.forEachChild(collect)
     }
-    return undefined
-  }
-  return (expression) => {
-    try {
-      const node = ts.createSourceFile('expression.ts', `const v=(${expression})`, ts.ScriptTarget.Latest, true)
-        .statements[0].declarationList.declarations[0].initializer
-      return value(node)
-    } catch {
+    collect(ast)
+    function value(node, seen = new Set()) {
+      if (!node) return undefined
+      if (isParenthesizedExpression(node) || isAsExpression(node) || isSatisfiesExpression(node))
+        return value(node.expression, seen)
+      if (isArrayLiteralExpression(node))
+        return node.elements.some(isSpreadElement) ? undefined : node.elements.map((item) => value(item, seen))
+      if (isObjectLiteralExpression(node))
+        return Object.fromEntries(
+          node.properties.filter(isPropertyAssignment).map((p) => [p.name.text, value(p.initializer, seen)]),
+        )
+      if (isStringLiteral(node)) return node.text
+      if (isNumericLiteral(node)) return Number(node.text)
+      if (node.kind === SyntaxKind.TrueKeyword) return true
+      if (node.kind === SyntaxKind.FalseKeyword) return false
+      if (isIdentifier(node))
+        return seen.has(node.text) ? undefined : value(values.get(node.text), new Set(seen).add(node.text))
+      if (isCallExpression(node)) {
+        if (isIdentifier(node.expression) && ['ref', 'reactive', '__demoReactive'].includes(node.expression.text))
+          return value(node.arguments[0], seen)
+        if (isPropertyAccessExpression(node.expression) && node.expression.name.text === 'map')
+          return value(node.expression.expression, seen)
+        if (
+          isPropertyAccessExpression(node.expression) &&
+          node.expression.expression.getText(ast) === 'Object' &&
+          node.expression.name.text === 'keys'
+        ) {
+          const object = value(node.arguments[0], seen)
+          return object && Object.keys(object)
+        }
+      }
       return undefined
     }
+    return (expression) => {
+      try {
+        const nodeLease = api.createSourceFile('expression.ts', `const v=(${expression})`)
+        try {
+          const node = nodeLease.sourceFile.statements[0].declarationList.declarations[0].initializer
+          return value(node)
+        } finally {
+          nodeLease.dispose()
+        }
+      } catch {
+        return undefined
+      }
+    }
+  } finally {
+    astLease.dispose()
   }
 }
 function property(node, name) {

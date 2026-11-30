@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { ScriptTarget } from 'typescript/ast'
+import { API, formatDiagnosticsWithColorAndContext, ModuleKind, ModuleResolutionKind } from 'typescript/sync'
 import { build } from '../packages/ui-build/node_modules/vite/dist/node/index.js'
 
+const api = new API()
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
-const require = createRequire(new URL('../packages/ui-build/package.json', import.meta.url))
-const ts = require('typescript-js')
 
 for (const [brand, repo] of [
   ['cedar', 'cedar-design-web'],
@@ -27,26 +27,36 @@ for (const [brand, repo] of [
         const file = join(root, `entry.${extension}`)
         writeFileSync(file, source)
         const nodeNext = extension !== 'ts'
-        const program = ts.createProgram([file], {
+        const program = api.createProgram([{ uri: pathToFileURL(file).href }], {
           strict: true,
           noEmit: true,
           skipLibCheck: false,
           noUncheckedSideEffectImports: true,
           types: [],
-          target: ts.ScriptTarget.ES2022,
-          module: nodeNext ? ts.ModuleKind.NodeNext : ts.ModuleKind.ESNext,
-          moduleResolution: nodeNext ? ts.ModuleResolutionKind.NodeNext : ts.ModuleResolutionKind.Bundler,
+          target: ScriptTarget.ES2022,
+          module: nodeNext ? ModuleKind.NodeNext : ModuleKind.ESNext,
+          moduleResolution: nodeNext ? ModuleResolutionKind.NodeNext : ModuleResolutionKind.Bundler,
         })
-        const diagnostics = ts.getPreEmitDiagnostics(program)
-        assert.equal(
-          diagnostics.length,
-          0,
-          ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-            getCanonicalFileName: (file) => file,
-            getCurrentDirectory: () => root,
-            getNewLine: () => '\n',
-          }),
-        )
+        try {
+          const diagnostics = [
+            ...program.getSyntacticDiagnostics(),
+            ...program.getSemanticDiagnostics(),
+            ...program.getConfigFileParsingDiagnostics(),
+            ...program.getProgramDiagnostics(),
+            ...program.getGlobalDiagnostics(),
+          ]
+          assert.equal(
+            diagnostics.length,
+            0,
+            formatDiagnosticsWithColorAndContext(diagnostics, {
+              getCanonicalFileName: (file) => file,
+              getCurrentDirectory: () => root,
+              getNewLine: () => '\n',
+            }),
+          )
+        } finally {
+          program.dispose()
+        }
       }
     } finally {
       rmSync(root, { recursive: true, force: true })

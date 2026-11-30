@@ -1,16 +1,18 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ScriptTarget } from 'typescript/ast'
+import { API, ModuleKind } from 'typescript/sync'
 
+const api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const uiRequire = createRequire(path.join(root, 'maple-design-mobile/packages/ui/package.json'))
 function evaluate(relative, overrides = {}) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8')
-  const output = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  const output = api.transpileModule(source, {
+    compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 },
   }).outputText
   const module = { exports: {} }
   new Function('require', 'module', 'exports', output)(
