@@ -1,31 +1,37 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { ScriptTarget } from 'typescript/ast'
+import { API, JsxEmit, ModuleResolutionKind, SymbolFlags } from 'typescript/sync'
 
+const api = new API()
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
 
 function publicProps(relative, exportName) {
   const entry = path.join(workspace, relative, 'src/index.ts')
-  const program = ts.createProgram([entry], {
-    moduleResolution: ts.ModuleResolutionKind.NodeJs,
-    target: ts.ScriptTarget.ESNext,
-    jsx: ts.JsxEmit.Preserve,
+  const program = api.createProgram([{ uri: pathToFileURL(entry).href }], {
+    moduleResolution: ModuleResolutionKind.Node10,
+    target: ScriptTarget.ESNext,
+    jsx: JsxEmit.Preserve,
     skipLibCheck: true,
     allowSyntheticDefaultImports: true,
   })
-  const checker = program.getTypeChecker()
-  const source = program.getSourceFile(entry)
-  const module = checker.getSymbolAtLocation(source)
-  const exported = checker.getExportsOfModule(module).find((symbol) => symbol.name === exportName)
-  assert(exported, `${relative} does not export ${exportName}`)
-  const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
-  assert(symbol.valueDeclaration, `${exportName} is not a runtime export`)
-  return new Set(
-    checker
-      .getPropertiesOfType(checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration))
-      .map((property) => property.name),
-  )
+  try {
+    const checker = program.project.checker
+    const source = program.getSourceFile(entry)
+    const module = checker.getSymbolAtLocation(source)
+    const exported = checker.getExportsOfModule(module).find((symbol) => symbol.name === exportName)
+    assert(exported, `${relative} does not export ${exportName}`)
+    const symbol = exported.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
+    assert(symbol.valueDeclaration, `${exportName} is not a runtime export`)
+    return new Set(
+      checker
+        .getPropertiesOfType(checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration.resolve()))
+        .map((property) => property.name),
+    )
+  } finally {
+    program.dispose()
+  }
 }
 
 const libraries = {

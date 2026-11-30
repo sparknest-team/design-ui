@@ -1,7 +1,15 @@
-import ts from 'typescript-js'
 import fs from 'node:fs'
 import path from 'node:path'
+import {
+  isJsxAttribute,
+  isObjectLiteralExpression,
+  isPropertyAssignment,
+  isPropertySignatureDeclaration,
+  isTypeReferenceNode,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
+const api = new API()
 const root = path.resolve(process.argv[2])
 const files = []
 function walk(dir) {
@@ -48,48 +56,57 @@ for (const file of files) {
     start = match.index + match[0].length
     source = after.slice(start, after.indexOf('</script>', start))
   }
-  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const replacements = []
-  function visit(node) {
-    if (ts.isJsxAttribute(node)) {
-      const name = node.name.getText()
-      if (name.startsWith('on')) {
-        const event = name[2]?.toLowerCase() + name.slice(3)
-        if (mapping[event])
+  const astLease = api.createSourceFile(file, source, { scriptKind: ScriptKind.TSX })
+  try {
+    const ast = astLease.sourceFile
+    const replacements = []
+    function visit(node) {
+      if (isJsxAttribute(node)) {
+        const name = node.name.getText(ast)
+        if (name.startsWith('on')) {
+          const event = name[2]?.toLowerCase() + name.slice(3)
+          if (mapping[event])
+            replacements.push([
+              node.name.getStart(ast) + start,
+              node.name.getEnd() + start,
+              'on' + mapping[event][0].toUpperCase() + mapping[event].slice(1),
+            ])
+        }
+      }
+      if (isPropertySignatureDeclaration(node) && mapping[node.name.getText(ast)]) {
+        let parent = node.parent
+        while (parent && !isTypeReferenceNode(parent)) parent = parent.parent
+        if (parent && /^(EmitFn\d*|defineEmits)$/.test(parent.typeName.getText(ast))) {
           replacements.push([
-            node.name.getStart() + start,
+            node.name.getStart(ast) + start,
             node.name.getEnd() + start,
-            'on' + mapping[event][0].toUpperCase() + mapping[event].slice(1),
+            JSON.stringify(mapping[node.name.getText(ast)]),
           ])
+        }
       }
-    }
-    if (ts.isPropertySignature(node) && mapping[node.name.getText()]) {
-      let parent = node.parent
-      while (parent && !ts.isTypeReferenceNode(parent)) parent = parent.parent
-      if (parent && /^(EmitFn\d*|defineEmits)$/.test(parent.typeName.getText())) {
-        replacements.push([
-          node.name.getStart() + start,
-          node.name.getEnd() + start,
-          JSON.stringify(mapping[node.name.getText()]),
-        ])
+      if (
+        isPropertyAssignment(node) &&
+        node.name.getText(ast) === 'emits' &&
+        isObjectLiteralExpression(node.initializer)
+      ) {
+        for (const prop of node.initializer.properties) {
+          const name = prop.name?.getText(ast)
+          if (mapping[name])
+            replacements.push([
+              prop.name.getStart(ast) + start,
+              prop.name.getEnd() + start,
+              JSON.stringify(mapping[name]),
+            ])
+        }
       }
+      node.forEachChild(visit)
     }
-    if (
-      ts.isPropertyAssignment(node) &&
-      node.name.getText() === 'emits' &&
-      ts.isObjectLiteralExpression(node.initializer)
-    ) {
-      for (const prop of node.initializer.properties) {
-        const name = prop.name?.getText()
-        if (mapping[name])
-          replacements.push([prop.name.getStart() + start, prop.name.getEnd() + start, JSON.stringify(mapping[name])])
-      }
-    }
-    ts.forEachChild(node, visit)
+    visit(ast)
+    for (const [from, to, value] of replacements.sort((a, b) => b[0] - a[0]))
+      after = after.slice(0, from) + value + after.slice(to)
+    if (after !== before) edits.push({ file, before, after })
+  } finally {
+    astLease.dispose()
   }
-  visit(ast)
-  for (const [from, to, value] of replacements.sort((a, b) => b[0] - a[0]))
-    after = after.slice(0, from) + value + after.slice(to)
-  if (after !== before) edits.push({ file, before, after })
 }
 console.log(JSON.stringify(process.argv.includes('--list') ? edits.map((e) => e.file) : edits))

@@ -29,8 +29,7 @@
     "@vitejs/plugin-vue-jsx": "^5.1.6",
     "less": "^4.9.1",
     "vite": "^8.3.8",
-    "vue-compat-legacy": "npm:vue@3.2.0",
-    "typescript-js": "npm:typescript@6.0.3"
+    "vue-compat-legacy": "npm:vue@3.2.0"
   },
   "devDependencies": {
     "typescript": "7.1.0-beta",
@@ -39,6 +38,11 @@
   "peerDependencies": {
     "typescript": ">=7.1.0-beta",
     "vue": ">=3.2"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

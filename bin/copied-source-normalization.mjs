@@ -1,5 +1,10 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { isBlock, isIfStatement, isJsxExpression } from 'typescript/ast'
+import { getLeadingCommentRanges, getTrailingCommentRanges } from 'typescript/ast/scanner'
+import { API } from 'typescript/sync'
+
+const api = new API()
 
 export const normalizeCopiedSource = (source) =>
   source
@@ -119,36 +124,82 @@ export function normalizeSwitchTokenDefaults(source, prefix, expected) {
 // Identifier minification depends on source character frequency, so formatting
 // changes can rename equivalent bindings differently. Normalize syntax/spacing
 // while preserving the binding names used by the copied source.
-export function normalizeCopiedTypeScript(source, transform, loader = 'ts') {
-  const file = ts.createSourceFile('source.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  assert.equal(file.parseDiagnostics.length, 0, 'Cannot compare invalid TypeScript')
-  const result = ts.transform(file, [
-    (context) => {
-      const block = (statement) => (ts.isBlock(statement) ? statement : ts.factory.createBlock([statement], true))
-      const visit = (node) => {
-        node = ts.visitEachChild(node, visit, context)
-        return ts.isIfStatement(node)
-          ? ts.factory.updateIfStatement(
-              node,
-              node.expression,
-              block(node.thenStatement),
-              node.elseStatement ? block(node.elseStatement) : undefined,
-            )
-          : node
+export function normalizeCopiedTypeScript(text, transform, loader = 'ts') {
+  const filename = resolve('source.tsx')
+  const snapshot = api.createSnapshot({
+    fileSystem: { kind: 'full', files: { [filename]: text } },
+    createPrograms: [{ rootFiles: [filename], compilerOptions: { noLib: true, noResolve: true, types: [] } }],
+  })
+  try {
+    const [program] = snapshot.operation.createdPrograms
+    const diagnostics = program.getSyntacticDiagnostics()
+    assert.equal(diagnostics.length, 0, 'Cannot compare invalid TypeScript')
+    const ast = program.getSourceFile(filename)
+    const edits = []
+    const comments = new Map()
+    function visit(node) {
+      // The previous printer omitted JSX comment-only expressions entirely.
+      if (isJsxExpression(node) && !node.expression) {
+        edits.push({ start: node.getStart(ast), end: node.end, replacement: '' })
+        return
       }
-      return (node) => ts.visitNode(node, visit)
-    },
-  ])
-  const printed = ts.createPrinter({ removeComments: true }).printFile(result.transformed[0])
-  result.dispose()
-  return transform(printed, {
-    loader,
-    format: 'esm',
-    minifyWhitespace: true,
-    minifySyntax: true,
-    minifyIdentifiers: false,
-    treeShaking: false,
-  }).code
+      for (const comment of [
+        ...(getLeadingCommentRanges(text, node.pos) ?? []),
+        ...(getTrailingCommentRanges(text, node.pos) ?? []),
+        ...(getTrailingCommentRanges(text, node.end) ?? []),
+      ]) {
+        comments.set(comment.pos, comment.end)
+      }
+      const parent = node.parent
+      const wrap =
+        parent &&
+        isIfStatement(parent) &&
+        !isBlock(node) &&
+        (node === parent.thenStatement || node === parent.elseStatement)
+      if (wrap) {
+        const start = node.getStart(ast)
+        edits.push({ start, end: start, replacement: '{ ' })
+      }
+      node.forEachChild(visit)
+      if (wrap) edits.push({ start: node.end, end: node.end, replacement: ' }' })
+    }
+    visit(ast)
+    for (const [start, end] of comments) {
+      // Keep line breaks and token separation while removing comment text.
+      edits.push({ start, end, replacement: text.slice(start, end).replace(/[^\r\n\u2028\u2029]/g, ' ') })
+    }
+    let rewritten = text
+    for (const { start, end, replacement } of edits.sort((a, b) => a.start - b.start || a.end - b.end).reverse()) {
+      rewritten = rewritten.slice(0, start) + replacement + rewritten.slice(end)
+    }
+    // Format an ASCII copy so the native printer does not misplace line breaks
+    // after multibyte characters. Restore the original spelling before esbuild.
+    let marker = '__COPIED_SOURCE_CHAR_'
+    while (rewritten.includes(marker)) marker += '_'
+    const characters = []
+    const ascii = rewritten.replace(/[^\x00-\x7f\s]+/gu, (value) => {
+      characters.push(value)
+      return `${marker}${characters.length - 1}__`
+    })
+    const lease = api.createSourceFile(filename, ascii)
+    try {
+      const printed = api.printer
+        .printFile(lease.sourceFile)
+        .replace(new RegExp(`${marker}(\\d+)__`, 'g'), (_, index) => characters[index])
+      return transform(printed, {
+        loader,
+        format: 'esm',
+        minifyWhitespace: true,
+        minifySyntax: true,
+        minifyIdentifiers: false,
+        treeShaking: false,
+      }).code
+    } finally {
+      lease.dispose()
+    }
+  } finally {
+    snapshot.dispose()
+  }
 }
 
 // Parse the SFC script independently: removing all SFC whitespace would also

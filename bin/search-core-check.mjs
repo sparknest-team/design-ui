@@ -1,11 +1,25 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+  getChildren,
+  isArrowFunction,
+  isBlock,
+  isForOfStatement,
+  isFunctionDeclaration,
+  isIfStatement,
+  isImportDeclaration,
+  isNamedImports,
+  isParenthesizedExpression,
+  isVariableStatement,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 import { normalizeCopiedTypeScript } from './copied-source-normalization.mjs'
 
+using api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(resolve(root, 'cedar-design-web/packages/ui/package.json'))
 const less = require('less')
@@ -39,39 +53,33 @@ function normalize(source) {
     .replace(/\bDirection\b/g, 'Orientation')
 }
 function tokens(source) {
-  const ast = ts.createSourceFile('contract.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  using astLease = api.createSourceFile('contract.ts', source, { scriptKind: ScriptKind.TS })
+  const ast = astLease.sourceFile
   const visit = (node) => {
-    if (
-      [ts.SyntaxKind.OpenParenToken, ts.SyntaxKind.CloseParenToken].includes(node.kind) &&
-      ts.isArrowFunction(node.parent)
-    )
+    if ([SyntaxKind.OpenParenToken, SyntaxKind.CloseParenToken].includes(node.kind) && isArrowFunction(node.parent))
       return undefined
-    if (ts.isParenthesizedExpression(node)) return visit(node.expression)
+    if (isParenthesizedExpression(node)) return visit(node.expression)
     // ESLint adds braces around a single non-declaring statement; no lexical scope is introduced.
     if (
-      ts.isBlock(node) &&
+      isBlock(node) &&
       node.statements.length === 1 &&
       [
-        ts.SyntaxKind.ExpressionStatement,
-        ts.SyntaxKind.ReturnStatement,
-        ts.SyntaxKind.ThrowStatement,
-        ts.SyntaxKind.BreakStatement,
-        ts.SyntaxKind.ContinueStatement,
+        SyntaxKind.ExpressionStatement,
+        SyntaxKind.ReturnStatement,
+        SyntaxKind.ThrowStatement,
+        SyntaxKind.BreakStatement,
+        SyntaxKind.ContinueStatement,
       ].includes(node.statements[0].kind) &&
-      (ts.isIfStatement(node.parent) || ts.isForOfStatement(node.parent))
+      (isIfStatement(node.parent) || isForOfStatement(node.parent))
     )
       return visit(node.statements[0])
     if (
-      [
-        ts.SyntaxKind.EmptyStatement,
-        ts.SyntaxKind.CommaToken,
-        ts.SyntaxKind.SemicolonToken,
-        ts.SyntaxKind.EndOfFileToken,
-      ].includes(node.kind)
+      [SyntaxKind.EmptyStatement, SyntaxKind.CommaToken, SyntaxKind.SemicolonToken, SyntaxKind.EndOfFileToken].includes(
+        node.kind,
+      )
     )
       return undefined
-    const children = node
-      .getChildren(ast)
+    const children = getChildren(node, ast)
       .map(visit)
       .filter((value) => value !== undefined)
     if (children.length) return [node.kind, children]
@@ -81,12 +89,23 @@ function tokens(source) {
 }
 function script(source) {
   source = normalize(source)
-  const ast = ts.createSourceFile('contract.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  assert.equal(ast.parseDiagnostics.length, 0, 'TypeScript syntax must parse')
+  const fileName = '/contract.ts'
+  using snapshot = api.createSnapshot({
+    fileSystem: { kind: 'layer', files: { [fileName]: source } },
+    createPrograms: [
+      {
+        rootFiles: [{ uri: pathToFileURL(fileName).href }],
+        compilerOptions: { noLib: true, noResolve: true, types: [] },
+      },
+    ],
+  })
+  const [program] = snapshot.operation.createdPrograms
+  assert.equal(program.getSyntacticDiagnostics().length, 0, 'TypeScript syntax must parse')
+  const ast = program.getSourceFile(fileName)
   const imports = []
   const statements = []
   for (const node of ast.statements) {
-    if (ts.isImportDeclaration(node)) {
+    if (isImportDeclaration(node)) {
       const path =
         node.moduleSpecifier.text === '../_utils/vue-compat' ? '../utils/vue-compat' : node.moduleSpecifier.text
       const clause = node.importClause
@@ -95,7 +114,7 @@ function script(source) {
         const type = clause.isTypeOnly ? 'type' : 'value'
         if (clause.name) imports.push([path, type, 'default', clause.name.text])
         const named = clause.namedBindings
-        if (named && ts.isNamedImports(named)) {
+        if (named && isNamedImports(named)) {
           for (const entry of named.elements)
             imports.push([
               path,
@@ -168,12 +187,11 @@ const sharedMethods = [
 ]
 function sharedControl(repo) {
   const path = resolve(root, repo, 'src/search/use-search-control.ts')
-  const ast = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true)
-  const control = ast.statements.find(
-    (node) => ts.isFunctionDeclaration(node) && node.name?.text === 'useSearchControl',
-  )
+  using astLease = api.createSourceFile(path, readFileSync(path, 'utf8'), { scriptKind: ScriptKind.TS })
+  const ast = astLease.sourceFile
+  const control = ast.statements.find((node) => isFunctionDeclaration(node) && node.name?.text === 'useSearchControl')
   return sharedMethods.map((name) => {
-    const method = control?.body.statements.find((node) => ts.isFunctionDeclaration(node) && node.name?.text === name)
+    const method = control?.body.statements.find((node) => isFunctionDeclaration(node) && node.name?.text === name)
     assert.ok(method, name)
     return tokens(method.getText(ast))
   })
@@ -181,9 +199,10 @@ function sharedControl(repo) {
 assert.deepEqual(sharedControl(roots[0]), sharedControl(roots[1]), 'Shared keyword, field model and action logic')
 function sharedProps(repo) {
   const path = resolve(root, repo, 'src/search/props.ts')
-  const ast = ts.createSourceFile(path, normalize(readFileSync(path, 'utf8')), ts.ScriptTarget.Latest, true)
+  using astLease = api.createSourceFile(path, normalize(readFileSync(path, 'utf8')), { scriptKind: ScriptKind.TS })
+  const ast = astLease.sourceFile
   const declaration = ast.statements
-    .filter(ts.isVariableStatement)
+    .filter(isVariableStatement)
     .flatMap((statement) => [...statement.declarationList.declarations])
     .find((node) => node.name.getText(ast) === 'searchProps')
   return declaration.initializer.properties

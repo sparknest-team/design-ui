@@ -1,11 +1,20 @@
-import ts from 'typescript-js'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isIdentifier,
+  isImportDeclaration,
+  isNamedImports,
+  isVariableStatement,
+  NodeFlags,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API } from 'typescript/sync'
 import { enhanceConfigurationComparison } from './demo-config-comparison.mjs'
 import { renderConfigurationField } from './demo-control-policy.mjs'
 
+const api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(path.join(root, 'cedar-design-web/packages/ui/package.json'))
 const { parse, compileScript, compileTemplate } = require('@vue/compiler-sfc')
@@ -16,55 +25,67 @@ const generated = []
 
 function identifiers(text) {
   const names = new Set()
-  const source = ts.createSourceFile('demo.ts', text, ts.ScriptTarget.Latest, true)
-  function visit(node) {
-    if (ts.isIdentifier(node)) names.add(node.text)
-    ts.forEachChild(node, visit)
+  const sourceLease = api.createSourceFile('demo.ts', text)
+  try {
+    const source = sourceLease.sourceFile
+    function visit(node) {
+      if (isIdentifier(node)) names.add(node.text)
+      node.forEachChild(visit)
+    }
+    visit(source)
+    return names
+  } finally {
+    sourceLease.dispose()
   }
-  visit(source)
-  return names
 }
 function scriptFor(script, template) {
   if (!script) return ''
-  const ast = ts.createSourceFile('demo.ts', script.content, ts.ScriptTarget.Latest, true)
-  const units = ast.statements.flatMap((statement) =>
-    ts.isVariableStatement(statement)
-      ? statement.declarationList.declarations.map((node) => ({
-          names: [...identifiers(node.name.getText(ast))],
-          text: `${statement.declarationList.flags & ts.NodeFlags.Const ? 'const' : 'let'} ${node.getText(ast)}`,
-        }))
-      : !ts.isImportDeclaration(statement) && statement.name
-        ? [{ names: [statement.name.text], text: statement.getText(ast) }]
-        : [],
-  )
-  const needed = new Set(template.match(/\b[A-Za-z_$][\w$]*\b/g) ?? [])
-  const selected = new Set()
-  let changed = true
-  while (changed) {
-    changed = false
-    for (const unit of units)
-      if (!selected.has(unit) && unit.names.some((name) => needed.has(name))) {
-        selected.add(unit)
-        changed = true
-        for (const name of identifiers(unit.text)) needed.add(name)
-      }
-  }
-  const imports = ast.statements.filter(ts.isImportDeclaration).flatMap((statement) => {
-    const clause = statement.importClause
-    if (!clause) return [statement.getText(ast)]
-    const names = []
-    if (clause.name && needed.has(clause.name.text)) names.push(clause.name.text)
-    if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
-      const values = clause.namedBindings.elements
-        .filter((item) => needed.has(item.name.text))
-        .map((item) => item.getText(ast))
-      if (values.length) names.push(`{ ${values.join(', ')} }`)
+  const astLease = api.createSourceFile('demo.ts', script.content)
+  try {
+    const ast = astLease.sourceFile
+    const units = ast.statements.flatMap((statement) =>
+      isVariableStatement(statement)
+        ? statement.declarationList.declarations.map((node) => ({
+            names: [...identifiers(node.name.getText(ast))],
+            text: `${statement.declarationList.flags & NodeFlags.Const ? 'const' : 'let'} ${node.getText(ast)}`,
+          }))
+        : !isImportDeclaration(statement) && statement.name
+          ? [{ names: [statement.name.text], text: statement.getText(ast) }]
+          : [],
+    )
+    const needed = new Set(template.match(/\b[A-Za-z_$][\w$]*\b/g) ?? [])
+    const selected = new Set()
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const unit of units)
+        if (!selected.has(unit) && unit.names.some((name) => needed.has(name))) {
+          selected.add(unit)
+          changed = true
+          for (const name of identifiers(unit.text)) needed.add(name)
+        }
     }
-    return names.length
-      ? [`import ${clause.isTypeOnly ? 'type ' : ''}${names.join(', ')} from ${statement.moduleSpecifier.getText(ast)}`]
-      : []
-  })
-  return [...imports, ...units.filter((unit) => selected.has(unit)).map((unit) => unit.text)].join('\n')
+    const imports = ast.statements.filter(isImportDeclaration).flatMap((statement) => {
+      const clause = statement.importClause
+      if (!clause) return [statement.getText(ast)]
+      const names = []
+      if (clause.name && needed.has(clause.name.text)) names.push(clause.name.text)
+      if (clause.namedBindings && isNamedImports(clause.namedBindings)) {
+        const values = clause.namedBindings.elements
+          .filter((item) => needed.has(item.name.text))
+          .map((item) => item.getText(ast))
+        if (values.length) names.push(`{ ${values.join(', ')} }`)
+      }
+      return names.length
+        ? [
+            `import ${clause.phaseModifier === SyntaxKind.TypeKeyword ? 'type ' : ''}${names.join(', ')} from ${statement.moduleSpecifier.getText(ast)}`,
+          ]
+        : []
+    })
+    return [...imports, ...units.filter((unit) => selected.has(unit)).map((unit) => unit.text)].join('\n')
+  } finally {
+    astLease.dispose()
+  }
 }
 function fixture(owner) {
   const directory = path.join(root, owner.directory)

@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-import ts from 'typescript-js'
+import { API } from 'typescript/sync'
 import { downlevelVueDeclarations } from '../src/vue-declarations.mjs'
 
-downlevelVueDeclarations(process.cwd(), process.argv[2] ?? 'lib', ts)
+const api = new API()
+try {
+  downlevelVueDeclarations(process.cwd(), process.argv[2] ?? 'lib', api)
+} finally {
+  await api.close()
+}

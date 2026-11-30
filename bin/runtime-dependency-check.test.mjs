@@ -1,9 +1,9 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { API } from 'typescript/sync'
 import { auditRuntimeDependencies, hmrPolicyViolations, libraries } from './runtime-dependency-check.mjs'
 import { implementationFiles, runtimeGraph } from './runtime-dependency-graph.mjs'
 
@@ -36,6 +36,7 @@ test('orphan/private modules and compiled SFC imports cannot conceal a runtime c
 })
 
 test('HMR workaround guard rejects refresh, manual acceptance and disabled HMR, but not comments or normal invalidation', () => {
+  using api = new API()
   for (const code of [
     "server.ws.send({ type: 'full-reload', path: '*' })",
     'window.location.reload()',
@@ -45,12 +46,12 @@ test('HMR workaround guard rejects refresh, manual acceptance and disabled HMR, 
     'import.meta.hot.invalidate()',
     'export default { server: { hmr: false } }',
   ])
-    assert.ok(hmrPolicyViolations(code, 'plugin.ts', ts).length, code)
+    assert.ok(hmrPolicyViolations(code, 'plugin.ts', api).length, code)
   assert.deepEqual(
     hmrPolicyViolations(
       "// location.reload(); 'full-reload'\nserver.moduleGraph.invalidateModule(module)",
       'plugin.ts',
-      ts,
+      api,
     ),
     [],
   )

@@ -1,10 +1,26 @@
 #!/usr/bin/env node
-import ts from 'typescript-js'
 import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isAsExpression,
+  isCallExpression,
+  isIdentifier,
+  isIndexedAccessTypeNode,
+  isLiteralTypeNode,
+  isObjectLiteralExpression,
+  isParenthesizedExpression,
+  isPropertyAssignment,
+  isSatisfiesExpression,
+  isStringLiteral,
+  isTypeLiteralNode,
+  isTypeReferenceNode,
+  isVariableDeclaration,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
+const api = new API()
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(resolve(workspace, 'cedar-design-web/packages/ui/package.json'))
 const relevant = /^(dir|orientation|direction|axis|position|placement)$|(?:Position|Placement|Direction)$/
@@ -14,73 +30,75 @@ export function collectNamingProps(source, filename = 'props.ts') {
   // Inspect component prop declarations, not CSS, local geometry, event payloads or demo strings.
   if (filename.endsWith('.vue'))
     source = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n')
-  const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const result = []
-  const nameOf = (node) => (node && (ts.isIdentifier(node) || ts.isStringLiteral(node)) ? node.text : undefined)
-  function collect(properties, owner) {
-    for (const node of properties) {
-      const name = nameOf(node.name)
-      if (!name || !relevant.test(name) || /^auto(?:Fix|Fit)Position$/.test(name)) continue
-      let defaultValue
-      if (ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.initializer)) {
-        let value = node.initializer.properties.find((p) => nameOf(p.name) === 'default')?.initializer
-        while (
-          value &&
-          (ts.isAsExpression(value) || ts.isSatisfiesExpression(value) || ts.isParenthesizedExpression(value))
-        )
-          value = value.expression
-        if (value && ts.isStringLiteral(value)) defaultValue = value.text
-      }
-      const inlineValues = []
-      let typeName
-      function findType(n) {
-        if (ts.isTypeReferenceNode(n) && n.typeName.getText(file) === 'PropType')
-          typeName = n.typeArguments?.[0]?.getText(file)
-        if (ts.isIndexedAccessTypeNode(n)) {
-          findType(n.objectType)
-          return
+  const fileLease = api.createSourceFile(filename, source, { scriptKind: ScriptKind.TSX })
+  try {
+    const file = fileLease.sourceFile
+    const result = []
+    const nameOf = (node) => (node && (isIdentifier(node) || isStringLiteral(node)) ? node.text : undefined)
+    function collect(properties, owner) {
+      for (const node of properties) {
+        const name = nameOf(node.name)
+        if (!name || !relevant.test(name) || /^auto(?:Fix|Fit)Position$/.test(name)) continue
+        let defaultValue
+        if (isPropertyAssignment(node) && isObjectLiteralExpression(node.initializer)) {
+          let value = node.initializer.properties.find((p) => nameOf(p.name) === 'default')?.initializer
+          while (value && (isAsExpression(value) || isSatisfiesExpression(value) || isParenthesizedExpression(value)))
+            value = value.expression
+          if (value && isStringLiteral(value)) defaultValue = value.text
         }
-        if (ts.isLiteralTypeNode(n) && ts.isStringLiteral(n.literal)) inlineValues.push(n.literal.text)
-        ts.forEachChild(n, findType)
+        const inlineValues = []
+        let typeName
+        function findType(n) {
+          if (isTypeReferenceNode(n) && n.typeName.getText(file) === 'PropType')
+            typeName = n.typeArguments?.[0]?.getText(file)
+          if (isIndexedAccessTypeNode(n)) {
+            findType(n.objectType)
+            return
+          }
+          if (isLiteralTypeNode(n) && isStringLiteral(n.literal)) inlineValues.push(n.literal.text)
+          n.forEachChild(findType)
+        }
+        findType(node)
+        result.push({
+          owner,
+          name,
+          defaultValue,
+          typeName,
+          inlineValues: [...new Set(inlineValues)],
+          line: file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1,
+        })
       }
-      findType(node)
-      result.push({
-        owner,
-        name,
-        defaultValue,
-        typeName,
-        inlineValues: [...new Set(inlineValues)],
-        line: file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1,
-      })
     }
+    function visit(node) {
+      if (
+        isVariableDeclaration(node) &&
+        /^(props|.*Props)$/.test(nameOf(node.name) ?? '') &&
+        node.initializer &&
+        isObjectLiteralExpression(node.initializer)
+      )
+        collect(node.initializer.properties, nameOf(node.name))
+      if (isCallExpression(node) && node.expression.getText(file) === 'defineComponent') {
+        const options = node.arguments[0]
+        if (options && isObjectLiteralExpression(options)) {
+          const props = options.properties.find((p) => nameOf(p.name) === 'props')?.initializer
+          if (props && isObjectLiteralExpression(props)) collect(props.properties, 'defineComponent.props')
+        }
+      }
+      if (isCallExpression(node) && ['defineProps', 'withDefaults'].includes(node.expression.getText(file))) {
+        if (node.expression.getText(file) === 'defineProps') {
+          const props = node.arguments[0]
+          if (props && isObjectLiteralExpression(props)) collect(props.properties, 'defineProps')
+          const type = node.typeArguments?.[0]
+          if (type && isTypeLiteralNode(type)) collect(type.members, 'defineProps')
+        }
+      }
+      node.forEachChild(visit)
+    }
+    visit(file)
+    return result
+  } finally {
+    fileLease.dispose()
   }
-  function visit(node) {
-    if (
-      ts.isVariableDeclaration(node) &&
-      /^(props|.*Props)$/.test(nameOf(node.name) ?? '') &&
-      node.initializer &&
-      ts.isObjectLiteralExpression(node.initializer)
-    )
-      collect(node.initializer.properties, nameOf(node.name))
-    if (ts.isCallExpression(node) && node.expression.getText(file) === 'defineComponent') {
-      const options = node.arguments[0]
-      if (options && ts.isObjectLiteralExpression(options)) {
-        const props = options.properties.find((p) => nameOf(p.name) === 'props')?.initializer
-        if (props && ts.isObjectLiteralExpression(props)) collect(props.properties, 'defineComponent.props')
-      }
-    }
-    if (ts.isCallExpression(node) && ['defineProps', 'withDefaults'].includes(node.expression.getText(file))) {
-      if (node.expression.getText(file) === 'defineProps') {
-        const props = node.arguments[0]
-        if (props && ts.isObjectLiteralExpression(props)) collect(props.properties, 'defineProps')
-        const type = node.typeArguments?.[0]
-        if (type && ts.isTypeLiteralNode(type)) collect(type.members, 'defineProps')
-      }
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(file)
-  return result
 }
 
 export function checkNamingProps(props, entries) {

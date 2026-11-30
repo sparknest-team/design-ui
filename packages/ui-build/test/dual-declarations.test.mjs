@@ -2,9 +2,12 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import test from 'node:test'
-import ts from 'typescript-js'
+import test, { after } from 'node:test'
+import { API } from 'typescript/sync'
 import { writeDualDeclarations } from '../src/dual-declarations.mjs'
+
+const api = new API()
+after(() => api.close())
 
 test('reports a missing TypeScript compiler API clearly', () => {
   assert.throws(() => writeDualDeclarations('.', {}), /TypeScript compiler API is required/)
@@ -18,6 +21,7 @@ test('writes ESM and CommonJS declaration graphs without changing unrelated text
     writeFileSync(
       join(root, 'index.d.ts'),
       [
+        '\uFEFF// 中文 😀',
         "import type { Value } from './component'",
         "export { Value } from './component'",
         "export type Other = import('./component').Value",
@@ -28,12 +32,13 @@ test('writes ESM and CommonJS declaration graphs without changing unrelated text
         '',
       ].join('\n'),
     )
-    writeDualDeclarations(root, ts)
+    writeDualDeclarations(root, api)
     for (const [file, suffix] of [
       ['index.d.ts', 'js'],
       ['index.d.cts', 'cjs'],
     ]) {
       const output = readFileSync(join(root, file), 'utf8')
+      assert.ok(output.startsWith('\uFEFF// 中文 😀\n'))
       assert.match(output, new RegExp(`from './component/index\\.${suffix}'`))
       assert.match(output, new RegExp(`import\\('./component/index\\.${suffix}'\\)`))
       assert.match(output, new RegExp(`require\\('./component/index\\.${suffix}'\\)`))
@@ -52,7 +57,7 @@ test('fails before modifying files when a relative target is missing', () => {
   try {
     const source = "export type Missing = import('./missing').Value\n"
     writeFileSync(join(root, 'index.d.ts'), source)
-    assert.throws(() => writeDualDeclarations(root, ts), /Unresolved declaration/)
+    assert.throws(() => writeDualDeclarations(root, api), /Unresolved declaration/)
     assert.equal(readFileSync(join(root, 'index.d.ts'), 'utf8'), source)
   } finally {
     rmSync(root, { recursive: true, force: true })
