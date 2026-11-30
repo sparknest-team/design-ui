@@ -79,13 +79,13 @@ async function fixture(library = 'maple') {
 }
 test('version comparison cannot substitute two identical releases, old patches or Early Stable', () => {
   const valid = [
-    { version: '156.0.8078.73', executablePath: '/fixture/current' },
-    { version: '155.0.8059.79', executablePath: '/fixture/previous' },
+    { version: '159.0.8154.34', executablePath: '/fixture/current' },
+    { version: '158.0.8127.90', executablePath: '/fixture/previous' },
   ]
   assertStableChromeBinaries(valid)
   assert.throws(() => assertStableChromeBinaries([valid[0], valid[0]]), /duplicate/)
   assert.throws(() => assertStableChromeBinaries([{ ...valid[0], version: '157.0.8103.30' }, valid[1]]), /Early Stable/)
-  assert.throws(() => assertStableChromeBinaries([{ ...valid[0], version: '156.0.8078.48' }, valid[1]]), /predates/)
+  assert.throws(() => assertStableChromeBinaries([valid[0], { ...valid[1], version: '158.0.8127.38' }]), /predates/)
 })
 
 test('mobile release acceptance binds platform, exact release line, capabilities, physical devices and evidence hashes', async () => {
@@ -117,8 +117,8 @@ test('mobile release acceptance binds platform, exact release line, capabilities
       await assert.rejects(verifyNativeAcceptance(f.root, 'maple', f.path), reason)
     }
     for (const [id, field, value, reason] of [
-      ['android-chrome-current', 'browserVersion', '156.0.8078.48', /older/],
-      ['android-chrome-previous', 'browserVersion', '156.0.8078.74', /version line/],
+      ['android-chrome-current', 'browserVersion', '159.0.8154.18', /older/],
+      ['android-chrome-previous', 'browserVersion', '159.0.8154.18', /version line/],
       ['ios-safari-minimum', 'browserVersion', '18.4', /version line/],
       ['ios-safari-previous', 'device', 'ordinary iPhone', /iPhone Duo/],
       ['wechat-android', 'engineVersionSource', '', /verified/],

@@ -75,7 +75,7 @@ test('duplicate URLs retain distinct requests; completed and failed requests are
 })
 
 for (const entry of ['index.html', 'mobile.html']) {
-  const source = readFileSync(resolve(workspace, 'maple-design-mobile/packages/cli/site', entry), 'utf8')
+  const source = readFileSync(resolve(workspace, 'maple-design-mobile/packages/ui/.maple/site', entry), 'utf8')
   const script = [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].find((match) => match[1].includes('baidu'))?.[1]
   assert.ok(script, `${entry} has the actual optional analytics bootstrap`)
   for (const state of ['loading', 'complete'])

@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-10-29T06:32:42.003798+00:00",
+  "checkedAt": "2026-11-30T05:10:00.000000+00:00",
   "validDays": 30,
   "selectionPolicy": "Latest two generally released browser version lines on each platform, not two patches; exclude Early Stable/Beta. Safari uses named feature releases; 27.1 is iPhone Duo only and is not a desktop Safari release. Also recommend an iOS26.7.2 device as supplemental previous-major coverage, without assuming its Safari version.",
   "excludedEarlyStable": {
     "chrome": "157.0.8103.30",
-    "reason": "2026-10-28 Early Stable only; not the general Stable baseline"
+    "reason": "Early Stable on 2026-10-28; now rolled into the Stable line, kept here to reject substituting Early Stable for the Stable baseline"
   },
   "cedar": {
     "chrome-current": {
       "browserFamily": "chrome",
       "platform": "desktop",
-      "releaseLine": "156",
-      "minimumVerifiedVersion": "156.0.8078.73",
-      "versionSource": "https://chromereleases.googleblog.com/2026/10/"
+      "releaseLine": "159",
+      "minimumVerifiedVersion": "159.0.8154.34",
+      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
     },
     "chrome-previous": {
       "browserFamily": "chrome",
       "platform": "desktop",
-      "releaseLine": "155",
-      "minimumVerifiedVersion": "155.0.8059.79",
-      "versionSource": "https://chromereleases.googleblog.com/2026/10/"
+      "releaseLine": "158",
+      "minimumVerifiedVersion": "158.0.8127.90",
+      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
     },
     "chrome-minimum": {
       "browserFamily": "chrome",
@@ -33,15 +33,15 @@
     "edge-current": {
       "browserFamily": "edge",
       "platform": "desktop",
-      "releaseLine": "156",
-      "minimumVerifiedVersion": "156.0.4314.50",
+      "releaseLine": "158",
+      "minimumVerifiedVersion": "158.0.4370.45",
       "versionSource": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel"
     },
     "edge-previous": {
       "browserFamily": "edge",
       "platform": "desktop",
-      "releaseLine": "155",
-      "minimumVerifiedVersion": "155.0.4283.62",
+      "releaseLine": "157",
+      "minimumVerifiedVersion": "157.0.4341.60",
       "versionSource": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel"
     },
     "edge-minimum": {
@@ -55,16 +55,16 @@
     "firefox-current": {
       "browserFamily": "firefox",
       "platform": "desktop",
-      "releaseLine": "159",
-      "minimumVerifiedVersion": "159.0",
-      "versionSource": "https://www.firefox.com/en-US/firefox/159.0/releasenotes/"
+      "releaseLine": "161",
+      "minimumVerifiedVersion": "161.0",
+      "versionSource": "https://www.firefox.com/en-US/firefox/161.0/releasenotes/"
     },
     "firefox-previous": {
       "browserFamily": "firefox",
       "platform": "desktop",
-      "releaseLine": "158",
-      "minimumVerifiedVersion": "158.0.1",
-      "versionSource": "https://www.firefox.com/en-US/firefox/158.0.1/releasenotes/"
+      "releaseLine": "160",
+      "minimumVerifiedVersion": "160.0.1",
+      "versionSource": "https://www.firefox.com/en-US/firefox/160.0.1/releasenotes/"
     },
     "firefox-minimum": {
       "browserFamily": "firefox",
@@ -128,16 +128,16 @@
     "android-chrome-current": {
       "browserFamily": "chrome",
       "platform": "android",
-      "releaseLine": "156",
-      "minimumVerifiedVersion": "156.0.8078.73",
-      "versionSource": "https://chromereleases.googleblog.com/2026/10/"
+      "releaseLine": "159",
+      "minimumVerifiedVersion": "159.0.8154.33",
+      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
     },
     "android-chrome-previous": {
       "browserFamily": "chrome",
       "platform": "android",
-      "releaseLine": "155",
-      "minimumVerifiedVersion": "155.0.8059.79",
-      "versionSource": "https://chromereleases.googleblog.com/2026/10/chrome-for-android-update_01360129943.html"
+      "releaseLine": "158",
+      "minimumVerifiedVersion": "158.0.8127.93",
+      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
     },
     "android-chrome-minimum": {
       "browserFamily": "chrome",
