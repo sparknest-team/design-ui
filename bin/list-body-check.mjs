@@ -1,10 +1,20 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+  getChildren,
+  isBlock,
+  isIfStatement,
+  isImportDeclaration,
+  isNamedImports,
+  isParenthesizedExpression,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
+using api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(resolve(root, 'cedar-design-web/packages/ui/package.json'))
 const less = require('less')
@@ -41,27 +51,27 @@ function normalize(source) {
     .replace(/\bDirection\b/g, 'Orientation')
 }
 function tokens(source) {
-  const ast = ts.createSourceFile('contract.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  using astLease = api.createSourceFile('contract.ts', source, { scriptKind: ScriptKind.TS })
+  const ast = astLease.sourceFile
   const visit = (node) => {
-    if (ts.isParenthesizedExpression(node)) return visit(node.expression)
+    if (isParenthesizedExpression(node)) return visit(node.expression)
     // ESLint adds braces around a single non-declaring statement; no lexical scope is introduced.
     if (
-      ts.isBlock(node) &&
+      isBlock(node) &&
       node.statements.length === 1 &&
       [
-        ts.SyntaxKind.ExpressionStatement,
-        ts.SyntaxKind.ReturnStatement,
-        ts.SyntaxKind.ThrowStatement,
-        ts.SyntaxKind.BreakStatement,
-        ts.SyntaxKind.ContinueStatement,
+        SyntaxKind.ExpressionStatement,
+        SyntaxKind.ReturnStatement,
+        SyntaxKind.ThrowStatement,
+        SyntaxKind.BreakStatement,
+        SyntaxKind.ContinueStatement,
       ].includes(node.statements[0].kind) &&
-      ts.isIfStatement(node.parent)
+      isIfStatement(node.parent)
     )
       return visit(node.statements[0])
-    if ([ts.SyntaxKind.CommaToken, ts.SyntaxKind.SemicolonToken, ts.SyntaxKind.EndOfFileToken].includes(node.kind))
+    if ([SyntaxKind.CommaToken, SyntaxKind.SemicolonToken, SyntaxKind.EndOfFileToken].includes(node.kind))
       return undefined
-    const children = node
-      .getChildren(ast)
+    const children = getChildren(node, ast)
       .map(visit)
       .filter((value) => value !== undefined)
     if (children.length) return [node.kind, children]
@@ -71,12 +81,23 @@ function tokens(source) {
 }
 function script(source) {
   source = normalize(source)
-  const ast = ts.createSourceFile('contract.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  assert.equal(ast.parseDiagnostics.length, 0, 'TypeScript syntax must parse')
+  const fileName = '/contract.ts'
+  using snapshot = api.createSnapshot({
+    fileSystem: { kind: 'layer', files: { [fileName]: source } },
+    createPrograms: [
+      {
+        rootFiles: [{ uri: pathToFileURL(fileName).href }],
+        compilerOptions: { noLib: true, noResolve: true, types: [] },
+      },
+    ],
+  })
+  const [program] = snapshot.operation.createdPrograms
+  assert.equal(program.getSyntacticDiagnostics().length, 0, 'TypeScript syntax must parse')
+  const ast = program.getSourceFile(fileName)
   const imports = []
   const statements = []
   for (const node of ast.statements) {
-    if (ts.isImportDeclaration(node)) {
+    if (isImportDeclaration(node)) {
       const path = node.moduleSpecifier.text
       const clause = node.importClause
       if (!clause) imports.push([path, 'side-effect'])
@@ -84,7 +105,7 @@ function script(source) {
         const type = clause.isTypeOnly ? 'type' : 'value'
         if (clause.name) imports.push([path, type, 'default', clause.name.text])
         const named = clause.namedBindings
-        if (named && ts.isNamedImports(named)) {
+        if (named && isNamedImports(named)) {
           for (const entry of named.elements)
             imports.push([
               path,

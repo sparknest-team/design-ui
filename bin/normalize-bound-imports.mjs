@@ -1,17 +1,20 @@
-import ts from 'typescript-js'
+import { isImportDeclaration, isNamedImports, isNamespaceImport } from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
 /** Compare local bound-import aliases independent of formatter ordering.
  * Side-effect imports and every non-import source statement remain strict.
  */
 export function normalizeBoundImports(source) {
+  using api = new API()
   if (source.includes('<script')) {
     return source.replace(
       /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g,
       (_, start, script, end) => start + normalizeBoundImports(script) + end,
     )
   }
-  const file = ts.createSourceFile('source.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const imports = file.statements.filter((node) => ts.isImportDeclaration(node) && node.importClause)
+  using fileLease = api.createSourceFile('source.tsx', source, { scriptKind: ScriptKind.TSX })
+  const file = fileLease.sourceFile
+  const imports = file.statements.filter((node) => isImportDeclaration(node) && node.importClause)
   const declarations = imports
     .flatMap((node) => {
       const clause = node.importClause
@@ -21,9 +24,9 @@ export function normalizeBoundImports(source) {
       if (clause.name) {
         entries.push({ module, kind: 'default', local: clause.name.text, type: clause.isTypeOnly })
       }
-      if (bindings && ts.isNamespaceImport(bindings)) {
+      if (bindings && isNamespaceImport(bindings)) {
         entries.push({ module, kind: 'namespace', local: bindings.name.text, type: clause.isTypeOnly })
-      } else if (bindings && ts.isNamedImports(bindings)) {
+      } else if (bindings && isNamedImports(bindings)) {
         entries.push(
           ...bindings.elements.map((item) => ({
             module,

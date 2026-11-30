@@ -1,10 +1,12 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { getChildren, SyntaxKind } from 'typescript/ast'
+import { API } from 'typescript/sync'
 
+using api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(resolve(root, 'maple-design-mobile/node_modules/.pnpm/node_modules/esbuild/package.json'))
 const { transformSync } = require('esbuild')
@@ -39,13 +41,23 @@ function script(source) {
 }
 // Runtime transpilation erases types. Compare Props/Emits/Expose/slot declarations as well.
 function typedContract(source) {
-  const ast = ts.createSourceFile('props.ts', normalize(source), ts.ScriptTarget.Latest, true)
-  assert.equal(ast.parseDiagnostics.length, 0, 'public types must parse')
+  const fileName = '/props.ts'
+  using snapshot = api.createSnapshot({
+    fileSystem: { kind: 'layer', files: { [fileName]: normalize(source) } },
+    createPrograms: [
+      {
+        rootFiles: [{ uri: pathToFileURL(fileName).href }],
+        compilerOptions: { noLib: true, noResolve: true, types: [] },
+      },
+    ],
+  })
+  const [program] = snapshot.operation.createdPrograms
+  assert.equal(program.getSyntacticDiagnostics().length, 0, 'public types must parse')
+  const ast = program.getSourceFile(fileName)
   function visit(node) {
-    if ([ts.SyntaxKind.CommaToken, ts.SyntaxKind.SemicolonToken, ts.SyntaxKind.EndOfFileToken].includes(node.kind))
+    if ([SyntaxKind.CommaToken, SyntaxKind.SemicolonToken, SyntaxKind.EndOfFileToken].includes(node.kind))
       return undefined
-    const children = node
-      .getChildren(ast)
+    const children = getChildren(node, ast)
       .map(visit)
       .filter((value) => value !== undefined)
     return children.length ? [node.kind, children] : [node.kind, node.text ?? node.getText(ast)]

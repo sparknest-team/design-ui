@@ -1,7 +1,9 @@
-import ts from 'typescript-js'
 import fs from 'node:fs'
 import path from 'node:path'
+import { isObjectLiteralExpression, isPropertyAssignment, isVariableStatement, SyntaxKind } from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
+using api = new API()
 const root = path.resolve(process.argv[2])
 const helper = fs.existsSync(path.join(root, '_utils')) ? '_utils' : 'utils'
 const edits = []
@@ -21,16 +23,14 @@ function walk(dir) {
     let after = before.replaceAll('outlined', 'outline')
     let addImport = false
     if (item.name === 'props.ts') {
-      const ast = ts.createSourceFile(file, after, ts.ScriptTarget.Latest, true)
+      using astLease = api.createSourceFile(file, after, { scriptKind: ScriptKind.TS })
+      const ast = astLease.sourceFile
       const changes = []
       for (const statement of ast.statements) {
-        if (
-          !ts.isVariableStatement(statement) ||
-          !statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
-        )
+        if (!isVariableStatement(statement) || !statement.modifiers?.some((m) => m.kind === SyntaxKind.ExportKeyword))
           continue
         for (const decl of statement.declarationList.declarations) {
-          if (!decl.initializer || !ts.isObjectLiteralExpression(decl.initializer)) continue
+          if (!decl.initializer || !isObjectLiteralExpression(decl.initializer)) continue
           const main = decl.name.getText() === 'props' || /Props$/.test(decl.name.getText())
           if (!main) continue
           let hasContainer = false
@@ -38,7 +38,7 @@ function walk(dir) {
             const name = prop.name?.getText()
             if (name === 'popupContainer') {
               hasContainer = true
-              if (ts.isPropertyAssignment(prop) && prop.initializer.getText() !== 'popupContainerProp') {
+              if (isPropertyAssignment(prop) && prop.initializer.getText() !== 'popupContainerProp') {
                 changes.push([prop.initializer.getStart(), prop.initializer.getEnd(), 'popupContainerProp'])
                 addImport = true
               }
