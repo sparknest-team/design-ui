@@ -1,9 +1,32 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
+import {
+  isArrayTypeNode,
+  isExportAssignment,
+  isExportDeclaration,
+  isIdentifier,
+  isIndexedAccessTypeNode,
+  isImportDeclaration,
+  isImportTypeNode,
+  isIntersectionTypeNode,
+  isLiteralTypeNode,
+  isNamedExports,
+  isNamedImports,
+  isNamespaceImport,
+  isOptionalTypeNode,
+  isQualifiedName,
+  isTypeOperatorNode,
+  isTypeReferenceNode,
+  isUnionTypeNode,
+  ScriptTarget,
+  isVariableStatement,
+} from 'typescript/ast'
+import { getTrailingCommentRanges } from 'typescript/ast/scanner'
+import { ModuleKind, ModuleResolutionKind, SymbolFlags } from 'typescript/sync'
 
 const baselines = new Map()
-function baseline(ts, packageDirectory) {
+function baseline(api, packageDirectory) {
   let root = resolve(packageDirectory)
   while (!existsSync(join(root, 'node_modules/vue-compat-min/package.json')) && root !== dirname(root)) {
     root = dirname(root)
@@ -14,26 +37,41 @@ function baseline(ts, packageDirectory) {
   const require = hasWorkspaceBaseline ? createRequire(join(root, 'package.json')) : createRequire(import.meta.url)
   const entry = require.resolve(`${hasWorkspaceBaseline ? 'vue-compat-min' : 'vue-compat-legacy'}/dist/vue.d.ts`)
   if (baselines.has(entry)) return baselines.get(entry)
-  const program = ts.createProgram([entry], {
-    moduleResolution: ts.ModuleResolutionKind.Node10,
-    target: ts.ScriptTarget.ESNext,
-    types: [],
-    skipLibCheck: true,
+  const snapshot = api.createSnapshot({
+    createPrograms: [
+      {
+        rootFiles: [entry],
+        compilerOptions: {
+          moduleResolution: ModuleResolutionKind.Node10,
+          target: ScriptTarget.ESNext,
+          types: [],
+          skipLibCheck: true,
+        },
+      },
+    ],
   })
-  const checker = program.getTypeChecker()
-  const exports = new Map(
-    checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(entry))).map((symbol) => {
-      const name = symbol.name
-      if (symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
-      return [name, Math.max(0, ...(symbol.declarations ?? []).map((node) => node.typeParameters?.length ?? 0))]
-    }),
-  )
-  baselines.set(entry, exports)
-  return exports
+  try {
+    const [program] = snapshot.operation.createdPrograms
+    const { checker } = snapshot.getProject(program.id)
+    const exports = new Map(
+      checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(entry))).map((symbol) => {
+        const name = symbol.name
+        if (symbol.flags & SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
+        return [
+          name,
+          Math.max(0, ...(symbol.declarations ?? []).map((node) => node.resolve()?.typeParameters?.length ?? 0)),
+        ]
+      }),
+    )
+    baselines.set(entry, exports)
+    return exports
+  } finally {
+    snapshot.dispose()
+  }
 }
 
 // These are type conveniences absent from 3.2.47, expressed using its public API.
-// Runtime helpers are never shimmed by this declaration transform.
+// Runtime helpers are never shimmed by this declaration rewrite.
 const conveniences = new Set([
   'PublicProps',
   'SlotsType',
@@ -67,9 +105,9 @@ export type ComponentProvideOptions = Record<string | symbol, unknown> | (() => 
 export interface GlobalDirectives {}
 `
 
-export function downlevelVueDeclarations(packageDirectory, outputDirectory, ts) {
+export function downlevelVueDeclarations(packageDirectory, outputDirectory, api) {
   const root = resolve(packageDirectory, outputDirectory)
-  const exports = baseline(ts, packageDirectory)
+  const exports = baseline(api, packageDirectory)
   const files = []
   const collect = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -79,139 +117,193 @@ export function downlevelVueDeclarations(packageDirectory, outputDirectory, ts) 
     }
   }
   collect(root)
-  const printer = ts.createPrinter()
   for (const file of files) {
     const text = readFileSync(file, 'utf8')
     if (!/['"]vue['"]/.test(text)) continue
-    const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+    writeFileSync(file, rewriteDeclaration(api, file, text, root, exports))
+  }
+  writeFileSync(join(root, 'vue-compat.d.ts'), convenienceSource)
+}
+
+function rewriteDeclaration(api, file, text, root, exports) {
+  const lease = api.createSourceFile(file, text)
+  try {
+    const ast = lease.sourceFile
+    const nodeText = (node) => text.slice(node.getStart(ast), node.end)
     // Vue language tools can append an empty synthetic component to a
     // script-only SFC which already forwards its implementation's default.
     // The forwarded declaration is the component's full public contract.
     if (file.endsWith('.vue.d.ts') && ast.statements.length === 4) {
       const [forward, component, alias, assignment] = ast.statements
       if (
-        ts.isExportDeclaration(forward) && forward.moduleSpecifier && forward.exportClause &&
-        ts.isNamedExports(forward.exportClause) && forward.exportClause.elements.some(item => item.name.text === 'default') &&
-        ts.isVariableStatement(component) && component.declarationList.declarations[0]?.name.getText(ast) === '__VLS_export' &&
-        ts.isVariableStatement(alias) && alias.declarationList.declarations[0]?.type?.getText(ast) === 'typeof __VLS_export' &&
-        ts.isExportAssignment(assignment) && assignment.expression.getText(ast) === alias.declarationList.declarations[0].name.getText(ast)
+        isExportDeclaration(forward) &&
+        forward.moduleSpecifier &&
+        forward.exportClause &&
+        isNamedExports(forward.exportClause) &&
+        forward.exportClause.elements.some((item) => item.name.text === 'default') &&
+        isVariableStatement(component) &&
+        component.declarationList.declarations[0]?.name.text === '__VLS_export' &&
+        isVariableStatement(alias) &&
+        alias.declarationList.declarations[0]?.type?.getText(ast) === 'typeof __VLS_export' &&
+        isExportAssignment(assignment) &&
+        assignment.expression.getText(ast) === alias.declarationList.declarations[0].name.getText(ast)
       ) {
-        writeFileSync(file, forward.getText(ast) + '\n')
-        continue
+        return nodeText(forward) + '\n'
       }
     }
     const imports = new Map()
     const namespaces = new Set()
     for (const node of ast.statements)
-      if (ts.isImportDeclaration(node) && node.moduleSpecifier.text === 'vue') {
+      if (isImportDeclaration(node) && node.moduleSpecifier.text === 'vue') {
         const bindings = node.importClause?.namedBindings
-        if (bindings && ts.isNamedImports(bindings))
+        if (bindings && isNamedImports(bindings))
           for (const item of bindings.elements) imports.set(item.name.text, (item.propertyName ?? item.name).text)
-        if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings.name.text)
+        if (bindings && isNamespaceImport(bindings)) namespaces.add(bindings.name.text)
       }
     let helper = relative(dirname(file), join(root, 'vue-compat')).replaceAll('\\', '/')
     if (!helper.startsWith('.')) helper = `./${helper}`
-    const importType = (module, name, args, isTypeOf = false) =>
-      ts.factory.createImportTypeNode(
-        ts.factory.createLiteralTypeNode(ts.factory.createStringLiteral(module)),
-        undefined,
-        ts.factory.createIdentifier(name),
-        args,
-        isTypeOf,
-      )
     const nameOf = (node) => {
       if (
-        ts.isImportTypeNode(node) &&
-        ts.isLiteralTypeNode(node.argument) &&
+        isImportTypeNode(node) &&
+        isLiteralTypeNode(node.argument) &&
         node.argument.literal.text === 'vue' &&
         node.qualifier &&
-        ts.isIdentifier(node.qualifier)
+        isIdentifier(node.qualifier)
       )
         return node.qualifier.text
-      if (ts.isTypeReferenceNode(node)) {
-        if (ts.isIdentifier(node.typeName)) return imports.get(node.typeName.text)
+      if (isTypeReferenceNode(node)) {
+        if (isIdentifier(node.typeName)) return imports.get(node.typeName.text)
         if (
-          ts.isQualifiedName(node.typeName) &&
-          ts.isIdentifier(node.typeName.left) &&
+          isQualifiedName(node.typeName) &&
+          isIdentifier(node.typeName.left) &&
           namespaces.has(node.typeName.left.text)
         )
           return node.typeName.right.text
       }
     }
-    const transformed = ts.transform(ast, [
-      (context) => {
-        const visit = (original) => {
-          const name = nameOf(original)
-          if (!name) return ts.visitEachChild(original, visit, context)
-          let target = name
-          let args = original.typeArguments ? [...original.typeArguments] : undefined
-          let node
-          let slots
-          if (name === 'CreateComponentPublicInstanceWithMixins') {
-            target = 'CreateComponentPublicInstance'
-            slots = original.typeArguments?.[12]
-            args = args?.slice(0, 11)
-          } else if (name === 'DefineComponent') slots = original.typeArguments?.[12]
-          if (exports.has(target)) {
-            if (args) args = args.slice(0, exports.get(target))
-            node = importType('vue', target, args?.length ? args : undefined, original.isTypeOf)
-          } else if (conveniences.has(target)) node = importType(helper, target, args)
-          else
-            throw new Error(`${file}: cannot downlevel unknown Vue type ${target}; choose a 3.2-compatible public type`)
-          node = ts.visitEachChild(node, visit, context)
-          // Vue 3.2 has no SlotsType parameter. Preserve consumer slot inference as
-          // an explicit instance intersection, rather than deleting the slot API.
-          if (slots && nameOf(slots) === 'SlotsType' && slots.typeArguments?.[0]) {
-            const slotType = ts.visitNode(slots.typeArguments[0], visit)
-            const members = [ts.factory.createPropertySignature(undefined, '$slots', undefined, slotType)]
-            const exposed = ts.factory.createTypeLiteralNode(members)
-            const extra =
-              name === 'DefineComponent'
-                ? ts.factory.createTypeLiteralNode([ts.factory.createConstructSignature(undefined, [], exposed)])
-                : exposed
-            node = ts.factory.createIntersectionTypeNode([node, extra])
-          }
-          return node
+    const edits = []
+    const trailingEnd = (position) => getTrailingCommentRanges(text, position)?.at(-1)?.end ?? position
+    function render(node) {
+      const nested = []
+      visit(node, nested)
+      const end = nameOf(node) ? node.end : trailingEnd(node.end)
+      const newline = end > node.end && /[\r\n]/.test(text[end] ?? '') ? '\n' : ''
+      return applyEdits(text, nested, node.pos, end) + newline
+    }
+
+    function visit(node, edits) {
+      const name = nameOf(node)
+      if (!name) {
+        node.forEachChild((child) => {
+          visit(child, edits)
+        })
+        return
+      }
+      const target = name === 'CreateComponentPublicInstanceWithMixins' ? 'CreateComponentPublicInstance' : name
+      const slots =
+        name === 'DefineComponent' || name === 'CreateComponentPublicInstanceWithMixins'
+          ? node.typeArguments?.[12]
+          : undefined
+      const args = target === name ? node.typeArguments : node.typeArguments?.slice(0, 11)
+      let replacement
+      if (exports.has(target)) {
+        replacement = (node.isTypeOf ? 'typeof ' : '') + `import("vue").${target}`
+        const retained = args?.slice(0, exports.get(target))
+        if (retained?.length) replacement += `<${retained.map(render).join(', ')}>`
+      } else if (conveniences.has(target)) {
+        replacement = `import(${JSON.stringify(helper)}).${target}`
+        if (args?.length) replacement += `<${args.map(render).join(', ')}>`
+      } else {
+        throw new Error(`${file}: cannot downlevel unknown Vue type ${target}; choose a 3.2-compatible public type`)
+      }
+
+      // Vue 3.2 represents consumer slot inference as an instance intersection.
+      if (slots && nameOf(slots) === 'SlotsType' && slots.typeArguments?.[0]) {
+        const exposed = `{\n$slots: ${render(slots.typeArguments[0])};\n}`
+        replacement += name === 'DefineComponent' ? ` & {\nnew (): ${exposed};\n}` : ` & ${exposed}`
+        const parent = node.parent
+        if (
+          isArrayTypeNode(parent) ||
+          isTypeOperatorNode(parent) ||
+          isOptionalTypeNode(parent) ||
+          isIntersectionTypeNode(parent) ||
+          isUnionTypeNode(parent) ||
+          (isIndexedAccessTypeNode(parent) && parent.objectType === node)
+        )
+          replacement = `(${replacement})`
+      }
+      const trivia = text.slice(node.pos, node.getStart(ast)).replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '')
+      edits.push({ start: node.pos, end: node.end, replacement: trivia + replacement })
+    }
+
+    for (const node of ast.statements) {
+      const clause = isImportDeclaration(node) && node.moduleSpecifier.text === 'vue' && node.importClause
+      const bindings = clause?.namedBindings
+      if (bindings && isNamedImports(bindings)) {
+        const retained = bindings.elements.filter((item) => exports.has((item.propertyName ?? item.name).text))
+        if (!retained.length && !clause.name) {
+          const start = node.pos === 0 ? 0 : trailingEnd(node.pos)
+          edits.push({ start, end: trailingEnd(node.end), replacement: '' })
+        } else if (retained.length !== bindings.elements.length || bindings.elements.hasTrailingComma) {
+          const replacement = `{${retained.map((item) => text.slice(item.pos, item.end)).join(',')}}`
+          edits.push({ start: bindings.getStart(ast), end: bindings.end, replacement })
         }
-        return (source) => {
-          const transformed = ts.visitNode(source, visit)
-          // References to unavailable named convenience types were rewritten above;
-          // retaining their old imports would still break strict consumer checking.
-          return ts.factory.updateSourceFile(
-            transformed,
-            transformed.statements.flatMap((node) => {
-              if (
-                !ts.isImportDeclaration(node) ||
-                node.moduleSpecifier.text !== 'vue' ||
-                !node.importClause?.namedBindings ||
-                !ts.isNamedImports(node.importClause.namedBindings)
-              )
-                return [node]
-              const bindings = node.importClause.namedBindings.elements.filter((item) =>
-                exports.has((item.propertyName ?? item.name).text),
-              )
-              if (!bindings.length && !node.importClause.name) return []
-              return [
-                ts.factory.updateImportDeclaration(
-                  node,
-                  node.modifiers,
-                  ts.factory.updateImportClause(
-                    node.importClause,
-                    node.importClause.isTypeOnly,
-                    node.importClause.name,
-                    ts.factory.updateNamedImports(node.importClause.namedBindings, bindings),
-                  ),
-                  node.moduleSpecifier,
-                  node.attributes,
-                ),
-              ]
-            }),
-          )
-        }
-      },
-    ])
-    writeFileSync(file, printer.printFile(transformed.transformed[0]))
-    transformed.dispose()
+      } else {
+        visit(node, edits)
+      }
+    }
+
+    // Match the legacy output's omission of detached comments at EOF.
+    const end = ast.statements.length ? trailingEnd(ast.endOfFileToken.pos) : 0
+    return referenceDirectives(ast) + formatDeclaration(api, file, applyEdits(text, edits, 0, end))
+  } finally {
+    lease.dispose()
   }
-  writeFileSync(join(root, 'vue-compat.d.ts'), convenienceSource)
+}
+
+function referenceDirectives(source) {
+  let output = ''
+  for (const [kind, directives] of [
+    ['path', source.referencedFiles],
+    ['types', source.typeReferenceDirectives],
+    ['lib', source.libReferenceDirectives],
+  ]) {
+    for (const directive of directives) {
+      const mode = directive.resolutionMode === ModuleKind.ESNext ? 'import' : 'require'
+      const resolution = directive.resolutionMode ? `resolution-mode="${mode}" ` : ''
+      const preserve = directive.preserve ? 'preserve="true" ' : ''
+      output += `/// <reference ${kind}="${directive.fileName}" ${resolution}${preserve}/>\n`
+    }
+  }
+  return output
+}
+
+function formatDeclaration(api, file, content) {
+  // Preserve the declaration formatting produced by the previous printer.
+  // TS7's printer misplaces comments after multibyte characters. Parse an
+  // ASCII copy for formatting, then restore the original characters.
+  let marker = '__VUE_DECLARATION_CHAR_'
+  while (content.includes(marker)) marker += '_'
+  const characters = []
+  const ascii = content.replace(/[^\x00-\x7f\s]+/gu, (value) => {
+    characters.push(value)
+    return `${marker}${characters.length - 1}__`
+  })
+  const rewritten = api.createSourceFile(file, ascii)
+  try {
+    return api.printer
+      .printFile(rewritten.sourceFile)
+      .replace(new RegExp(`${marker}(\\d+)__`, 'g'), (_, i) => characters[i])
+  } finally {
+    rewritten.dispose()
+  }
+}
+
+function applyEdits(text, edits, start = 0, end = text.length) {
+  let result = ''
+  for (const edit of edits.sort((a, b) => a.start - b.start)) {
+    result += text.slice(start, edit.start) + edit.replacement
+    start = edit.end
+  }
+  return result + text.slice(start, end)
 }

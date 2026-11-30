@@ -1,9 +1,10 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isCallExpression, isPropertyAssignment, isStringLiteral, SyntaxKind } from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 import { implementationFiles, runtimeGraph } from './runtime-dependency-graph.mjs'
 
 export const libraries = {
@@ -24,32 +25,29 @@ export const libraries = {
 }
 
 // Parse syntax rather than matching comments/documentation about prohibited workarounds.
-export function hmrPolicyViolations(source, file, ts) {
-  const ast = ts.createSourceFile(
-    file,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  )
+export function hmrPolicyViolations(source, file, api) {
+  using lease = api.createSourceFile(file, source, {
+    scriptKind: file.endsWith('.tsx') ? ScriptKind.TSX : ScriptKind.TS,
+  })
+  const ast = lease.sourceFile
   const violations = []
   function scan(node) {
     let reason
-    if (ts.isStringLiteral(node) && node.text === 'full-reload') reason = 'forced full-reload'
-    if (ts.isCallExpression(node)) {
+    if (isStringLiteral(node) && node.text === 'full-reload') reason = 'forced full-reload'
+    if (isCallExpression(node)) {
       const callee = node.expression.getText(ast).replace(/\s/g, '')
       if (/^(?:(?:window|globalThis|document)\.)?location(?:\.reload|\[['"]reload['"]\])$/.test(callee))
         reason = 'location.reload'
       if (/\bhot\.(?:accept|invalidate)$/.test(callee)) reason = 'manual HMR acceptance/invalidation'
     }
     if (
-      ts.isPropertyAssignment(node) &&
+      isPropertyAssignment(node) &&
       node.name.getText(ast) === 'hmr' &&
-      node.initializer.kind === ts.SyntaxKind.FalseKeyword
+      node.initializer.kind === SyntaxKind.FalseKeyword
     )
       reason = 'disabled HMR'
     if (reason) violations.push({ file, line: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1, reason })
-    ts.forEachChild(node, scan)
+    node.forEachChild(scan)
   }
   scan(ast)
   return violations
@@ -87,6 +85,7 @@ export function auditRuntimeDependencies(repositoryRoot, library) {
     ...toolingFiles(resolve(repositoryRoot, 'packages', 'cli', 'src')),
     ...toolingFiles(resolve(repositoryRoot, 'packages', 'vite-plugins', 'src')),
   ]
+  using api = new API()
   const violations = []
   for (const file of new Set([...result.graph.keys(), ...tooling])) {
     let source = readFileSync(file, 'utf8')
@@ -95,7 +94,7 @@ export function auditRuntimeDependencies(repositoryRoot, library) {
       if (errors.length) throw errors[0]
       source = [descriptor.script?.content, descriptor.scriptSetup?.content].filter(Boolean).join('\n')
     }
-    violations.push(...hmrPolicyViolations(source, relative(repositoryRoot, file), ts))
+    violations.push(...hmrPolicyViolations(source, relative(repositoryRoot, file), api))
   }
   const report = {
     library,

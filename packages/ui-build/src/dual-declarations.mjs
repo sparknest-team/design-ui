@@ -1,11 +1,22 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import {
+  isExportDeclaration,
+  isExternalModuleReference,
+  isImportDeclaration,
+  isImportEqualsDeclaration,
+  isImportTypeNode,
+  isLiteralTypeNode,
+  isStringLiteral,
+} from 'typescript/ast'
 
 // Keep each module format's declaration graph in the corresponding TS module mode.
-// The caller provides its TypeScript instance, for transforming the generated declarations.
-export function writeDualDeclarations(root, ts) {
-  if (!ts || typeof ts.createSourceFile !== 'function') {
-    throw new Error('TypeScript compiler API is required to generate dual declarations')
+// The caller provides its TS7 API instance for parsing the generated declarations.
+export function writeDualDeclarations(root, api) {
+  if (typeof api?.createProgram !== 'function' || typeof api.createSnapshot !== 'function') {
+    throw new Error(
+      'TypeScript compiler API is required to generate dual declarations; pass an API from typescript/sync',
+    )
   }
   root = resolve(root)
   const files = []
@@ -17,14 +28,32 @@ export function writeDualDeclarations(root, ts) {
     }
   }
   collect(root)
-  const contents = new Map(files.map((file) => [file, readFileSync(file, 'utf8')]))
+  if (!files.length) return
+  const program = api.createProgram(files, { noResolve: true, noLib: true, types: [] })
+  let outputs
+  try {
+    outputs = declarationOutputs(root, files, program)
+  } finally {
+    program.dispose()
+  }
+  for (const [file, text] of outputs) {
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, text)
+  }
+}
+
+function declarationOutputs(root, files, program) {
+  const contents = new Set(files)
   const outputs = []
-  for (const [file, text] of contents) {
-    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-    if (source.parseDiagnostics.length) throw new Error(`Cannot parse declaration: ${file}`)
+  for (const file of files) {
+    const source = program.getSourceFile(file)
+    if (!source || program.getSyntacticDiagnostics(file).length) throw new Error(`Cannot parse declaration: ${file}`)
+    const text = readFileSync(file, 'utf8')
+    // The program strips the BOM when reading from disk.
+    const bomLength = text.startsWith('\uFEFF') ? 1 : 0
     const edits = []
     function add(literal) {
-      if (!literal || !ts.isStringLiteral(literal) || !literal.text.startsWith('.')) return
+      if (!literal || !isStringLiteral(literal) || !literal.text.startsWith('.')) return
       let specifier = literal.text
       let target = resolve(dirname(file), specifier)
       if (existsSync(target) && statSync(target).isDirectory()) {
@@ -34,15 +63,15 @@ export function writeDualDeclarations(root, ts) {
       if (!contents.has(`${target}.d.ts`)) {
         throw new Error(`Unresolved declaration ${literal.text} in ${relative(root, file)}`)
       }
-      edits.push({ start: literal.getStart(source) + 1, end: literal.getEnd() - 1, specifier })
+      edits.push({ start: literal.getStart(source) + bomLength + 1, end: literal.end + bomLength - 1, specifier })
     }
     function visit(node) {
-      if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) add(node.moduleSpecifier)
-      else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) add(node.argument.literal)
-      else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
+      if (isImportDeclaration(node) || isExportDeclaration(node)) add(node.moduleSpecifier)
+      else if (isImportTypeNode(node) && isLiteralTypeNode(node.argument)) add(node.argument.literal)
+      else if (isImportEqualsDeclaration(node) && isExternalModuleReference(node.moduleReference)) {
         add(node.moduleReference.expression)
       }
-      ts.forEachChild(node, visit)
+      node.forEachChild(visit)
     }
     visit(source)
     edits.sort((a, b) => b.start - a.start)
@@ -57,8 +86,5 @@ export function writeDualDeclarations(root, ts) {
       outputs.push([file.slice(0, -'.d.ts'.length) + suffix, result])
     }
   }
-  for (const [file, text] of outputs) {
-    mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, text)
-  }
+  return outputs
 }
