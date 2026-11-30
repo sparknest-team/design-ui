@@ -1,5 +1,13 @@
 # @sparknest/theme-contract-vue
 
+## 1.7.1
+
+### Patch Changes
+
+- 组件 CSS 文档在存在待评审 token 消费者时跳过同步并给出告警，不再阻断消费方仓库的 PR 门禁；真实清单错误仍然中断。
+
+- [#54](https://github.com/sparknest-team/design-ui/pull/54) [`82c7407`](https://github.com/sparknest-team/design-ui/commit/82c7407dcb8676d5413bfb3e72d1debded9f8cd9) Thanks [@sparknest-team](https://github.com/sparknest-team)! - 拆除逐组件 theme-check 门禁，并把 token 人工评审从阻断降为提示。不改变任何发布产物的运行时行为与 CSS 值，仅调整校验入口。
+
 ## 1.7.0
 
 ### Minor Changes
