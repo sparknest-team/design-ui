@@ -721,7 +721,7 @@ VerificationCode 的公开变量 `--{p}-verification-code-cell-height`、`cell-m
 
 ## 当前状态与阅读方式（2026-09-30）
 
-本轮源码、契约和消费路径的自动检查已形成闭环。System 默认值分为共享语义与明确的平台值；组件颜色、几何、排版、阴影、动效和层级按同义同值或平台差异登记。契约会随新增组件更新，当前数量以机器校验输出和菜单中的完整变量参考为准，不在各阶段叙述中维护另一份总数。
+主题契约只检查名称：两端 system Token 名称必须一致，公共组件 Token 名称以契约为准，额外的单端名称仅允许出现在已登记的平台扩展组件中。颜色、几何、排版、阴影、动效和层级等默认值由各端源码维护；消费、主题和文档检查各自独立。当前名称数量以机器校验输出和菜单中的变量参考为准。
 
 原 91 项消费候选已经逐项处置：恢复真实定制入口，删除无效历史变量，并复核运行时引用。InputTag、Form、Tree 的五档相关缺口已补齐；Tag 预设色、FieldDecorator 错误／禁用优先级、非颜色角色与 reduced-motion 均有持久检查。Message 已统一为 neutral / tonal / solid 三个强调层级，Cedar 默认 neutral、Maple 默认 solid，保留原有默认外观，不再属于待决设计。
 
@@ -747,7 +747,7 @@ VerificationCode 的公开变量 `--{p}-verification-code-cell-height`、`cell-m
 
 ### 同义、同值与平台差异分开管理
 
-共享名称表示相同职责，不代表强迫桌面与触摸布局使用相同像素。系统变量的每个默认值都必须进入契约：跨端相同的值登记在 systemTokenValues，控件高度和浮层层级等明确差异登记在 platformSystemTokenValues。组件同值入口用 componentTokenValues；有依据的密度／结构差异用 platformComponentTokenValues。一个变量不能同时登记为共享默认和平台例外，避免两份事实来源。
+共享名称表示相同职责，不要求桌面与触摸布局使用相同像素，也不要求两端将同一角色映射到相同 CSS 值。契约登记 system 名称、公共组件 Token 名称与允许增加单端名称的平台扩展组件，不登记默认值。
 
 字号、字重、间距、普通圆角和状态过渡优先消费对应 system 角色；不能因为数值碰巧相等就把图标尺寸、徽标点径或布局补偿绑定到 control-height。百分比、无单位比例、布局结构、循环时长与专属形状可以留在 component 层，必须说明原因。减少动态效果设置应停掉非必要过渡／循环，而不只是调暗颜色。
 
@@ -811,9 +811,9 @@ internal              组件实现细节，不构成外部 API
 | status            | `info / success / warning / danger`                                            | 状态填充和强调色；普通表面上的可读彩色文字选对应 `content-*`                                                              |
 | state             | `hover / selected`                                                             | 与组件无关的通用交互状态表面                                                                                              |
 
-同一个 system 颜色角色在 Cedar 与 Maple 必须映射到相同逻辑基础值。`theme-contract.json#systemTokenValues` 是标准值来源，使用 `--PREFIX-` 代替平台前缀。控件高度、触摸目标和 z-index 等平台量由独立的平台默认值契约管理，不混入同值颜色约束。
+同一个 system 颜色角色在 Cedar 与 Maple 表达相同职责；`theme-contract.json` 的 `tokens.system` 只登记角色名称。颜色映射、控件高度、触摸目标和 z-index 等默认值由各端实现维护。
 
-完成跨端治理的公开组件 Token 默认值登记在 `theme-contract.json#componentTokenValues`。早期首先覆盖 FieldDecorator、Collapse、Dialog、Card、Divider、Empty 与 Avatar 的关键颜色语义；现行完整范围以契约和参考目录为准。Dialog 的背景、标题、正文、关闭按钮和状态色同义；边框与尺寸布局保留平台差异。Card 的主体背景、filled 背景、描边、文字层级及悬浮操作文字已治理。悬浮按钮容器位于展开后的卡片表面，使用 `content-primary`；只有固定深色关闭按钮上的文字使用 `content-on-dark`。Card 关闭按钮背景 `#212121` 是组件专属对比表面，不将它误归为全局 `action-primary`。Divider 的线条使用 `border-default`，带文字的分隔线使用 `content-secondary`；文字留白由平台密度决定，Cedar 为 `16px`、Maple 为 `8px`。Empty 描述文字使用 `content-tertiary`，无须阅读的装饰图标使用 `content-decorative`。Avatar 的文字、汇总数量和按钮图标使用 `content-primary`，分组及头像描边跟随 `surface-default`，仅深色交互遮罩上的图标使用 `content-on-dark`。
+公开组件 Token 的共享名称登记在 `tokens.components`；现行范围以名称契约和参考目录为准。以下为各组件的设计说明，不是契约的默认值断言。Dialog 的背景、标题、正文、关闭按钮和状态色同义；边框与尺寸布局保留平台差异。Card 的主体背景、filled 背景、描边、文字层级及悬浮操作文字已治理。悬浮按钮容器位于展开后的卡片表面，使用 `content-primary`；只有固定深色关闭按钮上的文字使用 `content-on-dark`。Card 关闭按钮背景 `#212121` 是组件专属对比表面，不将它误归为全局 `action-primary`。Divider 的线条使用 `border-default`，带文字的分隔线使用 `content-secondary`；文字留白由平台密度决定，Cedar 为 `16px`、Maple 为 `8px`。Empty 描述文字使用 `content-tertiary`，无须阅读的装饰图标使用 `content-decorative`。Avatar 的文字、汇总数量和按钮图标使用 `content-primary`，分组及头像描边跟随 `surface-default`，仅深色交互遮罩上的图标使用 `content-on-dark`。
 
 两端当前数值相同不等于语义合格：组件中的颜色字面量和直接引用 foundation 色阶，仍须判断其职责并优先映射到 system Token。主题覆盖同样适用这条规则；若现有 system 角色无法准确表达，不应为通过检查而强行套用相近角色，应先完善语义或明确登记组件特例。
 
@@ -823,7 +823,7 @@ Badge 第三阶段治理：描述使用 `content-primary`；填充背景引用 `
 
 当前检查从编译后的 Less/CSS 验证两端两品牌明暗主题的文字与 Button 配色一致性、outline 同色描边和背景覆盖能力。720 对表面对比度中有 308 对低于 4.5:1，最低 1.868:1；这反映手动确定的 Button 配色，不声明全部符合普通文字对比度门槛。以本段当前结果替代早期 Badge 配色的对比度表。
 
-自定义背景、`color`／`text-color` 属性或色板变更后须重新验证，以上结果不涵盖任意业务背景。主题若只改 `action-primary`，不会自动改变独立的 `content-brand`；主题作者应同时评估这两个用途。共享契约读取组件的 `:root` 默认值，主题选择器中的覆盖值单独检验。Badge 颜色与非颜色默认值已经分别登记；组件特有比例和形状保留在组件层。
+自定义背景、`color`／`text-color` 属性或色板变更后须重新验证，以上结果不涵盖任意业务背景。主题若只改 `action-primary`，不会自动改变独立的 `content-brand`；主题作者应同时评估这两个用途。共享契约只检查变量名称与引用；Badge 的默认配色和主题覆盖行为由专门的主题测试验证。组件特有比例和形状保留在组件层。
 
 ### Component（公开）
 
@@ -970,11 +970,11 @@ Token 重命名必须同步源码、主题、文档和测试，并生成迁移�
 
 1. 确定视觉职责：先判断是 surface、content、border、action、status、state，还是组件独有的几何值。不要因为现值相同就认定语义相同。
 2. 查找现有角色；若无法准确表达，先讨论新增 system 角色或登记有理由的组件特例，不强行套用“最接近”的颜色。
-3. 同步 Cedar 与 Maple 的 Token 名称、消费属性、默认值及主题覆盖；平台差异必须写明原因，必要时进入契约 allowlist。
-4. 将共享默认值写入 `theme-contract.json#componentTokenValues`，新增 system 名称和值写入 `tokens.system` 与 `systemTokenValues`；更新组件文档和两端菜单镜像。
+3. 同步 Cedar 与 Maple 的公共 Token 名称和职责。各端维护自己的消费属性、默认值及主题覆盖；需要新增单端公开名称时，说明结构或交互差异并核对 `platformExtensions`。
+4. 将新共享组件 Token 名称写入 `tokens.components`，新 system Token 名称写入 `tokens.system`；更新组件文档和两端菜单镜像。
 5. 检查亮／暗主题、hover/focus/disabled 组合、CSS 变量引用是否可解析；运行契约检查、相关组件测试、文档检查及差异检查。
 
-完成关键颜色默认值治理的组件当前为 FieldDecorator、Collapse、Dialog、Card、Divider、Empty、Avatar，Tooltip、Overlay、Trigger，以及部分治理的 Badge、Tag、Alert、Button、Popover。共享契约管理名称及已治理的默认值；尚未纳入 `componentTokenValues` 的组件变量并不自动合规。修改公开 Token 名称时先确认发布阶段，提供迁移映射，不能偷偷留下无人消费的别名。
+修改公开 Token 名称时先确认发布阶段，提供迁移映射，不能留下无人消费的别名。仅调整默认值无需修改名称契约，仍须验证该端的主题与交互态。
 
 ## Tag：状态色、选中态与定制边界
 
@@ -996,7 +996,7 @@ Tag 的 default 是浅色填充，不是 Badge 的高强调实心背景。primar
 
 覆盖顺序：color（预设色或自定义色）优先于 status；text-color 只用于显式文字定制。自定义 default 背景没有自动对比度推导，自定义 outline 使用 color 作为描边及未指定 text-color 时的文字。业务改色需验证可读性。预设色的 outline、hover、暗色 Token 覆盖已补齐，详见后文；几何／动效与预设色对比度已在后续收尾阶段登记。
 
-本批新增 28 项 Tag 默认值契约。运行 design-ui 的 pnpm check:tag-themes：编译两端实际 Less，并检查 2 平台 × 2 品牌 × 2 明暗 × 8 状态 × 2 变体 × 2 选中 × 2 hover × 2 loading，共 1024 个级联组合；已选中、非 loading、非 hover 的默认配色在五类 system 表面上检查 640 组文字对比度，最低 4.681:1。脚本使用 DOM 选择器匹配和针对现有选择器的 specificity 计算，不代替真实浏览器视觉验收；不涵盖任意业务背景、预设／自定义色或 loading 透明度。主题或选择器结构改变时应同步扩展检查器。
+本批验证 Tag 默认配色与状态级联。运行 design-ui 的 pnpm check:tag-themes：编译两端实际 Less，并检查 2 平台 × 2 品牌 × 2 明暗 × 8 状态 × 2 变体 × 2 选中 × 2 hover × 2 loading，共 1024 个级联组合；已选中、非 loading、非 hover 的默认配色在五类 system 表面上检查 640 组文字对比度，最低 4.681:1。脚本使用 DOM 选择器匹配和针对现有选择器的 specificity 计算，不代替真实浏览器视觉验收；不涵盖任意业务背景、预设／自定义色或 loading 透明度。主题或选择器结构改变时应同步扩展检查器。
 
 ## Alert：信息语义与主题继承
 
@@ -1014,17 +1014,17 @@ Alert 使用 status=info/success/warning/danger/default 和 standard/tonal/outli
 
 颜色链路为 foundation → system content / component-specific paired surface → component → CSS。标准变体的第 3 阶边框是弱分隔，不承诺作为控件边界的 3:1 对比度；不能把这项检查误认为所有边框都已满足非文本对比度要求。未增加新的 system Token，也未更名公开变量。
 
-Maple 暗色主题移除独立的 Alert 颜色覆盖，继承同一组件默认值并由暗色色板解析，避免 info 从 blue 变为另一套 info 色，以及正文层级、透明混色随平台漂移。保留的主题尺寸不属于共享颜色契约。color 属性只覆盖背景，不会自动选择文字色；修改背景时需要同时检查 title/content/icon，以及继承正文颜色的关闭图标和操作内容。业务自定义颜色、图片背景和自行设色插槽不在默认配色保证范围内。
+Maple 暗色主题移除独立的 Alert 颜色覆盖，继承同一组件默认值并由暗色色板解析，避免 info 从 blue 变为另一套 info 色，以及正文层级、透明混色随平台漂移。主题尺寸仍由各端实现维护。color 属性只覆盖背景，不会自动选择文字色；修改背景时需要同时检查 title/content/icon，以及继承正文颜色的关闭图标和操作内容。业务自定义颜色、图片背景和自行设色插槽不在默认配色保证范围内。
 
 本批登记全部 65 项 Alert 颜色默认值；几何和动效仍待治理。运行 design-ui 的 pnpm check:alert-themes（或 node bin/alert-theme-check.mjs）：编译两端 Less，覆盖 2 平台 × 2 品牌 × 2 明暗 × 3 变体 × 5 状态，共 120 组；对五类 system 表面的标题、正文、状态图标、关闭图标及继承色操作内容检查 3000 组前景配对，最低 4.802:1。另验证局部 title/content/icon 变量能到达消费点。此检查使用实际 CSS 的选择器匹配与级联计算，不替代真实浏览器视觉验收。Tag 与 Alert 共用解析工具，后续组件应扩展同一工具而不是复制临时脚本。
 
 ## Button：统一外观与精简变量
 
-同档水平 Button 与 Input 的默认高度和字号保持一致：Cedar 高度为 24/28/32/36/44px、字号为 12/14/14/14/16px；Maple 高度为 32/40/48/56/64px、字号为 12/14/16/16/18px。Button 单侧内边距为 8/12/16/20/24px，图文间隔为 6px。平台高度登记在 platformComponentTokenValues；字号通过内部 Less 参数复用系统字体角色。源码检查同时对照 Input 验证平台密度，再验证两端共享实现。局部组件变量覆盖不跨组件联动。堆叠按钮采用独立最小高度，不套用 Input 高度。
+同档水平 Button 与 Input 的默认高度和字号保持一致：Cedar 高度为 24/28/32/36/44px、字号为 12/14/14/14/16px；Maple 高度为 32/40/48/56/64px、字号为 12/14/16/16/18px。Button 单侧内边距为 8/12/16/20/24px，图文间隔为 6px。平台高度由各端样式维护；字号通过内部 Less 参数复用系统字体角色。源码检查同时对照 Input 验证平台密度，再验证两端共享实现。局部组件变量覆盖不跨组件联动。堆叠按钮采用独立最小高度，不套用 Input 高度。
 
 配色只由 default/text/outline/tonal 决定，round 控制圆形，stacked 控制图文上下排列，只有 icon 插槽时自动提供与尺寸等高的方形点击区域。文字是否显示由 default 插槽决定。
 
-Button 提供 58 项公共变量，两端 suffix 和默认值一致，以 theme-contract.json 为准。{status}-color 是实心背景，{status}-foreground-color 是 text/outline/tonal 的可读前景，{status}-tonal-color 是浅色表面。六种实心状态共用 solid-text-color；default 使用 default-foreground-color，tertiary 保留独立文字色。状态层共用 solid-state-layer-color，primary/tertiary 保留品牌或明暗差异，default 复用 default-foreground-color。保留禁用配色、四项 hover/active 透明度、焦点颜色、五档高度与内边距、圆角、图文间距和进度线时长/高度。
+Button 提供 58 项公共变量，公共后缀以 `theme-contract.json` 为准，默认值以各端实现为准。{status}-color 是实心背景，{status}-foreground-color 是 text/outline/tonal 的可读前景，{status}-tonal-color 是浅色表面。六种实心状态共用 solid-text-color；default 使用 default-foreground-color，tertiary 保留独立文字色。状态层共用 solid-state-layer-color，primary/tertiary 保留品牌或明暗差异，default 复用 default-foreground-color。保留禁用配色、四项 hover/active 透明度、焦点颜色、五档高度与内边距、圆角、图文间距和进度线时长/高度。
 
 移除仅复述系统值或内部结构的独立配置：字号使用 system font-size，过渡时长使用 system motion-duration-standard，焦点宽度和偏移使用 system space-1，堆叠按钮按内容撑高，最小高度根据按钮高度、字号和 system space 推导，上下至少保留 8px 内边距，按钮组圆角复用 Button border-radius。固定 line-height、进度线宽度和减少动效透明度视为结构实现，不再开放为公共变量。此收敛对 Button 适用，不要求给所有结构常量增加 Token。
 
@@ -1057,7 +1057,7 @@ Tooltip 与 Popover 的箭头和内容读取同一个组件背景 Token；Popove
 
 ### 契约、差异与验证范围
 
-共享契约新增 35 项组件默认值：Tooltip 全部 23 项、Popover 的 4 项颜色、Overlay 全部 3 项、Trigger 全部 5 项。累计 64 个 system 名称、29 个 system 标准值、258 个组件默认值。
+本批调整 Tooltip 的 23 项、Popover 的 4 项、Overlay 的 3 项和 Trigger 的 5 项默认值。这些是样式实现记录；当前名称范围以契约为准。
 
 Popover 阴影保留 Cedar shadow2-down 与 Maple 三段阴影的平台差异；Maple 暗色 Tooltip 保留圆角 4px、字号 14px、纵向／横向内边距 8px／16px，Popover 保留圆角 2px。这些几何主题例外不等于同名语义不同，后续密度／动效阶段继续评估。此浮层阶段尚未涉及 Dialog／Popup；其后续治理见下方模态表面阶段，仍不能宣称所有局部遮罩已统一。
 
@@ -1096,7 +1096,7 @@ Popup 新增公开 `--mp-popup-content-text-color`，与面板背景成对定制
 
 ### 契约与验证边界
 
-共享契约更新 Dialog 的 5 项既有默认值（遮罩及四种状态图标），不增加共享组件数量。仍为 64 个 system 名称、29 个 system 标准值、258 项共享组件默认值。平台专属 Drawer 的 5 项颜色与 Popup 的 3 项颜色由 `check:modal-themes` 验证，不计入共享默认值总数。
+本批更新 Dialog 的 5 项既有默认值（遮罩及四种状态图标），不改变共享组件名称。平台专属 Drawer 的 5 项颜色与 Popup 的 3 项颜色由 `check:modal-themes` 验证。
 
 检查编译后的真实 Less，覆盖 16 个平台／品牌／明暗组合、72 组文字及图标配色，最低 5.102:1；同时验证组件覆写、全局 scrim 传播、Dialog 与独立 Popup 的隔离、unstyled 边界及加载顺序。组件测试使用实际 Teleport 目标，不依靠 transition stub 验证直接子节点结构。颜色检查不等于浏览器视觉或动效验收，不覆盖任意自定义色、嵌套遮罩组合或动画中间帧。
 
@@ -1129,13 +1129,13 @@ Popup 新增公开 `--mp-popup-content-text-color`，与面板背景成对定制
 
 新增 `check:feedback-themes`，纳入共享检查入口，按各平台现有名称治理 63 项颜色默认值：Cedar Message 25、Notification 26、Maple Message 10、LoadingBar 2。编译真实 Less 并读取暗色和品牌覆盖，检查 76 个组合、1500 组前景／表面配色，最低 4.681:1，同时验证映射与公开变量消费。
 
-这些实现的颜色矩阵尚不属于同名共享组件默认值契约，因此不增加 258 项共享默认值总数；两端仍为 64 个 system 名称、29 个 system 标准值。Message 的颜色后缀、状态背景形态仍有平台差异，后续需要单独设计变体与命名迁移，不能把本阶段描述为完整 API／Token 名称对齐。Notification 和 LoadingBar 是平台专属组件，不在另一端创建空壳。
+这些组件的颜色矩阵由各端样式与主题测试维护，不属于名称契约。Message 的颜色后缀、状态背景形态仍有平台差异，后续需要单独设计变体与命名迁移，不能把本阶段描述为完整 API／Token 名称对齐。Notification 和 LoadingBar 是平台专属组件，不在另一端创建空壳。
 
 几何、阴影、动效、关闭按钮交互细节以及其余历史变量的消费审计不在本阶段；不以颜色检查替代浏览器视觉验收。检查覆盖内置静态配色，不包括自定义插槽颜色、业务背景和动画中间帧。LoadingBar 在五类内置表面上按更严格的 4.5:1 检查；这不意味着任意宿主背景都自动合规。
 
 ## 输入与菜单颜色阶段：Input、AutoComplete、Select
 
-本阶段只收敛这三个组件的颜色职责及其默认值，不把输入外壳、菜单选项和反馈图标当成同一种交互表面。新增 26 项共享颜色默认值契约：Input 5 项、AutoComplete 10 项、Select 11 项；共享总数从 258 增至 284，system 名称／默认值仍为 64／29，组件名称契约仍为 35。没有新增或重命名公开变量。
+本阶段只收敛这三个组件的颜色职责及其默认值，不把输入外壳、菜单选项和反馈图标当成同一种交互表面。本阶段涉及 26 项颜色默认值：Input 5 项、AutoComplete 10 项、Select 11 项；没有新增或重命名公开变量。
 
 ### Input：反馈与输入外壳分开
 
@@ -1202,7 +1202,7 @@ Maple 暗色 Field 的历史覆盖会把 filled 改回 fill2／fill3／普通背
 
 Cedar 的内部勾选／半选标记及 Radio 圆点用 surface-default 表达“镂空表面”，与 content-brand / content-danger 的实心标记成对使用；这不是通用“彩色背景上的文字”角色。internal 变量仍不是跨端公开承诺。桌面 14px 与移动 24px 的控制尺寸及命中区域继续保留，未作机械数值统一。
 
-Switch 本批仅修复状态优先级：可交互 error 轨道高于 tonal 未选中背景；disabled / loading 保留正常 checked 状态并抑制错误覆盖。现有自定义轨道颜色在普通状态保留，校验错误仍使用 error Token。轨道、滑块、文字及 tonal 配对颜色尚未登记共享默认值，不能据此声称 Switch 配色已统一；RadioButton 的完整配色、伪元素和几何也仍需后续审计。
+Switch 本批仅修复状态优先级：可交互 error 轨道高于 tonal 未选中背景；disabled / loading 保留正常 checked 状态并抑制错误覆盖。现有自定义轨道颜色在普通状态保留，校验错误仍使用 error Token。本批未验证全部轨道、滑块、文字及 tonal 配对颜色，不能据此声称 Switch 配色已统一；RadioButton 的完整配色、伪元素和几何也仍需后续审计。
 
 回归入口：design-ui 的 pnpm check:choice-themes（也可直接 node bin/choice-theme-check.mjs），已接入 check:theme-contract。覆盖两端 × 两品牌 × 明暗主题共 832 个状态组合；Checkbox / Radio 校验 640 组颜色对比（标签 ≥4.5:1、控件 ≥3:1），最低 4.681:1。哨兵色检查公开颜色变量的消费者；Switch 仅检查四种变体与 checked / disabled / loading / error 的级联结果。禁用态不设对比阈值。此检查不是浏览器视觉验收，不覆盖伪元素绘制、动画、焦点环及内联自定义色。
 
@@ -1253,7 +1253,7 @@ tonal 未选中采用独立前景组合；选中或可交互错误状态切回�
 
 验证入口：pnpm check:switch-themes（或 node bin/switch-theme-check.mjs），已纳入 check:theme-contract。覆盖 circle / round / line / tonal × checked / disabled / loading / error / hover / active / focus-visible × 两端 × 两品牌 × 明暗主题，共 4096 个状态；8704 组默认色对比最低 4.681:1。按 host → track → handle → icon 实际顺序混合透明颜色；文字 ≥4.5:1，控件边界、滑块／轨道、图标和焦点环 ≥3:1。哨兵色验证公开颜色变量及自定义轨道消费者。line 实际不显示文字，因此不计虚构文字对比。
 
-边界：检查使用 md 尺寸、surface-default / surface-muted 承载背景，不覆盖 disabled / loading 降低整体透明度后的对比、任意自定义颜色／插槽、动画中间帧、真实浏览器布局或焦点可见性验收。sm 隐藏文字、尺寸缩放、阴影与几何／动效默认值仍未进入本批契约。
+边界：检查使用 md 尺寸、surface-default / surface-muted 承载背景，不覆盖 disabled / loading 降低整体透明度后的对比、任意自定义颜色／插槽、动画中间帧、真实浏览器布局或焦点可见性验收。sm 隐藏文字、尺寸缩放、阴影与几何／动效默认值不在本批验证范围。
 
 ## 导航颜色：Tabs 与 Steps
 
@@ -1299,7 +1299,7 @@ bg 是节点／箭头表面，icon-text-color 是编号或图标，title / descr
 
 ## 数值与进度：内容层级与图形指示
 
-本批登记 12 项共享颜色默认值；两端仅前缀不同。颜色角色描述职责，不依据组件所在平台或品牌改变意义。
+本批调整 12 项颜色默认值；当时两端仅前缀不同，现行名称契约不锁定这些值。颜色角色描述职责，不依据组件所在平台或品牌改变意义。
 
 | 组件与变量后缀                                                     | system 角色                       | 意义与场景                                                       |
 | ------------------------------------------------------------------ | --------------------------------- | ---------------------------------------------------------------- |
@@ -1319,7 +1319,7 @@ ProgressGroup 默认分段、图例图标引用 content-brand，作为需要辨�
 
 ## 基础表现：状态层、表面、占位与间距
 
-本批登记 Hover 2、Icon 1、Paper 5、Ripple 2、Skeleton 20、Space 10，共 40 项完整 root 默认值。共享变量名只差 c / mp 前缀，没有新增别名。Space 依赖的 system space-1…8 同时登记为受管默认值：2 / 4 / 6 / 8 / 12 / 16 / 20 / 24px。
+本批涉及 Hover 2、Icon 1、Paper 5、Ripple 2、Skeleton 20、Space 10，共 40 项 root 默认值。共享变量名只差 c / mp 前缀，没有新增别名。Space 当时使用的 system space-1…8 为 2 / 4 / 6 / 8 / 12 / 16 / 20 / 24px，具体值由各端源码维护。
 
 | 组件／变量后缀                                            | 默认职责与使用场景                                                                                                                                                                                      |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1339,7 +1339,7 @@ Space 使用物理 CSS row-gap / column-gap，与 flex direction 不交换：xs 
 
 ## 基础动效：时长职责与减少动态效果
 
-本阶段新增 6 项组件变量、登记 2 项既有 system 时长默认值。不把所有动效压成同一个时长，也不使用颜色主题切换来改变动效策略。
+本阶段新增 6 项组件变量、复用 2 项既有 system 时长。不把所有动效压成同一个时长，也不使用颜色主题切换来改变动效策略。
 
 | 变量后缀（两端只差 c / mp 前缀）              | 默认值与职责                                                                                       |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -1376,9 +1376,9 @@ BackTop 的 duration（200ms）与 easing（quartOut）是 JS requestAnimationFr
 
 ## 自动闭环与后续视觉验收
 
-原消费审查、Message 模型与非颜色默认值登记的源码清单已经收敛；不再把已完成事项重复列作“下一批”。共享组件和平台专属组件都进入目录与消费检查，不为同名而创建无效别名或另一端的空壳。具体变量处置见 token-consumer-resolution，非颜色职责见 non-color-token-resolution，Message 迁移见 message-token-resolution。
+原消费审查、Message 模型与非颜色 Token 处置的源码清单已经收敛；不再把已完成事项重复列作“下一批”。共享组件和平台专属组件都进入目录与消费检查，不为同名而创建无效别名或另一端的空壳。具体变量处置见 token-consumer-resolution，非颜色职责见 non-color-token-resolution，Message 迁移见 message-token-resolution。
 
-自动门禁分别检查声明／引用可解析、同义默认值与平台差异、状态和覆盖级联、动态消费者登记、文档生成漂移。它们不能证明任意业务插槽、背景、缩放倍率和浏览器组合的像素结果。构建、类型与发布产物检查以对应运行日志为证据，也不能代替视觉验收。
+自动门禁分别检查声明／引用可解析、共享 Token 名称与平台扩展边界、状态和覆盖级联、动态消费者登记、文档生成漂移。它们不能证明任意业务插槽、背景、缩放倍率和浏览器组合的像素结果。构建、类型与发布产物检查以对应运行日志为证据，也不能代替视觉验收。
 
 尚需持续完成的是有明确环境范围的 QA：
 
@@ -1407,7 +1407,7 @@ Tag 的 color 预设色表示色板选择，不是业务 status。13 种预设�
 
 背景变量可在实例根元素覆盖，在暗色同样生效；根级自定义声明需注意与主题 :root 属性选择器的优先级。color（预设／自定义）优先于 status。自定义 default 的背景与边框由 color 属性内联设置，text-color 可覆盖前景；自定义 outline 的 color 控制描边和默认文字，背景透明。自定义色当前不随 checked 自动回到中性，这与预设色不同，不应假定两条路径完全一致。业务负责自定义颜色、透明混合后的文字可读性。
 
-本阶段新增 98 项既有颜色默认值约束，总计 566 项组件默认值；登记不等于每个声明都有消费点。预设 icon-bg-hover 等无消费声明已在下一阶段移除，详见后文；上一阶段的 566 为当时统计。Badge 新增持久化 check:badge-themes：288 个级联状态、720 对配色和 288 项背景覆盖检查，当前以 Button 配色一致性及对比度报告为准（见 Badge 章节）。Tag 新增 1664 个预设级联状态与 416 项背景覆盖检查；原有 1024 个语义状态及 640 对对比度检查继续保留。预设色现已追加 2080 对对比度检查，最低 4.529:1：覆盖两端、两品牌、明暗、default / outline、hover 及五类 system 表面；彩色前景使用第 9 阶，灰色使用 content-secondary，gold 的浅色 hover 背景从第 3 阶调整为第 2 阶。自定义色及 loading 透明度不在对比度保证范围；这些是静态编译与级联检查，不是浏览器视觉验收。
+本阶段核验 98 项既有颜色默认值；有声明不等于有消费点。预设 icon-bg-hover 等无消费声明在下一阶段移除，详见后文。Badge 新增持久化 check:badge-themes：288 个级联状态、720 对配色和 288 项背景覆盖检查，当前以 Button 配色一致性及对比度报告为准（见 Badge 章节）。Tag 新增 1664 个预设级联状态与 416 项背景覆盖检查；原有 1024 个语义状态及 640 对对比度检查继续保留。预设色现已追加 2080 对对比度检查，最低 4.529:1：覆盖两端、两品牌、明暗、default / outline、hover 及五类 system 表面；彩色前景使用第 9 阶，灰色使用 content-secondary，gold 的浅色 hover 背景从第 3 阶调整为第 2 阶。自定义色及 loading 透明度不在对比度保证范围；这些是静态编译与级联检查，不是浏览器视觉验收。
 
 ## Token 必须有消费路径
 
@@ -1417,7 +1417,7 @@ Tag 的 color 预设色表示色板选择，不是业务 status。13 种预设�
 
 custom-icon-bg-hover 在上一阶段暂保留（现已清理，见后文）：Cedar InputTag 仍通过 icon-hover-bg mixin 引用它，因此不能按 Tag 自身未引用直接删除。该引用依赖旧 c-icon-hover DOM；当前 Tag 使用 close-btn，编译中存在引用不等于实际可见。后续应结合 InputTag 渲染结构清理或重新设计；Maple 保留同名声明以保持两端契约，在 Tag 自身没有消费效果。
 
-该阶段的 check:token-consumers 只检查两端 Badge / Tag，包含引用链、嵌套 fallback、循环和主题多值的测试，以及当时的显式跨组件保留项（现已清理）。它会拒绝新增无消费声明，但不证明选择器在运行时可达、级联获胜或任意覆盖可见；这些仍由组件测试、主题级联和浏览器验收负责。本次减少 13 项颜色默认值约束，该阶段总数为 553；另外 2 项移除的尺寸变量此前仅登记名称。
+该阶段的 check:token-consumers 只检查两端 Badge / Tag，包含引用链、嵌套 fallback、循环和主题多值的测试，以及当时的显式跨组件保留项（现已清理）。它会拒绝新增无消费声明，但不证明选择器在运行时可达、级联获胜或任意覆盖可见；这些仍由组件测试、主题级联和浏览器验收负责。本次清理颜色声明，并另移除 2 项无消费的尺寸变量。
 
 ## InputTag 旧图标引用收尾
 
@@ -1425,7 +1425,7 @@ Cedar InputTag 实际嵌入 Tag 的 close-btn，不渲染旧 c-icon-hover 伪元
 
 同步删除两端 tag-custom-icon-bg-hover，以及 Cedar input-tag-tag-remove-icon-color-bg / input-tag-tag-remove-icon-color-bg-focus。旧变量没有替代项，业务中对此的无效覆盖可删除；不保留别名。Maple 没有 InputTag 组件，仅同步清理共享 Tag 变量。
 
-此前的跨组件保留项已关闭。check:token-consumers 现在检查 414 项 Badge / Tag 声明且无豁免，并编译 InputTag 防止旧图标选择器／变量回流；实际 DOM、关闭交互和自定义颜色由 InputTag 集成测试验证。553 项共享默认值数量不变：本次删除的共享变量此前仅登记名称。此阶段仍不代表 InputTag 全部 Token、浏览器视觉或键盘交互已完成治理。
+此前的跨组件保留项已关闭。check:token-consumers 现在检查 414 项 Badge / Tag 声明且无豁免，并编译 InputTag 防止旧图标选择器／变量回流；实际 DOM、关闭交互和自定义颜色由 InputTag 集成测试验证。本次更新了被移除的共享变量名称。此阶段仍不代表 InputTag 全部 Token、浏览器视觉或键盘交互已完成治理。
 
 ## InputTag 外壳与内容职责
 
@@ -1437,7 +1437,7 @@ InputTag 的内容密度、默认标签底色和禁用文字由 input-tag-* 控�
 
 迁移时按职责选择实际入口：外壳背景用 field-variant-{variant}-background 系列，圆角用 field-border-radius，占位文字用 field-placeholder-text-color，清除图标用 field-clear-icon-color / field-clear-icon-size。几何优先使用 size 属性；不要覆盖 internal 变量。旧无消费变量不存在逐项等价替代；内容标签使用下列 InputTag 自身变量。
 
-InputTag 保留 27 项内容变量，已加入无消费检查；两端 Badge / Tag 加 Cedar InputTag 共检查 441 项声明，内容 size / focus / disabled 级联覆盖 80 组。共享默认值契约仍为 553 项；Cedar-only InputTag 不冒充跨端共享组件。默认文字、禁用文字、标签底色与焦点底色分别引用 content-primary、content-disabled、surface-default、state-hover。禁用状态只重绘中性标签，不覆盖显式 color / status；业务自定义颜色的可读性由业务负责。父级 disabled / readonly 优先于 tagProps.closable / checkable，loading 或显式不可关闭的标签也不能用 Backspace 删除。已完成 Cedar 浏览器五档布局、xl 输入与键盘删除、明暗模式以及禁用自定义色的抽验，不代表全组件视觉验收。
+InputTag 保留 27 项内容变量，已加入无消费检查；两端 Badge / Tag 加 Cedar InputTag 共检查 441 项声明，内容 size / focus / disabled 级联覆盖 80 组。Cedar-only InputTag 不纳入双端共享组件名称契约。默认文字、禁用文字、标签底色与焦点底色分别引用 content-primary、content-disabled、surface-default、state-hover。禁用状态只重绘中性标签，不覆盖显式 color / status；业务自定义颜色的可读性由业务负责。父级 disabled / readonly 优先于 tagProps.closable / checkable，loading 或显式不可关闭的标签也不能用 Backspace 删除。已完成 Cedar 浏览器五档布局、xl 输入与键盘删除、明暗模式以及禁用自定义色的抽验，不代表全组件视觉验收。
 
 ## 字段键盘焦点与错误状态
 
