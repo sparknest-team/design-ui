@@ -1,4 +1,3 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -19,7 +18,6 @@ test('real static import graph follows private style.ts once, including cycles',
     [...files.keys()],
     (file) => files.get(file),
     (file) => files.has(file),
-    ts,
   )
   assert.equal(graph.modules.size, 2)
   assert.deepEqual([...graph.less], [root + '/_components/field-presentation/style.less'])
@@ -39,7 +37,6 @@ test('comment/type-only style imports and orphan style.ts cannot claim executabl
     [...files.keys()],
     (file) => files.get(file),
     (file) => files.has(file),
-    ts,
   )
   assert.equal(graph.less.size, 0)
   assert.equal(graph.modules.size, 1)
@@ -61,7 +58,6 @@ test('private style/index.ts must be reached from a public entry, never from an 
       [...files.keys()],
       (file) => files.get(file),
       (file) => files.has(file),
-      ts,
     )
   const graph = collect()
   assert.equal(tokenStyleLayout(root, token, graph, (file) => files.has(file)).error, undefined)
@@ -81,7 +77,6 @@ test('style import graph cannot claim files outside the platform source root', (
     [...files.keys()],
     (file) => files.get(file),
     (file) => files.has(file),
-    ts,
   )
   assert.equal(graph.less.size, 0)
 })

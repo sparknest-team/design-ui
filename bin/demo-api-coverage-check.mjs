@@ -1,11 +1,20 @@
-import ts from 'typescript-js'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isCallExpression,
+  isIdentifier,
+  isNonNullExpression,
+  isObjectLiteralExpression,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 import { apiCatalog } from './complete-review-demos.mjs'
 import { readApi } from './generate-review-demos.mjs'
 
+const api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(path.join(root, 'cedar-design-web/packages/ui/package.json'))
 const { parse } = require('@vue/compiler-sfc')
@@ -89,52 +98,57 @@ for (const [platform, library] of [
         visit(parseDom(sfc.template.content))
       }
       for (const script of [sfc.script, sfc.scriptSetup].filter(Boolean)) {
-        const ast = ts.createSourceFile(full, script.content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-        function visit(node) {
-          if (ts.isCallExpression(node)) {
-            let service = ts.isIdentifier(node.expression)
-              ? node.expression.text
-              : ts.isPropertyAccessExpression(node.expression) && ts.isIdentifier(node.expression.expression)
-                ? node.expression.expression.text
-                : undefined
-            if (service && /^[A-Z]/.test(service))
-              for (const argument of node.arguments)
-                if (ts.isObjectLiteralExpression(argument)) {
-                  evidence.push({
-                    file,
-                    tag: `${platform === 'cedar' ? 'c' : 'mp'}-${kebab(service)}`,
-                    props: argument.properties
-                      .filter(ts.isPropertyAssignment)
-                      .map((item) => kebab(item.name.text ?? item.name.getText(ast).replace(/['\"]/g, ''))),
-                    events: argument.properties
-                      .filter(ts.isPropertyAssignment)
-                      .map((item) => item.name.text ?? '')
-                      .filter((name) => /^on[A-Z]/.test(name))
-                      .map((name) => kebab(name.slice(2)).replace(/^-/, '').toLowerCase()),
-                    slots: [],
-                  })
+        const astLease = api.createSourceFile(full, script.content, { scriptKind: ScriptKind.TSX })
+        try {
+          const ast = astLease.sourceFile
+          function visit(node) {
+            if (isCallExpression(node)) {
+              let service = isIdentifier(node.expression)
+                ? node.expression.text
+                : isPropertyAccessExpression(node.expression) && isIdentifier(node.expression.expression)
+                  ? node.expression.expression.text
+                  : undefined
+              if (service && /^[A-Z]/.test(service))
+                for (const argument of node.arguments)
+                  if (isObjectLiteralExpression(argument)) {
+                    evidence.push({
+                      file,
+                      tag: `${platform === 'cedar' ? 'c' : 'mp'}-${kebab(service)}`,
+                      props: argument.properties
+                        .filter(isPropertyAssignment)
+                        .map((item) => kebab(item.name.text ?? item.name.getText(ast).replace(/['\"]/g, ''))),
+                      events: argument.properties
+                        .filter(isPropertyAssignment)
+                        .map((item) => item.name.text ?? '')
+                        .filter((name) => /^on[A-Z]/.test(name))
+                        .map((name) => kebab(name.slice(2)).replace(/^-/, '').toLowerCase()),
+                      slots: [],
+                    })
+                  }
+            }
+            if (isCallExpression(node) && isPropertyAccessExpression(node.expression)) {
+              const name = kebab(node.expression.name.text)
+              let receiver = node.expression.expression
+              while (isPropertyAccessExpression(receiver) || isNonNullExpression(receiver))
+                receiver = receiver.expression
+              if (isIdentifier(receiver)) {
+                const subject =
+                  refs.get(receiver.text) ??
+                  (/^[A-Z]/.test(receiver.text)
+                    ? `${platform === 'cedar' ? 'c' : 'mp'}-${kebab(receiver.text)}`
+                    : undefined)
+                if (subject) {
+                  const key = subject + ':' + name
+                  methods.set(key, [...new Set([...(methods.get(key) ?? []), file])])
                 }
-          }
-          if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-            const name = kebab(node.expression.name.text)
-            let receiver = node.expression.expression
-            while (ts.isPropertyAccessExpression(receiver) || ts.isNonNullExpression(receiver))
-              receiver = receiver.expression
-            if (ts.isIdentifier(receiver)) {
-              const subject =
-                refs.get(receiver.text) ??
-                (/^[A-Z]/.test(receiver.text)
-                  ? `${platform === 'cedar' ? 'c' : 'mp'}-${kebab(receiver.text)}`
-                  : undefined)
-              if (subject) {
-                const key = subject + ':' + name
-                methods.set(key, [...new Set([...(methods.get(key) ?? []), file])])
               }
             }
+            node.forEachChild(visit)
           }
-          ts.forEachChild(node, visit)
+          visit(ast)
+        } finally {
+          astLease.dispose()
         }
-        visit(ast)
       }
     }
     const configFile = fs

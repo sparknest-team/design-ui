@@ -1,9 +1,28 @@
-import ts from 'typescript-js'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isArrayLiteralExpression,
+  isAsExpression,
+  isIdentifier,
+  isImportDeclaration,
+  isIndexedAccessTypeNode,
+  isObjectLiteralExpression,
+  isParenthesizedExpression,
+  isParenthesizedTypeNode,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isSpreadAssignment,
+  isStringLiteral,
+  isTypeAliasDeclaration,
+  isTypeQueryNode,
+  isVariableDeclaration,
+} from 'typescript/ast'
+import { getLeadingCommentRanges } from 'typescript/ast/scanner'
+import { API } from 'typescript/sync'
 
+const api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 // Review fixtures remain available to internal checks; they are not published demos.
 const { publicReviewDemos } = JSON.parse(
@@ -150,42 +169,47 @@ const sourceContexts = new Map()
 function sourceContext(filename) {
   if (sourceContexts.has(filename)) return sourceContexts.get(filename)
   if (!fs.existsSync(filename)) return undefined
-  const source = ts.createSourceFile(filename, fs.readFileSync(filename, 'utf8'), ts.ScriptTarget.Latest, true)
-  const context = {
-    filename,
-    source,
-    declarations: new Map(),
-    imports: new Map(),
-    aliases: new Map(),
-  }
-  sourceContexts.set(filename, context)
-  function scan(node) {
-    if (ts.isImportDeclaration(node) && node.moduleSpecifier.text.startsWith('.')) {
-      for (const item of node.importClause?.namedBindings?.elements ?? []) {
-        const base = path.resolve(path.dirname(filename), node.moduleSpecifier.text)
-        const target = [base + '.ts', path.join(base, 'index.ts')].find(fs.existsSync)
-        if (target) context.imports.set(item.name.text, [target, item.propertyName?.text ?? item.name.text])
-      }
+  const sourceLease = api.createSourceFile(filename, fs.readFileSync(filename, 'utf8'))
+  try {
+    const source = sourceLease.sourceFile
+    const context = {
+      filename,
+      source,
+      declarations: new Map(),
+      imports: new Map(),
+      aliases: new Map(),
     }
-    if (ts.isVariableDeclaration(node) && node.initializer)
-      context.declarations.set(node.name.getText(source), node.initializer)
-    if (ts.isTypeAliasDeclaration(node)) context.aliases.set(node.name.text, node.type)
-    ts.forEachChild(node, scan)
+    function scan(node) {
+      if (isImportDeclaration(node) && node.moduleSpecifier.text.startsWith('.')) {
+        for (const item of node.importClause?.namedBindings?.elements ?? []) {
+          const base = path.resolve(path.dirname(filename), node.moduleSpecifier.text)
+          const target = [base + '.ts', path.join(base, 'index.ts')].find(fs.existsSync)
+          if (target) context.imports.set(item.name.text, [target, item.propertyName?.text ?? item.name.text])
+        }
+      }
+      if (isVariableDeclaration(node) && node.initializer)
+        context.declarations.set(node.name.getText(source), node.initializer)
+      if (isTypeAliasDeclaration(node)) context.aliases.set(node.name.text, node.type)
+      node.forEachChild(scan)
+    }
+    scan(source)
+    sourceContexts.set(filename, context)
+    return context
+  } finally {
+    sourceLease.dispose()
   }
-  scan(source)
-  return context
 }
 function resolveSourceExpression(node, context, depth = 0) {
   if (!node || !context || depth > 20) return { node, context }
-  if (ts.isIdentifier(node)) {
+  if (isIdentifier(node)) {
     const imported = context.imports.get(node.text)
     const nextContext = imported ? sourceContext(imported[0]) : context
     const next = nextContext?.declarations.get(imported?.[1] ?? node.text)
     if (next) return resolveSourceExpression(next, nextContext, depth + 1)
   }
-  if (ts.isPropertyAccessExpression(node)) {
+  if (isPropertyAccessExpression(node)) {
     const base = resolveSourceExpression(node.expression, context, depth + 1)
-    if (base.node && ts.isObjectLiteralExpression(base.node)) {
+    if (base.node && isObjectLiteralExpression(base.node)) {
       const prop = sourceProperty(base.node, base.context, node.name.text, depth + 1)
       if (prop) return resolveSourceExpression(prop.node, prop.context, depth + 1)
     }
@@ -193,11 +217,11 @@ function resolveSourceExpression(node, context, depth = 0) {
   return { node, context }
 }
 function sourceProperty(node, context, name, depth = 0) {
-  if (depth > 20 || !ts.isObjectLiteralExpression(node)) return undefined
+  if (depth > 20 || !isObjectLiteralExpression(node)) return undefined
   for (const prop of [...node.properties].reverse()) {
-    if (ts.isPropertyAssignment(prop) && prop.name?.getText(context.source) === name)
+    if (isPropertyAssignment(prop) && prop.name?.getText(context.source) === name)
       return { node: prop.initializer, context }
-    if (ts.isSpreadAssignment(prop)) {
+    if (isSpreadAssignment(prop)) {
       const spread = resolveSourceExpression(prop.expression, context, depth + 1)
       if (spread.node) {
         const inherited = sourceProperty(spread.node, spread.context, name, depth + 1)
@@ -212,13 +236,13 @@ function sourceType(type, context, depth = 0) {
   const next = imported ? sourceContext(imported[0]) : context
   const alias = next?.aliases.get(imported?.[1] ?? type)
   if (!alias) return type
-  if (ts.isIndexedAccessTypeNode(alias)) {
+  if (isIndexedAccessTypeNode(alias)) {
     let object = alias.objectType
-    while (ts.isParenthesizedTypeNode(object)) object = object.type
-    if (ts.isTypeQueryNode(object)) {
+    while (isParenthesizedTypeNode(object)) object = object.type
+    if (isTypeQueryNode(object)) {
       let values = next.declarations.get(object.exprName.getText(next.source))
-      while (values && (ts.isAsExpression(values) || ts.isParenthesizedExpression(values))) values = values.expression
-      if (values && ts.isArrayLiteralExpression(values) && values.elements.every(ts.isStringLiteral))
+      while (values && (isAsExpression(values) || isParenthesizedExpression(values))) values = values.expression
+      if (values && isArrayLiteralExpression(values) && values.elements.every(isStringLiteral))
         return values.elements.map((item) => JSON.stringify(item.text)).join(' | ')
     }
   }
@@ -232,24 +256,24 @@ export function sourceProps(filename, variable, seen = new Set()) {
   const context = sourceContext(filename)
   const { source, imports, declarations } = context
   const object = declarations.get(variable) ?? declarations.get('props')
-  if (!object || !ts.isObjectLiteralExpression(object)) return []
+  if (!object || !isObjectLiteralExpression(object)) return []
   const result = new Map()
   for (const prop of object.properties) {
-    if (ts.isSpreadAssignment(prop)) {
+    if (isSpreadAssignment(prop)) {
       const reference = prop.expression.getText(source)
       const imported = imports.get(reference)
       for (const field of imported ? sourceProps(...imported, seen) : sourceProps(filename, reference, seen))
         result.set(field.name, field)
       continue
     }
-    if (!ts.isPropertyAssignment(prop)) continue
+    if (!isPropertyAssignment(prop)) continue
     const name = kebab(prop.name.text ?? prop.name.getText(source).replace(/['"]/g, ''))
     if (name.startsWith('on-')) continue
     const resolved = resolveSourceExpression(prop.initializer, context)
     let initializer = resolved.node
     let typeContext = resolved.context
     let defaultValue = 'undefined'
-    if (ts.isObjectLiteralExpression(initializer)) {
+    if (isObjectLiteralExpression(initializer)) {
       const defaultProp = sourceProperty(initializer, resolved.context, 'default')
       if (defaultProp) {
         const resolvedDefault = resolveSourceExpression(defaultProp.node, defaultProp.context)
@@ -276,11 +300,10 @@ export function sourceProps(filename, variable, seen = new Set()) {
         }[type] ?? type
     type = sourceType(type, typeContext)
     if (/^\[(?:String|Number)(?:,\s*(?:String|Number))+\]$/.test(type)) type = 'string | number'
-    if (type === 'boolean' && defaultValue === 'undefined' && !ts.isObjectLiteralExpression(resolved.node))
+    if (type === 'boolean' && defaultValue === 'undefined' && !isObjectLiteralExpression(resolved.node))
       defaultValue = 'false'
     const description =
-      ts
-        .getLeadingCommentRanges(source.text, prop.pos)
+      getLeadingCommentRanges(source.text, prop.pos)
         ?.map((range) =>
           source.text
             .slice(range.pos, range.end)

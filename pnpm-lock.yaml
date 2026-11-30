@@ -35,9 +35,6 @@ importers:
       typescript:
         specifier: 7.1.0-beta
         version: 7.1.0-beta
-      typescript-js:
-        specifier: npm:typescript@6.0.3
-        version: typescript@6.0.3
 
   packages/theme-contract: {}
 
@@ -52,9 +49,6 @@ importers:
       less:
         specifier: ^4.9.1
         version: 4.9.1
-      typescript-js:
-        specifier: npm:typescript@6.0.3
-        version: typescript@6.0.3
       vite:
         specifier: ^8.3.8
         version: 8.3.8(less@4.9.1)(yaml@2.9.1)
@@ -2006,11 +2000,6 @@ packages:
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
-
-  typescript@6.0.3:
-    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
-    engines: {node: '>=14.17'}
-    hasBin: true
 
   typescript@7.1.0-beta:
     resolution: {integrity: sha512-cjWjZAJDsmZzsNC5GwHNlW0YPM65jZa5oR0KyQcYX3KSVIfTvtBq//vewISyatKk4OLi5grZjHhIVE9fdrw1UQ==}
@@ -4122,8 +4111,6 @@ snapshots:
 
   tslib@2.9.1:
     optional: true
-
-  typescript@6.0.3: {}
 
   typescript@7.1.0-beta:
     optionalDependencies:

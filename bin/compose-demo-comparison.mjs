@@ -1,6 +1,20 @@
-import ts from 'typescript-js'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import {
+  isCallExpression,
+  isExportAssignment,
+  isIdentifier,
+  isImportDeclaration,
+  isInterfaceDeclaration,
+  isNamedImports,
+  isNamespaceImport,
+  isObjectLiteralExpression,
+  isReturnStatement,
+  isTypeAliasDeclaration,
+  isVariableStatement,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
 const require = createRequire(new URL('../../cedar-design-web/packages/ui/package.json', import.meta.url))
 const { parse: parseSfc } = require('@vue/compiler-sfc')
@@ -10,15 +24,17 @@ const traverse = require('@babel/traverse').default
 const generate = require('@babel/generator').default
 
 function declared(pattern, names = []) {
-  if (ts.isIdentifier(pattern)) names.push(pattern.text)
+  if (isIdentifier(pattern)) names.push(pattern.text)
   else for (const element of pattern.elements ?? []) if (element.name) declared(element.name, names)
   return names
 }
 function locals(pattern) {
-  const tree = ts.createSourceFile('binding.ts', `const ${pattern} = undefined`, ts.ScriptTarget.Latest, true)
+  using api = new API()
+  using treeLease = api.createSourceFile('binding.ts', `const ${pattern} = undefined`, { scriptKind: ScriptKind.TS })
+  const tree = treeLease.sourceFile
   return new Set(
     tree.statements.flatMap((statement) =>
-      ts.isVariableStatement(statement)
+      isVariableStatement(statement)
         ? statement.declarationList.declarations.flatMap((declaration) => declared(declaration.name))
         : [],
     ),
@@ -94,6 +110,7 @@ const html = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').r
 
 /** Inline source scenes with isolated setup state; never mount demo SFCs inside a wrapper. */
 export function composeDemoComparison(scenes, { language } = {}) {
+  using api = new API()
   if (scenes.length < 2 || scenes.length > 3) throw new Error('Compare two or three related configuration scenes')
   const imports = new Map(),
     importBindings = new Map(),
@@ -105,13 +122,14 @@ export function composeDemoComparison(scenes, { language } = {}) {
     if (errors.length) throw new Error(`${scene.file}: invalid source SFC`)
     let script = descriptor.scriptSetup?.content ?? ''
     if (descriptor.script && !descriptor.scriptSetup) {
-      const normal = ts.createSourceFile('normal.ts', descriptor.script.content, ts.ScriptTarget.Latest, true)
-      const exported = normal.statements.find(ts.isExportAssignment)
+      using normalLease = api.createSourceFile('normal.ts', descriptor.script.content, { scriptKind: ScriptKind.TS })
+      const normal = normalLease.sourceFile
+      const exported = normal.statements.find(isExportAssignment)
       const object =
-        exported && (ts.isCallExpression(exported.expression) ? exported.expression.arguments[0] : exported.expression)
+        exported && (isCallExpression(exported.expression) ? exported.expression.arguments[0] : exported.expression)
       if (
         !object ||
-        !ts.isObjectLiteralExpression(object) ||
+        !isObjectLiteralExpression(object) ||
         object.properties.some((prop) => !['setup', 'name'].includes(prop.name?.getText(normal)))
       )
         throw new Error(`${scene.file}: Options API data/props needs an independent scene`)
@@ -119,12 +137,12 @@ export function composeDemoComparison(scenes, { language } = {}) {
       const statements = setup?.body?.statements ?? []
       if (
         statements.length &&
-        (!ts.isReturnStatement(statements.at(-1)) || !ts.isObjectLiteralExpression(statements.at(-1).expression))
+        (!isReturnStatement(statements.at(-1)) || !isObjectLiteralExpression(statements.at(-1).expression))
       )
         throw new Error(`${scene.file}: setup render function needs an independent scene`)
       script =
         normal.statements
-          .filter(ts.isImportDeclaration)
+          .filter(isImportDeclaration)
           .map((node) => node.getText(normal))
           .join('\n') +
         '\n' +
@@ -139,16 +157,17 @@ export function composeDemoComparison(scenes, { language } = {}) {
     }
     if (/\bdefine(?:Props|Emits|Expose|Model|Options|Slots)\s*[(<]|\bimport\.meta\b/.test(script))
       throw new Error(`${scene.file}: retain macro/entry scene separately`)
-    const tree = ts.createSourceFile(scene.file + '.ts', script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+    using treeLease = api.createSourceFile(scene.file + '.ts', script, { scriptKind: ScriptKind.TS })
+    const tree = treeLease.sourceFile
     const names = new Set(),
       body = []
     for (const statement of tree.statements) {
-      if (ts.isImportDeclaration(statement)) {
+      if (isImportDeclaration(statement)) {
         const clause = statement.importClause
         const bindings = [
           ...(clause?.name ? [clause.name.text] : []),
           ...(clause?.namedBindings
-            ? ts.isNamedImports(clause.namedBindings)
+            ? isNamedImports(clause.namedBindings)
               ? clause.namedBindings.elements.map((element) => element.name.text)
               : [clause.namedBindings.name.text]
             : []),
@@ -160,7 +179,7 @@ export function composeDemoComparison(scenes, { language } = {}) {
             (clause?.isTypeOnly ? 'type:' : '') +
             (clause?.name?.text === name
               ? 'default'
-              : clause?.namedBindings && ts.isNamedImports(clause.namedBindings)
+              : clause?.namedBindings && isNamedImports(clause.namedBindings)
                 ? (clause.namedBindings.elements.find((element) => element.name.text === name)?.propertyName?.text ??
                   name)
                 : '*')
@@ -173,28 +192,28 @@ export function composeDemoComparison(scenes, { language } = {}) {
         if (!clause) imports.set(`side:${module}`, `import ${module}`)
         if (clause?.name)
           imports.set(clause.name.text, `import ${clause.isTypeOnly ? 'type ' : ''}${clause.name.text} from ${module}`)
-        if (clause?.namedBindings && ts.isNamespaceImport(clause.namedBindings))
+        if (clause?.namedBindings && isNamespaceImport(clause.namedBindings))
           imports.set(
             clause.namedBindings.name.text,
             `import ${clause.isTypeOnly ? 'type ' : ''}* as ${clause.namedBindings.name.text} from ${module}`,
           )
-        if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings))
+        if (clause?.namedBindings && isNamedImports(clause.namedBindings))
           for (const element of clause.namedBindings.elements)
             imports.set(
               element.name.text,
               `import ${clause.isTypeOnly || element.isTypeOnly ? 'type ' : ''}{ ${element.getText(tree).replace(/^type\s+/, '')} } from ${module}`,
             )
       } else {
-        if (statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword))
+        if (statement.modifiers?.some((modifier) => modifier.kind === SyntaxKind.ExportKeyword))
           throw new Error(`${scene.file}: exports cannot be merged`)
-        if (ts.isVariableStatement(statement))
+        if (isVariableStatement(statement))
           for (const declaration of statement.declarationList.declarations)
             for (const name of declared(declaration.name)) names.add(name)
         else if (
           statement.name &&
-          ts.isIdentifier(statement.name) &&
-          !ts.isInterfaceDeclaration(statement) &&
-          !ts.isTypeAliasDeclaration(statement)
+          isIdentifier(statement.name) &&
+          !isInterfaceDeclaration(statement) &&
+          !isTypeAliasDeclaration(statement)
         )
           names.add(statement.name.text)
         body.push(statement.getFullText(tree))

@@ -2,7 +2,20 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isCallExpression,
+  isExportDeclaration,
+  isExternalModuleReference,
+  isIdentifier,
+  isImportDeclaration,
+  isImportTypeNode,
+  isLiteralTypeNode,
+  isStringLiteral,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
+const api = new API()
 const framework = 'vue'
 const internalScope = /^@(cedar-design|maple-design|sparknest)\//
 const opposite =
@@ -94,47 +107,59 @@ function loadParserDependency(name, root) {
   }
   throw new Error(`Install repository dependencies before package checks: missing ${name}`)
 }
-function sourceImports(file, text, ts, root) {
-  let scripts = [{ content: text, kind: /\.[jt]sx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS }]
+function diagnosticMessage(diagnostic) {
+  return [diagnostic.text, ...(diagnostic.messageChain ?? []).map(diagnosticMessage)].join(' ')
+}
+
+function sourceImports(file, text, root) {
+  let scripts = [{ content: text, kind: /\.[jt]sx$/.test(file) ? ScriptKind.TSX : ScriptKind.TS }]
   if (file.endsWith('.vue')) {
     if (framework !== 'vue') throw new Error(`${file}: cross-framework Vue source file`)
     const { descriptor, errors } = loadParserDependency('vue/compiler-sfc', root).parse(text, { filename: file })
     if (errors.length) throw new Error(`${file}: invalid Vue source: ${errors[0]}`)
     scripts = [descriptor.script, descriptor.scriptSetup].filter(Boolean).map((script) => ({
       content: script.content,
-      kind: /^(?:t|j)sx$/.test(script.lang ?? '') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+      kind: /^(?:t|j)sx$/.test(script.lang ?? '') ? ScriptKind.TSX : ScriptKind.TS,
     }))
     if (descriptor.script?.src)
-      scripts.push({ content: `import ${JSON.stringify(descriptor.script.src)}`, kind: ts.ScriptKind.TS })
+      scripts.push({ content: `import ${JSON.stringify(descriptor.script.src)}`, kind: ScriptKind.TS })
   }
   const imports = []
   for (const script of scripts) {
-    const ast = ts.createSourceFile(file, script.content, ts.ScriptTarget.Latest, true, script.kind)
-    if (ast.parseDiagnostics.length)
-      throw new Error(
-        `${file}: source syntax error: ${ts.flattenDiagnosticMessageText(ast.parseDiagnostics[0].messageText, ' ')}`,
-      )
-    function visit(node) {
-      if (
-        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-        node.moduleSpecifier &&
-        ts.isStringLiteral(node.moduleSpecifier)
-      )
-        imports.push(node.moduleSpecifier.text)
-      if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal))
-        imports.push(node.argument.literal.text)
-      if (
-        ts.isCallExpression(node) &&
-        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-          (ts.isIdentifier(node.expression) && node.expression.text === 'require')) &&
-        node.arguments[0] &&
-        ts.isStringLiteral(node.arguments[0])
-      )
-        imports.push(node.arguments[0].text)
-      if (ts.isExternalModuleReference(node) && ts.isStringLiteral(node.expression)) imports.push(node.expression.text)
-      ts.forEachChild(node, visit)
+    const filename = script.kind === ScriptKind.TSX ? `${file}.tsx` : `${file}.ts`
+    const snapshot = api.createSnapshot({
+      fileSystem: { kind: 'full', files: { [filename]: script.content } },
+      createPrograms: [{ rootFiles: [filename], compilerOptions: { noLib: true, noResolve: true, types: [] } }],
+    })
+    try {
+      const [program] = snapshot.operation.createdPrograms
+      const [error] = program.getSyntacticDiagnostics()
+      if (error) throw new Error(`${file}: source syntax error: ${diagnosticMessage(error)}`)
+      const ast = program.getSourceFile(filename)
+      function visit(node) {
+        if (
+          (isImportDeclaration(node) || isExportDeclaration(node)) &&
+          node.moduleSpecifier &&
+          isStringLiteral(node.moduleSpecifier)
+        )
+          imports.push(node.moduleSpecifier.text)
+        if (isImportTypeNode(node) && isLiteralTypeNode(node.argument) && isStringLiteral(node.argument.literal))
+          imports.push(node.argument.literal.text)
+        if (
+          isCallExpression(node) &&
+          (node.expression.kind === SyntaxKind.ImportKeyword ||
+            (isIdentifier(node.expression) && node.expression.text === 'require')) &&
+          node.arguments[0] &&
+          isStringLiteral(node.arguments[0])
+        )
+          imports.push(node.arguments[0].text)
+        if (isExternalModuleReference(node) && isStringLiteral(node.expression)) imports.push(node.expression.text)
+        node.forEachChild(visit)
+      }
+      visit(ast)
+    } finally {
+      snapshot.dispose()
     }
-    visit(ast)
   }
   return imports
 }
@@ -219,7 +244,6 @@ export function auditPackages(root) {
     }
   }
   let sourceCount = 0
-  let ts
   filesIn(root, (file) => {
     const label = relative(root, file)
     if (
@@ -229,8 +253,7 @@ export function auditPackages(root) {
     )
       return
     sourceCount++
-    ts ??= createRequire(import.meta.url)('typescript-js')
-    for (const specifier of sourceImports(file, readFileSync(file, 'utf8'), ts, root)) {
+    for (const specifier of sourceImports(file, readFileSync(file, 'utf8'), root)) {
       validateDependency(specifier, label)
       validateFrameworkReference(specifier, label)
     }

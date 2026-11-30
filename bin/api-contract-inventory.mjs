@@ -1,36 +1,44 @@
-import ts from 'typescript-js'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { ScriptTarget } from 'typescript/ast'
+import { API, JsxEmit, ModuleResolutionKind, SymbolFlags } from 'typescript/sync'
 
 // Read-only inventory of actual public runtime Props exports, including child components.
 // A name-set difference is not evidence of a semantic mismatch or missing implementation.
+
+const api = new API()
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
 function inventory(relative) {
   const root = path.join(workspace, relative, 'src')
   const entry = path.join(root, 'index.ts')
-  const program = ts.createProgram([entry], {
-    moduleResolution: ts.ModuleResolutionKind.NodeJs,
-    target: ts.ScriptTarget.ESNext,
-    jsx: ts.JsxEmit.Preserve,
+  const program = api.createProgram([{ uri: pathToFileURL(entry).href }], {
+    moduleResolution: ModuleResolutionKind.Node10,
+    target: ScriptTarget.ESNext,
+    jsx: JsxEmit.Preserve,
     skipLibCheck: true,
     allowSyntheticDefaultImports: true,
   })
-  const checker = program.getTypeChecker()
-  const module = checker.getSymbolAtLocation(program.getSourceFile(entry))
-  const result = new Map()
-  for (const exported of checker.getExportsOfModule(module)) {
-    if (!/^[a-z].*Props$/.test(exported.name)) continue
-    const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
-    if (!symbol.valueDeclaration) continue
-    const type = checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration)
-    const props = checker
-      .getPropertiesOfType(type)
-      .map((prop) => prop.name)
-      .sort()
-    result.set(exported.name, { props, source: path.relative(root, symbol.valueDeclaration.getSourceFile().fileName) })
+  try {
+    const checker = program.project.checker
+    const module = checker.getSymbolAtLocation(program.getSourceFile(entry))
+    const result = new Map()
+    for (const exported of checker.getExportsOfModule(module)) {
+      if (!/^[a-z].*Props$/.test(exported.name)) continue
+      const symbol = exported.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
+      const declaration = symbol.valueDeclaration?.resolve()
+      if (!declaration) continue
+      const type = checker.getTypeOfSymbolAtLocation(symbol, declaration)
+      const props = checker
+        .getPropertiesOfType(type)
+        .map((prop) => prop.name)
+        .sort()
+      result.set(exported.name, { props, source: path.relative(root, declaration.getSourceFile().fileName) })
+    }
+    return result
+  } finally {
+    program.dispose()
   }
-  return result
 }
 const cedar = inventory('cedar-design-web/packages/ui')
 const maple = inventory('maple-design-mobile/packages/ui')

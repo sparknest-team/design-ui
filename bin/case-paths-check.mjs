@@ -1,10 +1,23 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isArrayLiteralExpression,
+  isCallExpression,
+  isExportDeclaration,
+  isExternalModuleReference,
+  isIdentifier,
+  isImportDeclaration,
+  isImportTypeNode,
+  isLiteralTypeNode,
+  isPropertyAccessExpression,
+  isStringLiteralLikeNode,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, ScriptKind } from 'typescript/sync'
 
 export function actualCase(file, base, cache = new Map()) {
   const parts = relative(base, file).split(sep)
@@ -90,23 +103,61 @@ export function auditCasePaths(root) {
   walk(join(root, 'scripts'))
   walk(join(root, 'checks'))
   walk(join(root, 'packages', pkg, 'docs/.vuepress'))
-  const imports = []
-  const cache = new Map()
-  for (const file of files) {
-    const text = readFileSync(file, 'utf8')
-    const descriptor = extname(file) === '.vue' ? vue.parse(text).descriptor : undefined
-    const scripts = descriptor ? [descriptor.script?.content ?? '', descriptor.scriptSetup?.content ?? ''] : [text]
-    const specifiers = scripts.flatMap((script) =>
-      ts.preProcessFile(script, true, true).importedFiles.map((item) => item.fileName),
-    )
-    if (descriptor?.script?.src) specifiers.push(descriptor.script.src)
-    for (const specifier of specifiers) {
-      const match = resolveRelativeCase(file, specifier, dirname(root), cache)
-      if (match && !match.matches)
-        imports.push({ source: relative(root, file), specifier, actual: relative(root, match.actual) })
+  const api = new API()
+  try {
+    const imports = []
+    const cache = new Map()
+    for (const file of files) {
+      const text = readFileSync(file, 'utf8')
+      const descriptor = extname(file) === '.vue' ? vue.parse(text).descriptor : undefined
+      const scripts = descriptor
+        ? [descriptor.script, descriptor.scriptSetup].filter(Boolean)
+        : [{ content: text, lang: /\.[jt]sx$/.test(file) ? 'tsx' : 'ts' }]
+      const specifiers = scripts.flatMap(({ content, lang }) => {
+        const lease = api.createSourceFile(file, content, {
+          scriptKind: /^(?:t|j)sx$/.test(lang ?? '') ? ScriptKind.TSX : ScriptKind.TS,
+        })
+        try {
+          const imports = []
+          const record = (node) => {
+            if (node && isStringLiteralLikeNode(node)) imports.push(node.text)
+          }
+          function visit(node) {
+            if (isImportDeclaration(node) || isExportDeclaration(node)) record(node.moduleSpecifier)
+            if (isExternalModuleReference(node)) record(node.expression)
+            if (isImportTypeNode(node) && isLiteralTypeNode(node.argument)) record(node.argument.literal)
+            if (isCallExpression(node)) {
+              const callee = node.expression
+              const name = isPropertyAccessExpression(callee) ? callee.name : callee
+              if (callee.kind === SyntaxKind.ImportKeyword || (isIdentifier(name) && name.text === 'require')) {
+                record(node.arguments[0])
+              }
+              if (isIdentifier(name) && name.text === 'define') {
+                const dependencies = node.arguments.find(
+                  (argument, index) => index < 2 && isArrayLiteralExpression(argument),
+                )
+                for (const dependency of dependencies?.elements ?? []) record(dependency)
+              }
+            }
+            node.forEachChild(visit)
+          }
+          visit(lease.sourceFile)
+          return imports
+        } finally {
+          lease.dispose()
+        }
+      })
+      if (descriptor?.script?.src) specifiers.push(descriptor.script.src)
+      for (const specifier of specifiers) {
+        const match = resolveRelativeCase(file, specifier, dirname(root), cache)
+        if (match && !match.matches)
+          imports.push({ source: relative(root, file), specifier, actual: relative(root, match.actual) })
+      }
     }
+    return { files: files.length, drift, imports }
+  } finally {
+    api.close()
   }
-  return { files: files.length, drift, imports }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

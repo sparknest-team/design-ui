@@ -1,14 +1,16 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { ScriptTarget } from 'typescript/ast'
+import { API, formatDiagnosticsWithColorAndContext, ModuleKind, ModuleResolutionKind } from 'typescript/sync'
 import { downlevelVueDeclarations } from '../packages/ui-build/src/vue-declarations.mjs'
 import { checkVuePeerRanges, clearVueRuntimeLinks, inspectVueCode, inspectVueTemplate } from './vue-compat-check.mjs'
 
+const api = new API()
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
 const root = resolve(workspace, 'cedar-design-web')
 const require = createRequire(join(root, 'packages/ui/package.json'))
@@ -54,10 +56,11 @@ test('switching runtime versions removes only consumer links', () => {
 
 test('legacy IDs share counters per platform across independently loaded modules', () => {
   let context = {}
-  const vue = { getCurrentInstance: () => ({ appContext: context }) }
+  // Keep the mock namespace live after CommonJS interop.
+  const vue = { __esModule: true, getCurrentInstance: () => ({ appContext: context }) }
   const load = (file) => {
-    const code = ts.transpileModule(readFileSync(file, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+    const code = api.transpileModule(readFileSync(file, 'utf8'), {
+      compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2020 },
     }).outputText
     const exports = {}
     new Function('exports', 'require', code)(exports, (name) => {
@@ -95,7 +98,7 @@ test('allows compiler-only syntax and erases type-only uses, including implicit 
     // import { useModel } from 'vue'
     defineOptions({ inheritAttrs: false });
     const value = ref(null as unknown as PropType<string>);`
-  assert.deepEqual(inspectVueCode(ts, code, 'component.ts', exportsFor, true), [])
+  assert.deepEqual(inspectVueCode(code, 'component.ts', exportsFor, true), [])
 })
 
 test('rejects named, aliased, namespace and generated CJS runtime dependencies', () => {
@@ -106,13 +109,12 @@ test('rejects named, aliased, namespace and generated CJS runtime dependencies',
     `const { useModel: model } = require('vue'); model();`,
     `export { onWatcherCleanup } from 'vue';`,
   ])
-    assert.equal(inspectVueCode(ts, code, 'output.js', exportsFor).length, 1, code)
+    assert.equal(inspectVueCode(code, 'output.js', exportsFor).length, 1, code)
 })
 
 test('rejects macros and watch options whose runtime semantics cannot target 3.2', () => {
   assert.equal(
     inspectVueCode(
-      ts,
       `defineModel(); watch(() => 1, () => {}, { once: true, deep: 1 });`,
       'component.ts',
       exportsFor,
@@ -122,7 +124,6 @@ test('rejects macros and watch options whose runtime semantics cannot target 3.2
   )
   assert.equal(
     inspectVueCode(
-      ts,
       `import { watch as observe } from 'vue'; observe(() => 1, () => {}, { once: true });`,
       'component.ts',
       exportsFor,
@@ -132,7 +133,6 @@ test('rejects macros and watch options whose runtime semantics cannot target 3.2
   )
   assert.equal(
     inspectVueCode(
-      ts,
       `import * as Vue from 'vue'; Vue.watch(() => 1, () => {}, { deep: 2 });`,
       'component.ts',
       exportsFor,
@@ -141,7 +141,7 @@ test('rejects macros and watch options whose runtime semantics cannot target 3.2
     1,
   )
   assert.equal(
-    inspectVueCode(ts, `toRef(() => 1); computed(previous => previous || 1);`, 'component.ts', exportsFor, true).length,
+    inspectVueCode(`toRef(() => 1); computed(previous => previous || 1);`, 'component.ts', exportsFor, true).length,
     2,
   )
 })
@@ -160,14 +160,14 @@ test('checks Vue namespace members only where the namespace binding is visible',
     ["var vue=require('vue'); const f = (vue) => vue.x; vue['useTemplateRef']", 'useTemplateRef'],
   ]) {
     assert.deepEqual(
-      inspectVueCode(ts, code, 'output.js', exportsFor),
+      inspectVueCode(code, 'output.js', exportsFor),
       name ? [`output.js:1: vue.${name} is unavailable in Vue 3.2.47`] : [],
       code,
     )
   }
   const code = "var c=require('vue'); function f(d){ let c=d.value; c.add(1); c.length } c.h('div')"
   const available = (module) => (module === 'vue' ? new Set([...exportsFor(module), 'h']) : undefined)
-  assert.deepEqual(inspectVueCode(ts, code, 'output.js', available), [])
+  assert.deepEqual(inspectVueCode(code, 'output.js', available), [])
 })
 
 test('resolves aliased Vue calls and Teleport through their lexical bindings', () => {
@@ -185,7 +185,7 @@ test('resolves aliased Vue calls and Teleport through their lexical bindings', (
     convert(1);`
   const available = (module) =>
     module === 'vue' ? new Set([...exportsFor(module), 'h', 'Teleport', 'toRef']) : undefined
-  assert.deepEqual(inspectVueCode(ts, code, 'component.ts', available, true), [
+  assert.deepEqual(inspectVueCode(code, 'component.ts', available, true), [
     'component.ts: watch option once: true requires a newer Vue runtime',
     'component.ts: Teleport defer requires Vue 3.5',
     'component.ts: the single-argument toRef overload requires Vue 3.3; use ref/computed or toRef(object, key)',
@@ -209,10 +209,9 @@ test('rejects Teleport defer in templates and render functions without rejecting
     `import { Teleport } from 'vue'; const node = <Teleport defer to="body" />;`,
     `import * as V from 'vue'; const node = <V.Teleport defer to="body" />;`,
   ])
-    assert.equal(inspectVueCode(ts, code, 'component.tsx', available, true).length, 1, code)
+    assert.equal(inspectVueCode(code, 'component.tsx', available, true).length, 1, code)
   assert.deepEqual(
     inspectVueCode(
-      ts,
       `import { h, Teleport } from 'vue'; h(Teleport, { to: 'body' }, []);`,
       'component.ts',
       available,
@@ -244,19 +243,25 @@ test('declaration lowering preserves typed props, slots and ref values on the ac
       emitDeclarationOnly: true,
       strict: true,
       skipLibCheck: true,
-      target: ts.ScriptTarget.ESNext,
-      module: ts.ModuleKind.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      target: ScriptTarget.ESNext,
+      module: ModuleKind.ESNext,
+      moduleResolution: ModuleResolutionKind.Bundler,
       outDir: output,
       types: [],
     }
-    const emitted = ts.createProgram([source], options).emit()
-    assert.equal(emitted.emitSkipped, false)
+    const declarationProgram = api.createProgram([{ uri: pathToFileURL(source).href }], options)
+    try {
+      const emitted = declarationProgram.emit()
+      assert.equal(emitted.emitSkipped, false)
+      for (const [file, text] of Object.entries(emitted.fileSystem?.files ?? {})) writeFileSync(file, text)
+    } finally {
+      declarationProgram.dispose()
+    }
     writeFileSync(
       join(output, 'slots.d.ts'),
       `export declare const Component: import('vue').DefineComponent<{}, {}, {}, {}, {}, import('vue').ComponentOptionsMixin, import('vue').ComponentOptionsMixin, {}, string, import('vue').PublicProps, {}, {}, import('vue').SlotsType<{ default: (props: { id: number }) => any }>>;`,
     )
-    downlevelVueDeclarations(root, output, ts)
+    downlevelVueDeclarations(root, output, api)
     assert.doesNotMatch(readFileSync(join(output, 'source.d.ts'), 'utf8'), /ComponentProvideOptions/)
     const consumer = join(temp, 'consumer.ts')
     writeFileSync(
@@ -281,24 +286,33 @@ test('declaration lowering preserves typed props, slots and ref values on the ac
       instance.$slots.default({ id: 'invalid' });
       void [props, missing, invalid, count, text];`,
     )
-    const program = ts.createProgram([consumer], {
+    const program = api.createProgram([{ uri: pathToFileURL(consumer).href }], {
       ...options,
       emitDeclarationOnly: false,
       noEmit: true,
       skipLibCheck: false,
-      baseUrl: root,
-      paths: { vue: ['node_modules/vue-compat-min'] },
+      paths: { vue: [require.resolve('vue-compat-min/dist/vue.d.ts')] },
     })
-    const diagnostics = ts.getPreEmitDiagnostics(program)
-    assert.equal(
-      diagnostics.length,
-      0,
-      ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-        getCanonicalFileName: (file) => file,
-        getCurrentDirectory: () => root,
-        getNewLine: () => '\n',
-      }),
-    )
+    try {
+      const diagnostics = [
+        ...program.getSyntacticDiagnostics(),
+        ...program.getSemanticDiagnostics(),
+        ...program.getConfigFileParsingDiagnostics(),
+        ...program.getProgramDiagnostics(),
+        ...program.getGlobalDiagnostics(),
+      ]
+      assert.equal(
+        diagnostics.length,
+        0,
+        formatDiagnosticsWithColorAndContext(diagnostics, {
+          getCanonicalFileName: (file) => file,
+          getCurrentDirectory: () => root,
+          getNewLine: () => '\n',
+        }),
+      )
+    } finally {
+      program.dispose()
+    }
   } finally {
     rmSync(temp, { recursive: true, force: true })
   }

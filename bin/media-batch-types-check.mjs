@@ -1,9 +1,18 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ScriptTarget } from 'typescript/ast'
+import {
+  API,
+  formatDiagnosticsWithColorAndContext,
+  ModuleKind,
+  ModuleResolutionKind,
+  SymbolFlags,
+  TypeFlags,
+} from 'typescript/sync'
 
+const api = new API()
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
 for (const [repo, declarations] of [
   ['cedar-design-web/packages/ui', 'types'],
@@ -58,36 +67,44 @@ export function request${index}(options: UploadRequestOptions${index}) { options
     noEmit: true,
     strict: true,
     skipLibCheck: true,
-    target: ts.ScriptTarget.ESNext,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ScriptTarget.ESNext,
+    module: ModuleKind.ESNext,
+    moduleResolution: ModuleResolutionKind.Bundler,
     allowSyntheticDefaultImports: true,
   }
-  const host = ts.createCompilerHost(options)
-  const getSourceFile = host.getSourceFile.bind(host)
-  host.getSourceFile = (file, languageVersion, onError, shouldCreateNewSourceFile) =>
-    file === filename
-      ? ts.createSourceFile(file, source, languageVersion, true)
-      : getSourceFile(file, languageVersion, onError, shouldCreateNewSourceFile)
-  const program = ts.createProgram([filename], options, host)
-  const diagnostics = ts.getPreEmitDiagnostics(program)
-  assert.equal(
-    diagnostics.length,
-    0,
-    ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-      getCanonicalFileName: (file) => file,
-      getCurrentDirectory: () => root,
-      getNewLine: () => '\n',
-    }),
-  )
-  const checker = program.getTypeChecker()
-  const module = checker.getSymbolAtLocation(program.getSourceFile(filename))
-  for (const symbol of checker.getExportsOfModule(module)) {
-    const type =
-      symbol.flags & ts.SymbolFlags.TypeAlias
-        ? checker.getDeclaredTypeOfSymbol(symbol)
-        : checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration)
-    assert.ok(!(type.flags & ts.TypeFlags.Any), `${repo}: ${symbol.name} degraded to any`)
+  const snapshot = api.createSnapshot({
+    fileSystem: { kind: 'layer', files: { [filename]: source } },
+    createPrograms: [{ rootFiles: [filename], compilerOptions: options }],
+  })
+  try {
+    const [program] = snapshot.operation.createdPrograms
+    const diagnostics = [
+      ...program.getSyntacticDiagnostics(),
+      ...program.getSemanticDiagnostics(),
+      ...program.getConfigFileParsingDiagnostics(),
+      ...program.getProgramDiagnostics(),
+      ...program.getGlobalDiagnostics(),
+    ]
+    assert.equal(
+      diagnostics.length,
+      0,
+      formatDiagnosticsWithColorAndContext(diagnostics, {
+        getCanonicalFileName: (file) => file,
+        getCurrentDirectory: () => root,
+        getNewLine: () => '\n',
+      }),
+    )
+    const checker = program.project.checker
+    const module = checker.getSymbolAtLocation(program.getSourceFile(filename))
+    for (const symbol of checker.getExportsOfModule(module)) {
+      const type =
+        symbol.flags & SymbolFlags.TypeAlias
+          ? checker.getDeclaredTypeOfSymbol(symbol)
+          : checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration.resolve())
+      assert.ok(!(type.flags & TypeFlags.Any), `${repo}: ${symbol.name} degraded to any`)
+    }
+    console.log(`${repo}: Carousel / Upload root and subpath published declarations passed`)
+  } finally {
+    snapshot.dispose()
   }
-  console.log(`${repo}: Carousel / Upload root and subpath published declarations passed`)
 }

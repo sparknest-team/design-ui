@@ -1,11 +1,22 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+  isCallExpression,
+  isCallSignatureDeclaration,
+  isLiteralTypeNode,
+  isObjectLiteralExpression,
+  isTypeLiteralNode,
+  isUnionTypeNode,
+  isVariableDeclaration,
+  ScriptTarget,
+} from 'typescript/ast'
+import { API, ModuleResolutionKind } from 'typescript/sync'
 import { normalizeButtonSize, normalizeSwitchEditMode } from './same-source-demo-normalization.mjs'
 
+const api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(path.join(root, 'cedar-design-web/packages/ui/package.json'))
 const { parse, compileScript, compileTemplate } = require('@vue/compiler-sfc')
@@ -40,61 +51,70 @@ function documentedNames(block, section) {
 function sourceApi(directory, component, filename) {
   const names = { Props: [], Events: [], Slots: [], Methods: [] }
   const propsFile = path.join(directory, 'props.ts')
-  const program = ts.createProgram([propsFile], {
-    target: ts.ScriptTarget.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeJs,
+  const program = api.createProgram([{ uri: pathToFileURL(propsFile).href }], {
+    target: ScriptTarget.ESNext,
+    moduleResolution: ModuleResolutionKind.Node10,
     skipLibCheck: true,
   })
-  const checker = program.getTypeChecker()
-  const props = program.getSourceFile(propsFile)
-  const visitProps = (node) => {
-    if (ts.isVariableDeclaration(node) && node.name.getText(props) === `${component}Props`) {
-      assert(ts.isObjectLiteralExpression(node.initializer), `${component}: unsupported props declaration`)
-      names.Props = checker.getPropertiesOfType(checker.getTypeAtLocation(node.name)).map((prop) => kebab(prop.name))
+  try {
+    const checker = program.project.checker
+    const props = program.getSourceFile(propsFile)
+    const visitProps = (node) => {
+      if (isVariableDeclaration(node) && node.name.getText(props) === `${component}Props`) {
+        assert(isObjectLiteralExpression(node.initializer), `${component}: unsupported props declaration`)
+        names.Props = checker.getPropertiesOfType(checker.getTypeAtLocation(node.name)).map((prop) => kebab(prop.name))
+      }
+      node.forEachChild(visitProps)
     }
-    ts.forEachChild(node, visitProps)
-  }
-  visitProps(props)
-  assert(names.Props.length, `${component}: no props found`)
-  // Listener-shaped declarations represent notification events, not ordinary
-  // template attributes. Their return values do not create component tasks.
-  const listenerProps = names.Props.filter((name) => name.startsWith('on-'))
-  names.Events = listenerProps.map((name) => name.slice(3))
-  names.Props = names.Props.filter((name) => !listenerProps.includes(name))
-  const { descriptor } = parse(fs.readFileSync(path.join(directory, filename), 'utf8'))
-  const script = ts.createSourceFile(filename + '.ts', descriptor.scriptSetup.content, ts.ScriptTarget.Latest, true)
-  const visitScript = (node) => {
-    if (ts.isCallExpression(node) && node.expression.getText(script) === 'defineEmits') {
-      const type = node.typeArguments?.[0]
-      assert(type && ts.isTypeLiteralNode(type), `${component}: unsupported emits declaration`)
-      names.Events = type.members.flatMap((member) => {
-        if (ts.isCallSignatureDeclaration(member)) {
-          const event = member.parameters[0]?.type
-          assert(event, `${component}: missing event type`)
-          return (ts.isUnionTypeNode(event) ? event.types : [event]).map((value) => {
-            assert(ts.isLiteralTypeNode(value), `${component}: unsupported event overload`)
-            return kebab(value.literal.text)
+    visitProps(props)
+    assert(names.Props.length, `${component}: no props found`)
+    // Listener-shaped declarations represent notification events, not ordinary
+    // template attributes. Their return values do not create component tasks.
+    const listenerProps = names.Props.filter((name) => name.startsWith('on-'))
+    names.Events = listenerProps.map((name) => name.slice(3))
+    names.Props = names.Props.filter((name) => !listenerProps.includes(name))
+    const { descriptor } = parse(fs.readFileSync(path.join(directory, filename), 'utf8'))
+    const scriptLease = api.createSourceFile(filename + '.ts', descriptor.scriptSetup.content)
+    try {
+      const script = scriptLease.sourceFile
+      const visitScript = (node) => {
+        if (isCallExpression(node) && node.expression.getText(script) === 'defineEmits') {
+          const type = node.typeArguments?.[0]
+          assert(type && isTypeLiteralNode(type), `${component}: unsupported emits declaration`)
+          names.Events = type.members.flatMap((member) => {
+            if (isCallSignatureDeclaration(member)) {
+              const event = member.parameters[0]?.type
+              assert(event, `${component}: missing event type`)
+              return (isUnionTypeNode(event) ? event.types : [event]).map((value) => {
+                assert(isLiteralTypeNode(value), `${component}: unsupported event overload`)
+                return kebab(value.literal.text)
+              })
+            }
+            assert(member.name, `${component}: unnamed event`)
+            return kebab(member.name.text)
           })
         }
-        assert(member.name, `${component}: unnamed event`)
-        return kebab(member.name.text)
-      })
+        if (isCallExpression(node) && node.expression.getText(script) === 'defineExpose') {
+          assert(isObjectLiteralExpression(node.arguments[0]), `${component}: unsupported expose declaration`)
+          names.Methods = node.arguments[0].properties.map((prop) => prop.name.text)
+        }
+        node.forEachChild(visitScript)
+      }
+      visitScript(script)
+      names.Slots = [
+        ...new Set(
+          [...descriptor.template.content.matchAll(/<slot\b([^>]*)>/g)].map(
+            (match) => match[1].match(/\bname="([^"]+)"/)?.[1] ?? 'default',
+          ),
+        ),
+      ]
+      return names
+    } finally {
+      scriptLease.dispose()
     }
-    if (ts.isCallExpression(node) && node.expression.getText(script) === 'defineExpose') {
-      assert(ts.isObjectLiteralExpression(node.arguments[0]), `${component}: unsupported expose declaration`)
-      names.Methods = node.arguments[0].properties.map((prop) => prop.name.text)
-    }
-    ts.forEachChild(node, visitScript)
+  } finally {
+    program.dispose()
   }
-  visitScript(script)
-  names.Slots = [
-    ...new Set(
-      [...descriptor.template.content.matchAll(/<slot\b([^>]*)>/g)].map(
-        (match) => match[1].match(/\bname="([^"]+)"/)?.[1] ?? 'default',
-      ),
-    ),
-  ]
-  return names
 }
 const scenarios = JSON.parse(fs.readFileSync(path.join(root, 'design-ui/audits/same-source-demos.json'), 'utf8'))
 const mapleRequire = createRequire(path.join(root, 'maple-design-mobile/packages/cli/package.json'))

@@ -1,10 +1,12 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { getChildren, isJSDocNodeKind, SyntaxKind } from 'typescript/ast'
+import { API } from 'typescript/sync'
 
+using api = new API()
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(resolve(root, 'cedar-design-web/packages/ui/package.json'))
 const { parse, compileTemplate } = require('@vue/compiler-sfc')
@@ -40,14 +42,24 @@ const sorted = (s) => {
 }
 const js = (s) => transformSync(sorted(s), { loader: 'ts', format: 'esm', minify: true, treeShaking: false }).code
 function typed(s) {
-  const ast = ts.createSourceFile('contract.ts', sorted(s), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  assert.equal(ast.parseDiagnostics.length, 0, 'TypeScript contract must parse')
+  const fileName = '/contract.ts'
+  using snapshot = api.createSnapshot({
+    fileSystem: { kind: 'layer', files: { [fileName]: sorted(s) } },
+    createPrograms: [
+      {
+        rootFiles: [{ uri: pathToFileURL(fileName).href }],
+        compilerOptions: { noLib: true, noResolve: true, types: [] },
+      },
+    ],
+  })
+  const [program] = snapshot.operation.createdPrograms
+  assert.equal(program.getSyntacticDiagnostics().length, 0, 'TypeScript contract must parse')
+  const ast = program.getSourceFile(fileName)
   const visit = (node) => {
-    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return undefined
-    if ([ts.SyntaxKind.CommaToken, ts.SyntaxKind.SemicolonToken, ts.SyntaxKind.EndOfFileToken].includes(node.kind))
+    if (isJSDocNodeKind(node.kind)) return undefined
+    if ([SyntaxKind.CommaToken, SyntaxKind.SemicolonToken, SyntaxKind.EndOfFileToken].includes(node.kind))
       return undefined
-    const children = node
-      .getChildren(ast)
+    const children = getChildren(node, ast)
       .map(visit)
       .filter((value) => value !== undefined)
     return children.length

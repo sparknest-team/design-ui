@@ -7,15 +7,25 @@ import { basename, dirname, relative, resolve } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import less from 'less'
+import * as vueCompiler from 'vue/compiler-sfc'
 import { build } from 'vite'
 import { browserTargets } from './browser-targets.mjs'
 import { libraryDefines } from './environment.mjs'
 import { collectModuleEntries } from './module-entries.mjs'
+import { createTypeScript7Adapter, loadTypeScript7Sync } from './ts7-bridge.mjs'
 import { downlevelVueDeclarations } from './vue-declarations.mjs'
 
 export { writeDualDeclarations } from './dual-declarations.mjs'
 export { browserTargets } from './browser-targets.mjs'
 export { downlevelVueDeclarations } from './vue-declarations.mjs'
+
+let compilerTypeScript
+try {
+  compilerTypeScript = createTypeScript7Adapter()
+} catch {
+  // Leave Vue's default TypeScript loading in place.
+}
+if (compilerTypeScript) vueCompiler.registerTS?.(() => compilerTypeScript)
 
 export function defineConfig(config) {
   return config
@@ -326,7 +336,16 @@ async function compileStyles(config) {
 }
 
 function vitePlugins(config) {
-  return [vue(), vueJsx(), styleImportPlugin(), ...(config.vueSfcStyles ? [ignoreVueStylePlugin()] : [])]
+  // Vite can resolve a separate compiler from the consuming workspace.
+  const require = createRequire(resolve(config.root, 'package.json'))
+  let compiler = vueCompiler
+  try {
+    compiler = require('vue/compiler-sfc')
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND' && error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error
+  }
+  if (compilerTypeScript) compiler.registerTS?.(() => compilerTypeScript)
+  return [vue({ compiler }), vueJsx(), styleImportPlugin(), ...(config.vueSfcStyles ? [ignoreVueStylePlugin()] : [])]
 }
 
 async function buildModules(config, entries, format, outDir, extension) {
@@ -504,7 +523,13 @@ export async function buildLibrary(userConfig) {
     await run('tsc', ['--runExternalCode', '-p', config.tsconfig], config.root)
     await normalizeVueTypeFiles(resolve(config.root, 'types'))
     if (existsSync(resolve(config.root, '../../node_modules/vue-compat-min/package.json'))) {
-      downlevelVueDeclarations(config.root, 'types', createRequire(import.meta.url)('typescript-js'))
+      const { API } = loadTypeScript7Sync()
+      const api = new API()
+      try {
+        downlevelVueDeclarations(config.root, 'types', api)
+      } finally {
+        await api.close()
+      }
     }
   }
 

@@ -1,8 +1,11 @@
 import { dirname, relative, resolve } from 'node:path'
+import { isImportDeclaration, isStringLiteral } from 'typescript/ast'
+import { API } from 'typescript/sync'
 
 // Follow only executable static imports from the real public style entry modules.
 // Private style modules are not roots: an orphan must not gain consumption proof.
-export function collectStyleGraph(root, files, read, exists, ts) {
+export function collectStyleGraph(root, files, read, exists) {
+  using api = new API()
   const modules = new Set()
   const less = new Set()
   const visit = (file) => {
@@ -12,12 +15,13 @@ export function collectStyleGraph(root, files, read, exists, ts) {
     }
     if (modules.has(file)) return
     modules.add(file)
-    const source = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true)
+    using lease = api.createSourceFile(file, read(file))
+    const source = lease.sourceFile
     for (const statement of source.statements) {
       if (
-        !ts.isImportDeclaration(statement) ||
+        !isImportDeclaration(statement) ||
         statement.importClause?.isTypeOnly ||
-        !ts.isStringLiteral(statement.moduleSpecifier)
+        !isStringLiteral(statement.moduleSpecifier)
       )
         continue
       const specifier = statement.moduleSpecifier.text

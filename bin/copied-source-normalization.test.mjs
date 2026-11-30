@@ -139,6 +139,17 @@ test('TypeScript comparison ignores braces/formatting but retains logic and lite
   assert.notEqual(canonical(left), canonical(right.replace('!value', 'value')))
 })
 
+test('TSX comparison preserves Unicode and text spacing while removing JSX comments', () => {
+  const { transformSync } = createRequire(
+    new URL('../../maple-design-mobile/packages/cli/package.json', import.meta.url),
+  )('esbuild')
+  const canonical = (source) => normalizeCopiedTypeScript(source, transformSync, 'tsx')
+  const left = 'export const view = <p>中文 {/* comment */} text {label.value}</p>'
+  const right = 'export const view = <p>中文  text {label.value}</p>'
+  assert.equal(canonical(left), canonical(right))
+  assert.notEqual(canonical(left), canonical(right.replace('中文  text', '中文 text')))
+})
+
 test('SFC script comparison preserves significant spaces in strings and template literals', () => {
   const { transformSync } = createRequire(
     new URL('../../maple-design-mobile/packages/cli/package.json', import.meta.url),

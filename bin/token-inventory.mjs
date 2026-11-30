@@ -1,6 +1,7 @@
 // Read-only inventory. A local CSS non-consumer is a review candidate, NOT
 // permission to delete: runtime and cross-component consumers need inspection.
-import ts from 'typescript-js'
+import { LanguageVariant, SyntaxKind } from 'typescript/ast'
+import { createScanner } from 'typescript/ast/scanner'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, relative, resolve } from 'node:path'
@@ -13,11 +14,16 @@ const require = createRequire(resolve(workspace, 'cedar-design-web/packages/ui/p
 const postcss = require('postcss')
 const withoutComments = (source) => {
   const stripScript = (script) => {
-    const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.JSX, script)
+    const scanner = createScanner(false, LanguageVariant.JSX, script)
     const ranges = []
-    for (let kind = scanner.scan(); kind !== ts.SyntaxKind.EndOfFileToken; kind = scanner.scan()) {
-      if ([ts.SyntaxKind.SingleLineCommentTrivia, ts.SyntaxKind.MultiLineCommentTrivia].includes(kind))
-        ranges.push([scanner.getTokenPos(), scanner.getTextPos()])
+    for (let kind = scanner.scan(); kind !== SyntaxKind.EndOfFile; kind = scanner.scan()) {
+      const start = scanner.getTokenStart()
+      const end = scanner.getTokenEnd()
+      // The standalone TS7 scanner can return a zero-width token for '#' inside a regex.
+      if (start === end) scanner.resetTokenState(end + 1)
+      if ([SyntaxKind.SingleLineCommentTrivia, SyntaxKind.MultiLineCommentTrivia].includes(kind)) {
+        ranges.push([start, end])
+      }
     }
     for (const [start, end] of ranges.reverse())
       script = script.slice(0, start) + ' '.repeat(end - start) + script.slice(end)
@@ -51,7 +57,7 @@ for (const [repo, pkg, prefix] of [
   const compiledEntries = new Set()
   const platformRows = []
   const sourceFiles = walk(root).filter((p) => !/\/(themes|__tests__|__demos__|example|docs)\//.test(p))
-  const styleGraph = collectStyleGraph(root, sourceFiles, (p) => readFileSync(p, 'utf8'), existsSync, ts)
+  const styleGraph = collectStyleGraph(root, sourceFiles, (p) => readFileSync(p, 'utf8'), existsSync)
   const runtimeSources = walk(root)
     .filter((p) => /\.(vue|tsx?|jsx?)$/.test(p) && !/\/(themes|__tests__|__demos__|example|docs)\//.test(p))
     .map((p) => [relative(root, p), withoutComments(readFileSync(p, 'utf8'))])

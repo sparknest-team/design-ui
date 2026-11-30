@@ -1,4 +1,3 @@
-import ts from 'typescript-js'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import {
@@ -18,7 +17,41 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+  isArrowFunction,
+  isCallExpression,
+  isElementAccessExpression,
+  isExportDeclaration,
+  isFunctionExpression,
+  isIdentifier,
+  isImportDeclaration,
+  isImportSpecifier,
+  isJsxAttribute,
+  isJsxOpeningElement,
+  isJsxSelfClosingElement,
+  isNamedExports,
+  isNamedImports,
+  isNamespaceImport,
+  isNumericLiteral,
+  isObjectBindingPattern,
+  isObjectLiteralExpression,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isStringLiteral,
+  isVariableDeclaration,
+  ScriptTarget,
+  SyntaxKind,
+} from 'typescript/ast'
+import {
+  API,
+  formatDiagnosticsWithColorAndContext,
+  JsxEmit,
+  ModuleKind,
+  ModuleResolutionKind,
+  SymbolFlags,
+} from 'typescript/sync'
 
+const api = new API()
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const packages = ['shared', 'use', 'icons', 'ui']
 const versions = ['3-3', '3-4', 'current']
@@ -33,172 +66,172 @@ function walk(root) {
 
 // Parse code rather than matching strings: comments, aliases and type imports must
 // not produce false positives. The same checker handles generated ESM and CJS.
-export function inspectVueCode(ts, text, file, exportsFor, source = false) {
+export function inspectVueCode(text, file, exportsFor, source = false) {
   if (source)
-    text = ts.transpileModule(text, {
+    text = api.transpileModule(text, {
       fileName: file.replace(/\.vue$/, '.ts'),
-      compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.Preserve },
+      compilerOptions: { target: ScriptTarget.ESNext, module: ModuleKind.ESNext, jsx: JsxEmit.Preserve },
     }).outputText
-  const ast = ts.createSourceFile(
-    file,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  )
-  // Bind the single in-memory file so hoisting and shadowing follow TypeScript's
-  // lexical resolution without loading dependencies or type definitions.
-  const program = ts.createProgram(
-    [file],
-    { allowJs: true, alwaysStrict: true, noLib: true, noResolve: true, types: [] },
-    {
-      getSourceFile: (name) => (name === file ? ast : undefined),
-      getDefaultLibFileName: () => '',
-      getCurrentDirectory: () => '',
-      getCanonicalFileName: (name) => name,
-      useCaseSensitiveFileNames: () => true,
-      getNewLine: () => '\n',
-      fileExists: (name) => name === file,
-      readFile: (name) => (name === file ? text : undefined),
-    },
-  )
-  const checker = program.getTypeChecker()
-  const symbolFor = (node) => checker.resolveName(node.text, node, ts.SymbolFlags.Value | ts.SymbolFlags.Alias, false)
-  const requireModule = (node) => {
-    const call = node.initializer
-    if (
-      call &&
-      ts.isCallExpression(call) &&
-      ts.isIdentifier(call.expression) &&
-      call.expression.text === 'require' &&
-      !symbolFor(call.expression) &&
-      call.arguments[0] &&
-      ts.isStringLiteral(call.arguments[0])
-    )
-      return call.arguments[0].text
-  }
-  const namespaceModule = (node) => {
-    if (!ts.isIdentifier(node)) return
-    for (const declaration of symbolFor(node)?.declarations ?? []) {
-      if (ts.isNamespaceImport(declaration) && !declaration.parent.isTypeOnly) {
-        const specifier = declaration.parent.parent.moduleSpecifier
-        if (ts.isStringLiteral(specifier)) return specifier.text
-      }
-      if (ts.isVariableDeclaration(declaration) && ts.isIdentifier(declaration.name)) {
-        const module = requireModule(declaration)
-        if (module !== undefined) return module
-      }
+  // Bind just the in-memory file so lexical resolution accounts for shadowing.
+  const filename = resolve(file.endsWith('.tsx') ? file : `${file}.ts`)
+  const snapshot = api.createSnapshot({
+    fileSystem: { kind: 'full', files: { [filename]: text } },
+    createPrograms: [
+      {
+        rootFiles: [filename],
+        compilerOptions: { allowJs: true, alwaysStrict: true, noLib: true, noResolve: true, types: [] },
+      },
+    ],
+  })
+  try {
+    const [program] = snapshot.operation.createdPrograms
+    const ast = program.getSourceFile(filename)
+    const checker = program.project.checker
+    const symbolFor = (node) => checker.resolveName(node.text, SymbolFlags.Value | SymbolFlags.Alias, node)
+    const requireModule = (node) => {
+      const call = node.initializer
+      if (
+        call &&
+        isCallExpression(call) &&
+        isIdentifier(call.expression) &&
+        call.expression.text === 'require' &&
+        !symbolFor(call.expression) &&
+        call.arguments[0] &&
+        isStringLiteral(call.arguments[0])
+      )
+        return call.arguments[0].text
     }
-  }
-  const vueName = (node) => {
-    if (ts.isIdentifier(node)) {
-      const symbol = symbolFor(node)
-      // Preserve checks for unbound compiler macros and auto-imports.
-      if (!symbol) return node.text
-      const declaration = symbol.declarations?.[0]
-      if (declaration && ts.isImportSpecifier(declaration) && !declaration.isTypeOnly) {
-        const clause = declaration.parent.parent
-        const specifier = clause.parent.moduleSpecifier
-        if (!clause.isTypeOnly && ts.isStringLiteral(specifier) && specifier.text === 'vue') {
-          return (declaration.propertyName ?? declaration.name).text
+    const namespaceModule = (node) => {
+      if (!isIdentifier(node)) return
+      for (const handle of symbolFor(node)?.declarations ?? []) {
+        const declaration = handle.resolve()
+        if (!declaration) continue
+        if (isNamespaceImport(declaration) && declaration.parent.phaseModifier !== SyntaxKind.TypeKeyword) {
+          const specifier = declaration.parent.parent.moduleSpecifier
+          if (isStringLiteral(specifier)) return specifier.text
+        }
+        if (isVariableDeclaration(declaration) && isIdentifier(declaration.name)) {
+          const module = requireModule(declaration)
+          if (module !== undefined) return module
         }
       }
     }
-    if (ts.isPropertyAccessExpression(node) && namespaceModule(node.expression) === 'vue') return node.name.text
-  }
-  const issues = []
-  const check = (module, name, node) => {
-    const available = exportsFor(module)
-    if (available && !available.has(name)) {
-      const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1
-      issues.push(`${file}:${line}: ${module}.${name} is unavailable in Vue 3.2.47`)
-    }
-  }
-  const visit = (node) => {
-    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-      const module = node.moduleSpecifier.text
-      const clause = node.importClause
-      if (clause && !clause.isTypeOnly) {
-        const bindings = clause.namedBindings
-        if (bindings && ts.isNamedImports(bindings)) {
-          for (const item of bindings.elements)
-            if (!item.isTypeOnly) {
-              const name = (item.propertyName ?? item.name).text
-              check(module, name, item)
-            }
+    const vueName = (node) => {
+      if (isIdentifier(node)) {
+        const symbol = symbolFor(node)
+        // Preserve checks for unbound compiler macros and auto-imports.
+        if (!symbol) return node.text
+        const declaration = symbol.declarations?.[0]?.resolve()
+        if (declaration && isImportSpecifier(declaration) && !declaration.isTypeOnly) {
+          const clause = declaration.parent.parent
+          const specifier = clause.parent.moduleSpecifier
+          if (
+            clause.phaseModifier !== SyntaxKind.TypeKeyword &&
+            isStringLiteral(specifier) &&
+            specifier.text === 'vue'
+          ) {
+            return (declaration.propertyName ?? declaration.name).text
+          }
         }
       }
+      if (isPropertyAccessExpression(node) && namespaceModule(node.expression) === 'vue') return node.name.text
     }
-    if (
-      ts.isExportDeclaration(node) &&
-      node.moduleSpecifier &&
-      ts.isStringLiteral(node.moduleSpecifier) &&
-      !node.isTypeOnly &&
-      node.exportClause &&
-      ts.isNamedExports(node.exportClause)
-    ) {
-      for (const item of node.exportClause.elements)
-        if (!item.isTypeOnly) check(node.moduleSpecifier.text, (item.propertyName ?? item.name).text, item)
-    }
-    if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name)) {
-      const module = requireModule(node)
-      if (module !== undefined)
-        for (const item of node.name.elements) check(module, (item.propertyName ?? item.name).getText(ast), item)
-    }
-    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-      const module = namespaceModule(node.expression)
-      if (module !== undefined) {
-        if (ts.isPropertyAccessExpression(node)) check(module, node.name.text, node)
-        else if (ts.isStringLiteral(node.argumentExpression)) check(module, node.argumentExpression.text, node)
+    const issues = []
+    const check = (module, name, node) => {
+      const available = exportsFor(module)
+      if (available && !available.has(name)) {
+        const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1
+        issues.push(`${file}:${line}: ${module}.${name} is unavailable in Vue 3.2.47`)
       }
     }
-    if (source && ts.isCallExpression(node)) {
-      const name = vueName(node.expression)
-      if (name === 'defineModel') issues.push(`${file}: defineModel requires a newer runtime; use props + emits`)
-      if (name === 'toRef' && node.arguments.length === 1)
-        issues.push(
-          `${file}: the single-argument toRef overload requires Vue 3.3; use ref/computed or toRef(object, key)`,
-        )
-      if (name === 'computed') {
-        const getter = node.arguments[0]
-        if (getter && (ts.isArrowFunction(getter) || ts.isFunctionExpression(getter)) && getter.parameters.length)
-          issues.push(`${file}: computed previous-value getters require Vue 3.4`)
+    const visit = (node) => {
+      if (isImportDeclaration(node) && isStringLiteral(node.moduleSpecifier)) {
+        const module = node.moduleSpecifier.text
+        const clause = node.importClause
+        if (clause && clause.phaseModifier !== SyntaxKind.TypeKeyword) {
+          const bindings = clause.namedBindings
+          if (bindings && isNamedImports(bindings)) {
+            for (const item of bindings.elements)
+              if (!item.isTypeOnly) {
+                const name = (item.propertyName ?? item.name).text
+                check(module, name, item)
+              }
+          }
+        }
       }
-      if (['h', 'createVNode', 'createBlock'].includes(name) && node.arguments.length > 1) {
-        const target = node.arguments[0]
-        const props = node.arguments[1]
+      if (
+        isExportDeclaration(node) &&
+        node.moduleSpecifier &&
+        isStringLiteral(node.moduleSpecifier) &&
+        !node.isTypeOnly &&
+        node.exportClause &&
+        isNamedExports(node.exportClause)
+      ) {
+        for (const item of node.exportClause.elements)
+          if (!item.isTypeOnly) check(node.moduleSpecifier.text, (item.propertyName ?? item.name).text, item)
+      }
+      if (isVariableDeclaration(node) && isObjectBindingPattern(node.name)) {
+        const module = requireModule(node)
+        if (module !== undefined)
+          for (const item of node.name.elements) check(module, (item.propertyName ?? item.name).getText(ast), item)
+      }
+      if (isPropertyAccessExpression(node) || isElementAccessExpression(node)) {
+        const module = namespaceModule(node.expression)
+        if (module !== undefined) {
+          if (isPropertyAccessExpression(node)) check(module, node.name.text, node)
+          else if (isStringLiteral(node.argumentExpression)) check(module, node.argumentExpression.text, node)
+        }
+      }
+      if (source && isCallExpression(node)) {
+        const name = vueName(node.expression)
+        if (name === 'defineModel') issues.push(`${file}: defineModel requires a newer runtime; use props + emits`)
+        if (name === 'toRef' && node.arguments.length === 1)
+          issues.push(
+            `${file}: the single-argument toRef overload requires Vue 3.3; use ref/computed or toRef(object, key)`,
+          )
+        if (name === 'computed') {
+          const getter = node.arguments[0]
+          if (getter && (isArrowFunction(getter) || isFunctionExpression(getter)) && getter.parameters.length)
+            issues.push(`${file}: computed previous-value getters require Vue 3.4`)
+        }
+        if (['h', 'createVNode', 'createBlock'].includes(name) && node.arguments.length > 1) {
+          const target = node.arguments[0]
+          const props = node.arguments[1]
+          if (
+            vueName(target) === 'Teleport' &&
+            isObjectLiteralExpression(props) &&
+            props.properties.some((prop) => prop.name && prop.name.getText(ast).replace(/^['"]|['"]$/g, '') === 'defer')
+          ) {
+            issues.push(`${file}: Teleport defer requires Vue 3.5`)
+          }
+        }
+        // These options are silently ignored or have different semantics on 3.2.
+        if (/^(?:watch|watchEffect|watchPostEffect|watchSyncEffect)$/.test(name)) {
+          for (const arg of node.arguments)
+            if (isObjectLiteralExpression(arg))
+              for (const prop of arg.properties) {
+                if (!isPropertyAssignment(prop)) continue
+                const key = prop.name.getText(ast).replace(/['"]/g, '')
+                if (key === 'once' || (key === 'deep' && isNumericLiteral(prop.initializer)))
+                  issues.push(`${file}: watch option ${prop.getText(ast)} requires a newer Vue runtime`)
+              }
+        }
+      }
+      if (source && (isJsxOpeningElement(node) || isJsxSelfClosingElement(node))) {
         if (
-          vueName(target) === 'Teleport' &&
-          ts.isObjectLiteralExpression(props) &&
-          props.properties.some((prop) => prop.name && prop.name.getText(ast).replace(/^['"]|['"]$/g, '') === 'defer')
+          vueName(node.tagName) === 'Teleport' &&
+          node.attributes.properties.some((prop) => isJsxAttribute(prop) && prop.name.getText(ast) === 'defer')
         ) {
           issues.push(`${file}: Teleport defer requires Vue 3.5`)
         }
       }
-      // These options are silently ignored or have different semantics on 3.2.
-      if (/^(?:watch|watchEffect|watchPostEffect|watchSyncEffect)$/.test(name)) {
-        for (const arg of node.arguments)
-          if (ts.isObjectLiteralExpression(arg))
-            for (const prop of arg.properties) {
-              if (!ts.isPropertyAssignment(prop)) continue
-              const key = prop.name.getText(ast).replace(/['"]/g, '')
-              if (key === 'once' || (key === 'deep' && ts.isNumericLiteral(prop.initializer)))
-                issues.push(`${file}: watch option ${prop.getText(ast)} requires a newer Vue runtime`)
-            }
-      }
+      node.forEachChild(visit)
     }
-    if (source && (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))) {
-      if (
-        vueName(node.tagName) === 'Teleport' &&
-        node.attributes.properties.some((prop) => ts.isJsxAttribute(prop) && prop.name.getText(ast) === 'defer')
-      ) {
-        issues.push(`${file}: Teleport defer requires Vue 3.5`)
-      }
-    }
-    ts.forEachChild(node, visit)
+    visit(ast)
+    return issues
+  } finally {
+    snapshot.dispose()
   }
-  visit(ast)
-  return issues
 }
 
 // Teleport is available in Vue 3.2, but its defer prop is only supported in 3.5.
@@ -252,7 +285,7 @@ export function checkVueSources(root) {
         issues.push(...inspectVueTemplate(sfc, text, relative(root, file)))
         text = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n')
       }
-      issues.push(...inspectVueCode(ts, text, relative(root, file), exportsFor, true))
+      issues.push(...inspectVueCode(text, relative(root, file), exportsFor, true))
     }
   assert.deepEqual(issues, [], `Vue source compatibility failed:\n${issues.join('\n')}`)
   checkVuePeerRanges(root)
@@ -352,12 +385,7 @@ export async function checkVueArtifacts(root) {
       for (const file of walk(content))
         if (/\.(?:mjs|cjs|js)$/.test(file))
           issues.push(
-            ...inspectVueCode(
-              ts,
-              readFileSync(file, 'utf8'),
-              `${manifest.name}/${relative(content, file)}`,
-              exportsFor,
-            ),
+            ...inspectVueCode(readFileSync(file, 'utf8'), `${manifest.name}/${relative(content, file)}`, exportsFor),
           )
       assert.deepEqual(issues, [], `Published runtime imports are incompatible:\n${issues.join('\n')}`)
       packed.push({ manifest: json(join(content, 'package.json')), content })
@@ -408,28 +436,39 @@ export async function checkVueArtifacts(root) {
             `import * as P${packages.indexOf(manifest.name.split('/')[1].replace('-vue', ''))} from '${manifest.name}';`,
         )
         .join('\n')
+      const typesFile = join(consumer, 'types.ts')
       writeFileSync(
-        join(consumer, 'types.ts'),
+        typesFile,
         `${imports}\nimport { Button, Input, Switch, type ButtonProps } from '${ui}';\nconst props: ButtonProps = { disabled: true };\nconst instance: InstanceType<typeof Input> | undefined = undefined;\nvoid [Button, Switch, props, instance];\n// @ts-expect-error invalid public prop must still be rejected\nconst invalid: ButtonProps = { disabled: 'invalid' };\nvoid invalid;\n`,
       )
-      const program = ts.createProgram([join(consumer, 'types.ts')], {
+      const program = api.createProgram([{ uri: pathToFileURL(typesFile).href }], {
         noEmit: true,
         strict: true,
         skipLibCheck: false,
-        target: ts.ScriptTarget.ESNext,
-        module: ts.ModuleKind.ESNext,
-        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        target: ScriptTarget.ESNext,
+        module: ModuleKind.ESNext,
+        moduleResolution: ModuleResolutionKind.Bundler,
         lib: ['lib.esnext.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
         types: [],
         allowSyntheticDefaultImports: true,
       })
-      const diagnostics = ts.getPreEmitDiagnostics(program)
-      assert.equal(
-        diagnostics.length,
-        0,
-        `Vue ${version} published type errors:\n${ts.formatDiagnosticsWithColorAndContext(diagnostics, { getCanonicalFileName: (file) => file, getCurrentDirectory: () => consumer, getNewLine: () => '\n' })}`,
-      )
-      console.log(`Vue ${version}: packed ESM/CJS, SSR, DOM interactions, hydration and declarations passed`)
+      try {
+        const diagnostics = [
+          ...program.getSyntacticDiagnostics(),
+          ...program.getSemanticDiagnostics(),
+          ...program.getConfigFileParsingDiagnostics(),
+          ...program.getProgramDiagnostics(),
+          ...program.getGlobalDiagnostics(),
+        ]
+        assert.equal(
+          diagnostics.length,
+          0,
+          `Vue ${version} published type errors:\n${formatDiagnosticsWithColorAndContext(diagnostics, { getCanonicalFileName: (file) => file, getCurrentDirectory: () => consumer, getNewLine: () => '\n' })}`,
+        )
+        console.log(`Vue ${version}: packed ESM/CJS, SSR, DOM interactions, hydration and declarations passed`)
+      } finally {
+        program.dispose()
+      }
     }
   } catch (error) {
     console.error(`Vue compatibility failure: ${error.message}`)

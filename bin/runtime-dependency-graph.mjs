@@ -1,7 +1,18 @@
-import ts from 'typescript-js'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, extname, resolve } from 'node:path'
+import {
+  isCallExpression,
+  isExportDeclaration,
+  isImportDeclaration,
+  isStringLiteral,
+  ScriptTarget,
+  SyntaxKind,
+} from 'typescript/ast'
+import { API, JsxEmit, ModuleKind, ScriptKind } from 'typescript/sync'
+import { createTypeScript7Adapter } from '../packages/ui-build/src/ts7-bridge.mjs'
+
+let compilerTypeScript
 
 /** Analyze emitted runtime imports, not type-only source references. */
 /** Include private/orphan modules too: public entry reachability alone misses regressions. */
@@ -27,7 +38,9 @@ export function runtimeGraph(
   { workspacePackages = {} } = {},
 ) {
   const require = createRequire(resolve(sourceDir, '../package.json'))
-  const { parse, compileScript } = require('vue/compiler-sfc')
+  const { parse, compileScript, registerTS } = require('vue/compiler-sfc')
+  registerTS?.(() => (compilerTypeScript ??= createTypeScript7Adapter()))
+  using api = new API()
   const graph = new Map()
   const bareRootImports = []
   const externalPackages = new Set()
@@ -52,30 +65,30 @@ export function runtimeGraph(
             }).content
           : ''
     }
-    const js = ts.transpileModule(source, {
+    const js = api.transpileModule(source, {
       fileName: file.endsWith('.vue') ? `${file}.ts` : file,
-      compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.Preserve },
+      compilerOptions: { target: ScriptTarget.ESNext, module: ModuleKind.ESNext, jsx: JsxEmit.Preserve },
     }).outputText
-    const ast = ts.createSourceFile(file, js, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+    using lease = api.createSourceFile(file, js, { scriptKind: ScriptKind.JS })
     const imports = []
     function scan(node) {
       if (
-        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+        (isImportDeclaration(node) || isExportDeclaration(node)) &&
         node.moduleSpecifier &&
-        ts.isStringLiteral(node.moduleSpecifier)
+        isStringLiteral(node.moduleSpecifier)
       ) {
         imports.push(node.moduleSpecifier.text)
       } else if (
-        ts.isCallExpression(node) &&
-        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        isCallExpression(node) &&
+        node.expression.kind === SyntaxKind.ImportKeyword &&
         node.arguments.length === 1 &&
-        ts.isStringLiteral(node.arguments[0])
+        isStringLiteral(node.arguments[0])
       ) {
         imports.push(node.arguments[0].text)
       }
-      ts.forEachChild(node, scan)
+      node.forEachChild(scan)
     }
-    scan(ast)
+    scan(lease.sourceFile)
     for (const specifier of imports) {
       let target
       if (specifier.startsWith('.')) target = resolveFile(resolve(dirname(file), specifier))

@@ -1,4 +1,5 @@
-node_modules/
+# 不带斜杠：同时忽略目录与指向外部的符号链接（worktree 里常用软链复用 node_modules）
+node_modules
 dist/
 coverage/
 
