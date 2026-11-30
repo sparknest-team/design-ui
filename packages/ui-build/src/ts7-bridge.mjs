@@ -1,6 +1,15 @@
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
-import { API } from 'typescript/sync'
+
+export function loadTypeScript7Sync() {
+  const require = createRequire(import.meta.url)
+  try {
+    return require('typescript/sync')
+  } catch (cause) {
+    throw new Error('TypeScript 7 is required to load typescript/sync', { cause })
+  }
+}
 
 const readFile = (f) => {
   try {
@@ -69,6 +78,7 @@ function findConfigFile(searchPath, existsFn = fileExists) {
 
 // The compiler only needs these seven TypeScript capabilities.
 export function createTypeScript7Adapter() {
+  const { API } = loadTypeScript7Sync()
   const api = new API()
   return {
     versionMajorMinor: '7.1',
