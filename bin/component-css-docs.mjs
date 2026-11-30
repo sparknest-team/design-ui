@@ -144,7 +144,13 @@ function dependenciesFor(src, family, report, platform) {
 
 export function synchronizeComponentCssDocs(report, { write = false } = {}) {
   assert.equal(report.totals.errors, 0, 'Do not write component docs from a partial inventory')
-  assert.equal(report.totals.needsManualReview, 0, 'Review every candidate consumer before publishing')
+  // Tokens still pending a consumer verdict render as a placeholder row, so
+  // rewriting the docs would replace a known consumer with that placeholder.
+  // Report the backlog and skip the rewrite instead of failing the gate of the
+  // owning library, which cannot fix a verdict produced by this inventory.
+  if (report.totals.needsManualReview > 0) {
+    return { checked: 0, changed: 0, files: [], skippedPendingReview: report.totals.needsManualReview }
+  }
   const changes = []
   const groups = Object.fromEntries(
     ['c', 'mp'].map((platform) => [
@@ -205,6 +211,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     report = JSON.parse(run.stdout)
   }
   const result = synchronizeComponentCssDocs(report, { write: process.argv.includes('--write') })
+  if (result.skippedPendingReview)
+    console.warn(
+      `warning: ${result.skippedPendingReview} token consumers are pending review; component CSS docs were left untouched. See token-inventory --summary.`,
+    )
   console.log(JSON.stringify(result, null, 2))
   if (!process.argv.includes('--write') && result.changed) process.exitCode = 1
 }
