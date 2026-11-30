@@ -14,7 +14,7 @@
 
 ## 中央契约整合
 
-请将下列非颜色 root 默认值注册到 componentTokenValues；前缀按平台替换。值以编译后的默认 root 为准；有差异的单元格必须使用平台分支，不强行对齐。新增名称仅 tag-fade-duration、alert-close-duration、button-transition-duration、switch-loading-duration（两端各一）。
+下表记录本轮审计时两端编译后的非颜色 root 默认值；差异由各平台源码维护，不强行对齐。现行主题契约只登记名称。本轮新增名称仅 tag-fade-duration、alert-close-duration、button-transition-duration、switch-loading-duration（两端各一）。
 
 ## badge
 
