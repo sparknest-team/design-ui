@@ -1,14 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
-import {
-  isExportDeclaration,
-  isExternalModuleReference,
-  isImportDeclaration,
-  isImportEqualsDeclaration,
-  isImportTypeNode,
-  isLiteralTypeNode,
-  isStringLiteral,
-} from 'typescript/ast'
+
+const require = createRequire(import.meta.url)
 
 // Keep each module format's declaration graph in the corresponding TS module mode.
 // The caller provides its TS7 API instance for parsing the generated declarations.
@@ -43,6 +37,15 @@ export function writeDualDeclarations(root, api) {
 }
 
 function declarationOutputs(root, files, program) {
+  const {
+    isExportDeclaration,
+    isExternalModuleReference,
+    isImportDeclaration,
+    isImportEqualsDeclaration,
+    isImportTypeNode,
+    isLiteralTypeNode,
+    isStringLiteral,
+  } = require('typescript/ast')
   const contents = new Set(files)
   const outputs = []
   for (const file of files) {

@@ -1,29 +1,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
-import {
-  isArrayTypeNode,
-  isExportAssignment,
-  isExportDeclaration,
-  isIdentifier,
-  isIndexedAccessTypeNode,
-  isImportDeclaration,
-  isImportTypeNode,
-  isIntersectionTypeNode,
-  isLiteralTypeNode,
-  isNamedExports,
-  isNamedImports,
-  isNamespaceImport,
-  isOptionalTypeNode,
-  isQualifiedName,
-  isTypeOperatorNode,
-  isTypeReferenceNode,
-  isUnionTypeNode,
-  ScriptTarget,
-  isVariableStatement,
-} from 'typescript/ast'
-import { getTrailingCommentRanges } from 'typescript/ast/scanner'
-import { ModuleKind, ModuleResolutionKind, SymbolFlags } from 'typescript/sync'
+import { loadTypeScript7Sync } from './ts7-bridge.mjs'
+
+const require = createRequire(import.meta.url)
 
 const baselines = new Map()
 function baseline(api, packageDirectory) {
@@ -34,9 +14,11 @@ function baseline(api, packageDirectory) {
   // Workspaces may explicitly select their minimum; standalone projects use
   // the tool's pinned Vue 3.2.0 baseline instead of relying on a sibling repo.
   const hasWorkspaceBaseline = existsSync(join(root, 'node_modules/vue-compat-min/package.json'))
-  const require = hasWorkspaceBaseline ? createRequire(join(root, 'package.json')) : createRequire(import.meta.url)
-  const entry = require.resolve(`${hasWorkspaceBaseline ? 'vue-compat-min' : 'vue-compat-legacy'}/dist/vue.d.ts`)
+  const baselineRequire = hasWorkspaceBaseline ? createRequire(join(root, 'package.json')) : require
+  const entry = baselineRequire.resolve(`${hasWorkspaceBaseline ? 'vue-compat-min' : 'vue-compat-legacy'}/dist/vue.d.ts`)
   if (baselines.has(entry)) return baselines.get(entry)
+  const { ScriptTarget } = require('typescript/ast')
+  const { ModuleResolutionKind, SymbolFlags } = loadTypeScript7Sync()
   const snapshot = api.createSnapshot({
     createPrograms: [
       {
@@ -126,6 +108,27 @@ export function downlevelVueDeclarations(packageDirectory, outputDirectory, api)
 }
 
 function rewriteDeclaration(api, file, text, root, exports) {
+  const {
+    isArrayTypeNode,
+    isExportAssignment,
+    isExportDeclaration,
+    isIdentifier,
+    isIndexedAccessTypeNode,
+    isImportDeclaration,
+    isImportTypeNode,
+    isIntersectionTypeNode,
+    isLiteralTypeNode,
+    isNamedExports,
+    isNamedImports,
+    isNamespaceImport,
+    isOptionalTypeNode,
+    isQualifiedName,
+    isTypeOperatorNode,
+    isTypeReferenceNode,
+    isUnionTypeNode,
+    isVariableStatement,
+  } = require('typescript/ast')
+  const { getTrailingCommentRanges } = require('typescript/ast/scanner')
   const lease = api.createSourceFile(file, text)
   try {
     const ast = lease.sourceFile
@@ -262,6 +265,7 @@ function rewriteDeclaration(api, file, text, root, exports) {
 }
 
 function referenceDirectives(source) {
+  const { ModuleKind } = loadTypeScript7Sync()
   let output = ''
   for (const [kind, directives] of [
     ['path', source.referencedFiles],
