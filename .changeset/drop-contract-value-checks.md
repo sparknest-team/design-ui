@@ -1,5 +1,5 @@
 ---
-'@sparknest/theme-contract-vue': major
+'@sparknest/theme-contract-vue': minor
 ---
 
 移除主题契约的值级校验，只保留名称级契约。
@@ -9,3 +9,5 @@
 保留的校验：两端 system token 名称必须一致、组件 token 名称必须落在契约内（含 `missing` 与 `platformExtensions` 边界）、主题覆盖只能引用已定义 token、legacy denylist、文档 token 名称、system 引用可解析。
 
 设计口径改为：两端的 token 默认值由各自源码维护、允许各自演进，契约只约束名称与平台扩展边界。Cedar 的 `button`（`focus-ring-*`）与 `field-decorator`（`variant-filled-line-*`）登记为平台扩展。
+
+> **版本级别说明**：本次删除了四个公开导出，对**直接具名导入**它们的代码是破坏性变更。仓内与 Cedar / Maple 均为零引用（两端只 `import { checkThemeContract } from '@sparknest/theme-contract-vue/checker'`）。由于 5 个包处于 changesets `fixed` 组，major 会连带整套跳到 2.0.0，因此按 minor 发布。若确认需要 major 语义，请用 Release 工作流的 “Confirm major release”。
