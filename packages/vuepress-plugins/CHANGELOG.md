@@ -1,5 +1,13 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.6.1
+
+### Patch Changes
+
+- [#48](https://github.com/sparknest-team/design-ui/pull/48) [`0608500`](https://github.com/sparknest-team/design-ui/commit/0608500928979c915b4d36c3efae905ad9963f6a) Thanks [@sparknest-team](https://github.com/sparknest-team)! - 放宽 vuepress 相关依赖与 peer 范围：`@vuepress/core`、`vuepress`、`vue-router`、`vue`、`prismjs` 由精确版本改为 `^` 范围，下限保持不变。避免使用方版本稍有差异就报 unmet peer，也便于后续跟进 vuepress 2.0.0-rc 系列小版本。
+
+  `@sparknest/ui-doc-preview-vue` 与 `@sparknest/ui-build-vue` 的 `vue` 开发依赖同步改为 `^3.5.46`（不进发布产物）。
+
 ## 1.6.0
 
 No changes in this release.
