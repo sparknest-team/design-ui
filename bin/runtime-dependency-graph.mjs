@@ -10,7 +10,7 @@ import {
   SyntaxKind,
 } from 'typescript/ast'
 import { API, JsxEmit, ModuleKind, ScriptKind } from 'typescript/sync'
-import { createTypeScript7Adapter } from '../packages/ui-build/src/ts7-bridge.mjs'
+import { createTypeScript7Adapter } from '#ts7-bridge'
 
 let compilerTypeScript
 
