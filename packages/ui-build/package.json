@@ -56,5 +56,8 @@
   },
   "scripts": {
     "prepack": "node ../../scripts/pack-quality.mjs ui-build"
+  },
+  "imports": {
+    "#ts7-bridge": "./src/ts7-bridge.mjs"
   }
 }
