@@ -197,7 +197,7 @@ export function defineProductionNavigationTests({ root, library }) {
             try {
               await navigateWithDiagnostics(
                 page,
-                origin + (surface === 'mobile' ? '/mobile.html#/form?language=zh-CN' : item.route),
+                origin + item.route,
               )
               navigation = observation.snapshot()
               assert.ok(navigation.events.some((event) => event.name === 'load'))
@@ -206,14 +206,14 @@ export function defineProductionNavigationTests({ root, library }) {
               if (surface === 'documentation') {
                 await checkSource(page, library, index, item.demos[index])
                 demo = page
-                  .locator(library === 'cedar' ? '.vmi-previewer-example' : '.loca-doc-preview__example')
+                  .locator('.vmi-previewer-example')
                   .nth(index)
-              } else demo = page.locator(`section[data-demo="${mobileSection(item, item.demos[index])}"]`)
+              } else demo = page.locator('.vmi-previewer-example').nth(index)
               if (library === 'cedar') await settleScroll(demo, { start: true })
               await exercise({ page, demo, component, library, contract, demos: item.demos })
               const html =
                 library === 'maple'
-                  ? await readFile(resolve(directory, surface === 'mobile' ? 'mobile.html' : 'index.html'), 'utf8')
+                  ? await readFile(resolve(directory, '.' + item.route + 'index.html'), 'utf8')
                   : ''
               const telemetry = /hm\.src\s*=\s*['"]([^'"]*)['"]/.exec(html)?.[1]
               if (telemetry) {

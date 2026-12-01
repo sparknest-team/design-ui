@@ -149,13 +149,13 @@ function walk(directory) {
     return entry.isDirectory() ? walk(filename) : [filename]
   })
 }
-export function documentationFiles(workspace = root) {
+export function documentationFiles(workspace = root, project) {
   const files = []
-  for (const [repo, platform] of [
+  for (const [repo, platform] of project ? [[project.root, project.platform]] : [
     ['cedar-design-web', 'cedar'],
     ['maple-design-mobile', 'maple'],
   ]) {
-    const sourceRoot = path.join(workspace, repo, 'packages', 'ui', 'src')
+    const sourceRoot = path.resolve(workspace, repo, 'packages', 'ui', 'src')
     for (const filename of walk(sourceRoot)) {
       const relative = path.relative(sourceRoot, filename).split(path.sep).join('/')
       if (!/(?:\/(?:README|PICKER)(?:\.en-US)?\.md|\/docs\/(?:zh-CN|en-US)\.md)$/.test(relative)) continue

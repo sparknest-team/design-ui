@@ -40,7 +40,7 @@ export function documentationPages(root, library) {
     const directory = relative(src, library === 'cedar' ? dirname(document) : dirname(dirname(document)))
     const markdown = readFileSync(document, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
     const themeAlias =
-      directory === 'theme-provider' && markdown.includes(library === 'cedar' ? '](/themes/)' : '](#/zh-CN/themes)')
+      directory === 'theme-provider' && markdown.includes(library === 'cedar' ? '](/themes/)' : '](/zh-CN/themes/)')
     const demoDocument = themeAlias
       ? resolve(src, library === 'cedar' ? 'themes/README.md' : 'themes/docs/zh-CN.md')
       : document
@@ -48,10 +48,10 @@ export function documentationPages(root, library) {
     const route = themeAlias
       ? library === 'cedar'
         ? '/themes/'
-        : '/#/zh-CN/themes'
+        : '/zh-CN/themes/'
       : library === 'cedar'
         ? /^permalink:\s*(\/components\/\S+)/m.exec(markdown)?.[1]
-        : `/#/zh-CN/${directory}`
+        : `/zh-CN/${directory}/`
     if (!route) continue
     const guide = (library === 'cedar' ? cedarGuides : mapleGuides).includes(directory)
     const component = themeAlias
@@ -124,10 +124,9 @@ export function productionFingerprint(root, library) {
   }
   for (const directory of library === 'cedar'
     ? ['packages/ui/docs', 'packages/ui/docs/.vuepress', 'packages/resolver/src']
-    : ['packages/cli/src', 'packages/cli/site', 'packages/resolver/src'])
+    : ['packages/cli/src', 'packages/cli/site', 'packages/ui/docs', 'packages/ui/docs/.vuepress', 'packages/resolver/src'])
     walk(resolve(root, directory))
-  walk(resolve(root, '../design-ui/packages/ui-doc-preview/src'))
-  walk(resolve(root, '../design-ui/packages/ui-build/src'))
+  // The consumer lockfile below identifies the exact published toolchain.
   for (const name of [
     'package.json',
     'pnpm-lock.yaml',
@@ -138,7 +137,6 @@ export function productionFingerprint(root, library) {
     `packages/ui/maple.config.mjs`,
     'packages/cli/package.json',
     'packages/ui/docs/.vuepress/public/logo.svg',
-    '../design-ui/packages/ui-doc-preview/package.json',
   ]) {
     const file = resolve(root, name)
     if (existsSync(file)) hash.update(name).update('\0').update(readFileSync(file)).update('\0')

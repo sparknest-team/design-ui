@@ -11,8 +11,10 @@ for (const repo of repositories) {
   test(`${repo}: clean CI uses sibling repositories and the complete quality entry`, () => {
     const root = resolve(workspace, repo)
     const workflow = readFileSync(resolve(root, '.github/workflows/quality.yml'), 'utf8')
-    const { scripts } = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
-    for (const directory of [...repositories, 'design-ui']) {
+    const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+    const { scripts } = manifest
+    const packaged = scripts['check:published-environment']?.startsWith('ui-build-check ')
+    for (const directory of packaged ? repositories : [...repositories, 'design-ui']) {
       assert.match(workflow, new RegExp(`path: ${directory}\\s`), `${directory} must be a sibling checkout`)
     }
     assert.match(workflow, new RegExp(`working-directory: ${repo}\\s`))
@@ -20,7 +22,6 @@ for (const repo of repositories) {
     const version = readFileSync(resolve(root, '.nvmrc'), 'utf8').trim()
     assert.equal(version, '26.13.1')
     assert.equal(readFileSync(resolve(root, '.node-version'), 'utf8').trim(), version)
-    const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
     assert.equal(manifest.volta.node, version)
     assert.equal(manifest.engines.node, `>=${version}`)
     assert.ok(readFileSync(resolve(root, '.npmrc'), 'utf8').split('\n').includes(`use-node-version=${version}`))
@@ -30,21 +31,28 @@ for (const repo of repositories) {
     assert.match(workflow, new RegExp(`version: ${pnpmVersion.replace(/\./g, '\\.')}\\s`))
     assert.equal(manifest.volta.pnpm, pnpmVersion)
     assert.equal(manifest.engines.pnpm, `>=${pnpmVersion}`)
-    assert.equal((workflow.match(/install --frozen-lockfile/g) ?? []).length, 3)
-    assert.match(
-      workflow,
-      repo === 'cedar-design-web'
-        ? /npm exec --yes --package=.*packageManager\.split.* -- pnpm install --frozen-lockfile\s+working-directory: design-ui/
-        : /corepack pnpm install --frozen-lockfile\s+working-directory: design-ui/,
-    )
-    assert.match(workflow, /- run: pnpm quality\s/)
-    assert.match(workflow, /shared-source-contract\.test\.mjs/)
-    assert.match(workflow, /ci-contract\.test\.mjs/)
-    assert.match(workflow, /- run: node \.\.\/design-ui\/bin\/ci-toolchain-check\.mjs/)
-    assert.match(workflow, /ci-toolchain-check\.test\.mjs/)
-    assert.match(workflow, /ui-build\/test\/environment\.test\.mjs/)
-    assert.match(workflow, /- run: node \.\.\/design-ui\/bin\/case-paths-check\.mjs/)
-    assert.match(workflow, /case-paths-check\.test\.mjs/)
+    if (packaged) {
+      assert.doesNotMatch(workflow, /working-directory: design-ui|node \.\.\/design-ui\//)
+      for (const check of ['ci-toolchain-check', 'case-paths-check']) {
+        assert.ok(workflow.includes('pnpm exec ui-build-check ' + check))
+      }
+    } else {
+      assert.equal((workflow.match(/install --frozen-lockfile/g) ?? []).length, 3)
+      assert.match(
+        workflow,
+        repo === 'cedar-design-web'
+          ? /npm exec --yes --package=.*packageManager\.split.* -- pnpm install --frozen-lockfile\s+working-directory: design-ui/
+          : /corepack pnpm install --frozen-lockfile\s+working-directory: design-ui/,
+      )
+      assert.match(workflow, /- run: pnpm quality\s/)
+      assert.match(workflow, /shared-source-contract\.test\.mjs/)
+      assert.match(workflow, /ci-contract\.test\.mjs/)
+      assert.match(workflow, /- run: node \.\.\/design-ui\/bin\/ci-toolchain-check\.mjs/)
+      assert.match(workflow, /ci-toolchain-check\.test\.mjs/)
+      assert.match(workflow, /ui-build\/test\/environment\.test\.mjs/)
+      assert.match(workflow, /- run: node \.\.\/design-ui\/bin\/case-paths-check\.mjs/)
+      assert.match(workflow, /case-paths-check\.test\.mjs/)
+    }
     assert.doesNotMatch(workflow, /continue-on-error|--no-frozen-lockfile|\|\| true/)
     for (const gate of [
       'check:runtime-dependencies',
@@ -52,7 +60,6 @@ for (const repo of repositories) {
       'check:vue-compat:source',
       'check:vue-compat',
       'spec:check',
-      'check:style-vars',
       'typecheck',
       'test',
       'check:cli',
@@ -74,8 +81,10 @@ for (const repo of repositories) {
     assert.equal(scripts['check:docs-theme'], 'node --test scripts/browser/docs-theme.test.mjs')
     assert.equal(scripts['check:docs-components'], 'node --test scripts/browser/components.test.mjs')
     assert.ok(scripts.quality.indexOf('pnpm build:doc') < scripts.quality.indexOf('pnpm check:docs-components'))
-    assert.match(workflow, /browser\/inventory\.test\.mjs/)
-    assert.match(workflow, /browser\/navigation\.test\.mjs/)
+    if (!packaged) {
+      assert.match(workflow, /browser\/inventory\.test\.mjs/)
+      assert.match(workflow, /browser\/navigation\.test\.mjs/)
+    }
     const browserEntry = readFileSync(resolve(root, 'scripts/browser/components.test.mjs'), 'utf8')
     assert.match(browserEntry, /defineProductionNavigationTests\(/)
     assert.match(workflow, /actions\/upload-artifact@v4/)

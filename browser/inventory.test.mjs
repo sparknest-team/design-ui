@@ -152,7 +152,7 @@ for (const [library, repo, minimum] of [
 test('ThemeProvider contracts use the canonical themes page and its real basic demo', () => {
   for (const [library, repo, route] of [
     ['cedar', 'cedar-design-web', '/themes/'],
-    ['maple', 'maple-design-mobile', '/#/zh-CN/themes'],
+    ['maple', 'maple-design-mobile', '/zh-CN/themes/'],
   ]) {
     const page = componentPages(resolve(workspace, repo), library).find((item) => item.component === 'theme-provider')
     assert.ok(page)

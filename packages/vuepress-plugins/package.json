@@ -28,7 +28,8 @@
     "dist",
     "src/client",
     "src/client-iframe",
-    "bin"
+    "bin",
+    "quality"
   ],
   "exports": {
     ".": {
@@ -37,14 +38,16 @@
     },
     "./docs-build": "./bin/llms-docs.mjs",
     "./scroll-hash": "./src/client/scroll-hash.ts",
-    "./demo-groups.json": "./dist/demo-groups.json"
+    "./demo-groups.json": "./dist/demo-groups.json",
+    "./quality/*": "./quality/*"
   },
   "bin": {
-    "ui-docs-llms": "./bin/llms-docs.mjs"
+    "ui-docs-llms": "./bin/llms-docs.mjs",
+    "ui-docs-check": "./bin/ui-docs-check.mjs"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('../../configs/demo-groups.json', 'dist/demo-groups.json')\"",
-    "prepack": "pnpm run build",
+    "prepack": "pnpm run build && node ../../scripts/pack-quality.mjs vuepress-plugins",
     "test": "vitest run"
   },
   "publishConfig": {

@@ -6,26 +6,26 @@ import { fileURLToPath } from 'node:url'
 import { demoRefs } from './group-demo-sections.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const require = createRequire(new URL('../../cedar-design-web/packages/ui/package.json', import.meta.url))
-const { parse } = require('@vue/compiler-sfc')
-const { parse: parseDom } = require('@vue/compiler-dom')
-export function inventoryDemoContent() {
+export function inventoryDemoContent(project) {
   const result = []
-  for (const platform of ['cedar', 'maple']) {
+  for (const platform of project ? [project.platform] : ['cedar', 'maple']) {
+    const repository = project?.root ?? path.join(root, platform === 'cedar' ? 'cedar-design-web' : 'maple-design-mobile')
+    const require = createRequire(path.join(repository, 'packages/ui/package.json'))
+    const { parse } = require('vue/compiler-sfc')
+    const { parse: parseDom } = createRequire(require.resolve('vue/package.json'))('@vue/compiler-dom')
     const manifest = JSON.parse(
-      fs.readFileSync(path.join(root, `design-ui/configs/demo-groups${platform === 'maple' ? '.maple' : ''}.json`)),
+      fs.readFileSync(new URL(`../configs/demo-groups${platform === 'maple' ? '.maple' : ''}.json`, import.meta.url)),
     )
     for (const [family, groups] of Object.entries(manifest)) {
       const base = path.join(
-        root,
-        `${platform === 'cedar' ? 'cedar-design-web/packages/ui' : 'maple-design-mobile/packages/ui'}/src`,
+        repository, 'packages/ui/src',
         family.replace(/\/picker$/, ''),
       )
       let doc = path.join(
         base,
         platform === 'maple' ? 'docs/zh-CN.md' : family.endsWith('/picker') ? 'PICKER.md' : 'README.md',
       )
-      const nested = path.join(root, 'cedar-design-web/packages/ui/src', family, 'README.md')
+      const nested = path.join(repository, 'packages/ui/src', family, 'README.md')
       if (platform === 'cedar' && family.endsWith('/picker') && fs.existsSync(nested)) doc = nested
       const entries = []
       if (!fs.existsSync(doc)) throw new Error('Missing authored family documentation: ' + doc)
@@ -60,7 +60,7 @@ export function inventoryDemoContent() {
         entries.push({
           name,
           group: group?.title ?? 'source-alternative',
-          file: path.relative(root, file),
+          file: path.relative(project?.root ?? root, file),
           sha256: crypto.createHash('sha256').update(source).digest('hex'),
           lines: source.split('\n').length,
           tags: [...tags],
@@ -75,7 +75,7 @@ export function inventoryDemoContent() {
       result.push({
         platform,
         family,
-        document: path.relative(root, doc),
+        document: path.relative(project?.root ?? root, doc),
         groups: groups.map((group) => ({ title: group.title, en: group.en, cases: group.cases })),
         entries,
       })
