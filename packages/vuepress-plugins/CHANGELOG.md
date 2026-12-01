@@ -1,5 +1,9 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.8.1
+
+No changes in this release.
+
 ## 1.8.0
 
 ### Minor Changes
