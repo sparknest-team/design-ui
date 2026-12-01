@@ -33,11 +33,11 @@ jobs:
           ref: ${{ github.sha }}
       - uses: pnpm/action-setup@v4
         with:
-          version: 10.23.0
+          package_json_file: design-ui/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 26.13.1
-      - run: corepack pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - run: pnpm quality
       - name: Snapshot existing git tags
         run: git tag --list | sort > "$RUNNER_TEMP/tags-before.txt"

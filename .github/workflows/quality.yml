@@ -33,7 +33,7 @@ jobs:
           ref: ${{ inputs.pull_request_number && format('refs/pull/{0}/merge', inputs.pull_request_number) || '' }}
       - uses: pnpm/action-setup@v4
         with:
-          version: 10.23.0
+          package_json_file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
