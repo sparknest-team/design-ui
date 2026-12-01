@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.7.2
+
+### Patch Changes
+
+- [#57](https://github.com/sparknest-team/design-ui/pull/57) [`00601cf`](https://github.com/sparknest-team/design-ui/commit/00601cff581428b8a14a4082a2232f1ce68e3b74) Thanks [@sparknest-team](https://github.com/sparknest-team)! - 验证共享文档预览的方向切换，并在独立工作区中测试和发布共享包。
+
 ## 1.7.1
 
 No changes in this release.
