@@ -1,5 +1,11 @@
 # @sparknest/ui-build-vue
 
+## 1.8.1
+
+### Patch Changes
+
+- [#61](https://github.com/sparknest-team/design-ui/pull/61) [`311d71b`](https://github.com/sparknest-team/design-ui/commit/311d71bd313d9b35851a835bb3e3c8d2bdef9419) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Resolve the TS7 adapter from the installed build package in the runtime dependency checker.
+
 ## 1.8.0
 
 ### Minor Changes
