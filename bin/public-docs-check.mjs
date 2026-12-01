@@ -19,11 +19,11 @@ const config = Object.fromEntries(
     ),
   ]),
 )
-export function reviewPublicDocuments({ write = false } = {}) {
+export function reviewPublicDocuments({ write = false, project } = {}) {
   const changes = [],
     issues = []
   let checked = 0
-  for (const { filename, primary, relative, platform } of documentationFiles()) {
+  for (const { filename, primary, relative, platform } of documentationFiles(workspace, project)) {
     const before = fs.readFileSync(filename, 'utf8')
     const family =
       platform === 'cedar' ? cedarDemoFamily(relative) : relative.replace(/\/docs\/(?:zh-CN|en-US)\.md$/, '')
@@ -54,7 +54,9 @@ export function reviewPublicDocuments({ write = false } = {}) {
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const write = process.argv.includes('--write')
-  const result = reviewPublicDocuments({ write })
+  const platform = process.argv.find((arg) => ['maple', 'cedar'].includes(arg))
+  if (write && platform) throw new Error('Use the repository maintenance command to rewrite documentation')
+  const result = reviewPublicDocuments({ write, project: platform && { root: process.cwd(), platform } })
   console.log(JSON.stringify(result, null, 2))
   if (result.issues.length || (!write && result.changed)) process.exitCode = 1
 }

@@ -91,8 +91,8 @@ export function translateFragment(source, owner, extra = {}) {
       return translateText(line, owner, fence, extra)
     })
     .join('\n')
-    .replace(/\]\(#\/zh-CN\//g, '](#/en-US/')
-    .replace(/\]\(\/zh-CN\//g, '](#/en-US/')
+    .replace(/\]\(#\/zh-CN\//g, '](/en-US/')
+    .replace(/\]\(\/zh-CN\//g, '](/en-US/')
     .replace(/\]\(\/components\//g, '](/en/components/')
 }
 // Translated preserved chapters (for example FormItem) originate in Chinese.

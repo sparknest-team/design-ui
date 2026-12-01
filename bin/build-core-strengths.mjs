@@ -40,7 +40,7 @@ for (const platform of ['cedar', 'maple']) {
     const componentLink = (id) =>
       platform === 'cedar'
         ? (catalog.components.find((c) => c.id === id)?.route ?? (id === 'themes' ? '/themes/' : undefined))
-        : `#/${locale}/${id}`
+        : `/${locale}/${id}/`
     const title = locale === 'en-US' ? 'Core features' : '核心特点'
     let text =
       platform === 'cedar' ? `---\npermalink: /showcase/strengths/\ntitle: ${title}\npageInfo: false\n---\n\n` : ''
@@ -88,7 +88,7 @@ for (const platform of ['cedar', 'maple']) {
         if (item.note) text += `${item.note}\n\n`
       }
     }
-    const comparisons = platform === 'cedar' ? '/showcase/components/' : `#/${locale}/showcaseComponents`
+    const comparisons = platform === 'cedar' ? '/showcase/components/' : `/${locale}/showcaseComponents/`
     text += `## 继续逐项比较\n\n在[逐组件对照](${comparisons})中查看其他组件库的相似示例、文档依据与待核验增量；每个特点的运行示例仍保存在对应组件目录中。\n`
     save(
       path.join(base, platform === 'cedar' ? 'docs/showcase/strengths.md' : `docs/showcaseStrengths.${locale}.md`),

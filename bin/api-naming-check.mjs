@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -22,7 +21,6 @@ import { API, ScriptKind } from 'typescript/sync'
 
 const api = new API()
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
-const require = createRequire(resolve(workspace, 'cedar-design-web/packages/ui/package.json'))
 const relevant = /^(dir|orientation|direction|axis|position|placement)$|(?:Position|Placement|Direction)$/
 const excluded = new Set(['__tests__', '__demos__', 'example', 'docs', 'style', 'node_modules'])
 
@@ -156,7 +154,7 @@ export function checkNamingProps(props, entries) {
   return [...new Set(issues)]
 }
 
-export function inventory(root) {
+export function inventory(root, base = workspace, prefix = '') {
   const result = []
   function walk(folder) {
     for (const item of readdirSync(folder, { withFileTypes: true })) {
@@ -165,7 +163,7 @@ export function inventory(root) {
       if (item.isDirectory()) walk(path)
       else if (/\.(ts|tsx|vue)$/.test(item.name) && !item.name.endsWith('.d.ts')) {
         const props = collectNamingProps(readFileSync(path, 'utf8'), path)
-        if (props.length) result.push({ file: relative(workspace, path).replaceAll('\\', '/'), props })
+        if (props.length) result.push({ file: prefix + relative(base, path).replaceAll('\\', '/'), props })
       }
     }
   }
@@ -194,11 +192,15 @@ export function runCheck(registry, inventories) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const registry = JSON.parse(readFileSync(resolve(workspace, 'design-ui/configs/api-naming.json'), 'utf8'))
-  const files = [
-    inventory(resolve(workspace, 'cedar-design-web/packages/ui/src')),
-    inventory(resolve(workspace, 'maple-design-mobile/packages/ui/src')),
-  ].flat()
+  const registry = JSON.parse(readFileSync(new URL('../configs/api-naming.json', import.meta.url), 'utf8'))
+  const library = process.argv[2]
+  const repositories = { cedar: 'cedar-design-web', maple: 'maple-design-mobile' }
+  if (library && !Object.hasOwn(repositories, library)) throw new Error('Expected cedar or maple')
+  const repo = repositories[library]
+  const files = repo
+    ? inventory(resolve('packages/ui/src'), process.cwd(), repo + '/')
+    : Object.values(repositories).flatMap((name) => inventory(resolve(workspace, name, 'packages/ui/src')))
+  if (repo) registry.entries = registry.entries.filter((entry) => entry.file.startsWith(repo + '/'))
   const issues = runCheck(registry, files)
   for (const issue of issues) console.error(issue)
   const pending = registry.entries.filter((e) => e.target || e.pendingType || e.targetValues).length
