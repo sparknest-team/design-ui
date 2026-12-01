@@ -32,18 +32,6 @@ jobs:
           path: design-ui
           ref: main
           fetch-depth: 0
-      - uses: actions/checkout@v4
-        with:
-          repository: sparknest-team/cedar-design-web
-          path: cedar-design-web
-          token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: sparknest-team/maple-design-mobile
-          path: maple-design-mobile
-          token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
-          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 10.23.0

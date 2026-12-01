@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
+import postcss from 'postcss'
 import { test } from 'node:test'
 import { assertForcedColorsRule, assertMotionOnlyRule, excludeViewportGeometryRule } from './theme-audit-utils.mjs'
 
-const require = createRequire(new URL('../../cedar-design-web/packages/ui/package.json', import.meta.url))
-const postcss = require('postcss')
 test('motion auditing accepts scale geometry without excluding color declarations', () => {
   const root = postcss.parse('@keyframes zoom { from { scale: .5; opacity: 0 } to { scale: 1; opacity: 1 } }')
   root.walkRules((rule) => assert.doesNotThrow(() => assertMotionOnlyRule(rule)))

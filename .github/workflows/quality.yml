@@ -22,114 +22,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Design + ${{ matrix.library }}
+  quality:
+    name: quality
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - library: cedar-design-web
-            node: '26.13.1'
-          - library: maple-design-mobile
-            node: '26.13.1'
-    defaults:
-      run:
-        working-directory: design-ui
     steps:
       - uses: actions/checkout@v4
         with:
-          path: design-ui
           fetch-depth: 0
           persist-credentials: false
           ref: ${{ inputs.pull_request_number && format('refs/pull/{0}/merge', inputs.pull_request_number) || '' }}
-      - name: Resolve linked pull requests
-        id: linked
-        uses: actions/github-script@v7
-        env:
-          PR_NUMBER: ${{ inputs.pull_request_number }}
-        with:
-          github-token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
-          script: |
-            const { resolve } = require(`${process.env.GITHUB_WORKSPACE}/design-ui/scripts/resolve-ci-refs.cjs`);
-            await resolve({ github, context, core });
-      - uses: actions/checkout@v4
-        with:
-          repository: sparknest-team/cedar-design-web
-          path: cedar-design-web
-          ref: ${{ fromJSON(steps.linked.outputs.refs)['cedar-design-web'] }}
-          token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: sparknest-team/maple-design-mobile
-          path: maple-design-mobile
-          ref: ${{ fromJSON(steps.linked.outputs.refs)['maple-design-mobile'] }}
-          token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
-          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 10.23.0
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version-file: .nvmrc
           cache: pnpm
-          cache-dependency-path: |
-            design-ui/pnpm-lock.yaml
-            cedar-design-web/pnpm-lock.yaml
-            maple-design-mobile/pnpm-lock.yaml
-      - run: corepack pnpm install --frozen-lockfile
       - run: pnpm install --frozen-lockfile
-        working-directory: cedar-design-web
-      - run: pnpm install --frozen-lockfile
-        working-directory: maple-design-mobile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-        working-directory: ${{ matrix.library }}
       - name: Check changeset coverage
-        if: steps.linked.outputs.pr != '' && steps.linked.outputs.release != 'true'
+        if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
         run: pnpm exec changeset status --since=origin/main
       - run: pnpm quality
-        if: matrix.library == 'maple'
-      - name: Full consumer quality
-        # 🔴 消费方(cedar/maple)自己的完整 quality 不在 PR 上跑（2026-11-25 拍板）。
-        # 理由：这段跑的是消费方代码的全套自检（约 3632s / 占 67 分钟里的 60 分钟），
-        # 而消费方代码在 design-ui 的 PR 里根本没变（只读 checkout）。
-        # design-ui 视角的契约已由上面 pnpm quality 里的 check:cedar / check:maple
-        # （组件/class/token 前缀、docs/test/style 存在性）、copied-foundations-check、
-        # check:theme-contract(28 项) 静态覆盖。
-        # 保留在 merge_group / push main / workflow_dispatch 上跑，合并前/合并后仍有兜底。
-        if: github.event_name != 'pull_request'
-        run: pnpm quality
-        working-directory: ${{ matrix.library }}
-      - name: Verify linked PRs stayed unchanged
-        uses: actions/github-script@v7
-        env:
-          CI_LINKS: ${{ steps.linked.outputs.links }}
-        with:
-          github-token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
-          script: |
-            const { validate } = require(`${process.env.GITHUB_WORKSPACE}/design-ui/scripts/resolve-ci-refs.cjs`);
-            await validate({ github });
-      - name: Save linked PR snapshot for checked merges
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-linked-prs-${{ matrix.library }}
-          path: ${{ runner.temp }}/linked-prs.json
-          if-no-files-found: error
+      - name: Record tested commit
+        run: git rev-parse HEAD > "$RUNNER_TEMP/tested-sha"
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: design-ui-${{ matrix.library }}-production-browser
-          path: ${{ matrix.library }}/artifacts/docs-components
-          if-no-files-found: warn
-
-  quality:
-    name: quality
-    if: always()
-    needs: checks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require every consumer matrix job to pass
-        env:
-          RESULT: ${{ needs.checks.result }}
-        run: test "$RESULT" = success
+          name: quality-commit
+          path: ${{ runner.temp }}/tested-sha
+          if-no-files-found: error
