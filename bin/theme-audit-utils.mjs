@@ -1,3 +1,4 @@
+import postcss from 'postcss'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -6,9 +7,6 @@ import { fileURLToPath } from 'node:url'
 import { DOMSelector } from '@asamuzakjp/dom-selector'
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
-// This cross-repository audit uses the installed workspace tooling, not bundled dependencies.
-const cedarTools = createRequire(resolve(workspace, 'cedar-design-web/packages/ui/package.json'))
-const postcss = cedarTools('postcss')
 const specificity = (selector) => {
   const flat = selector.replace(/:where\([^()]*\)/g, '').replace(/:not\(([^()]*)\)/g, '$1')
   return (

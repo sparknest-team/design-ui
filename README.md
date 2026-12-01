@@ -5,8 +5,8 @@
 ## 使用方式
 
 ```bash
-pnpm check:cedar
-pnpm check:maple
+pnpm install --frozen-lockfile
+pnpm quality
 ```
 
 规范采用“共享核心 + 平台覆盖”模型：`standards/` 定义两端必须一致的契约；`platforms/` 只记录桌面端与移动端确实不同的文件布局、交互和构建方式。代码仓库分开不影响复用规范。
@@ -56,7 +56,5 @@ pnpm check:maple
 ## 基础层分阶段重构
 
 [Cedar / Maple 基础层重构计划](refactors/foundation-alignment/plan.md) · [进度与验证](refactors/foundation-alignment/progress.md) · [首批迁移说明](refactors/foundation-alignment/migration.md)
-
-`node bin/foundation-inventory.mjs` 更新基础文件摘要与静态直接引用清单，`--check` 检查漂移；`pnpm check:foundations` 检查两库独立基础源码一致性。
 
 包名与目录规则、全量包清单见[包目录与框架边界](standards/package-layout.md)。
