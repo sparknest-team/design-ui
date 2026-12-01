@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const entries = {
+  'localize-api-documentation': 'bin/localize-api-documentation.mjs',
   'public-docs-check': 'bin/public-docs-check.mjs',
   'matrix': 'browser/matrix.mjs',
   'native-acceptance': 'browser/native-acceptance.mjs',

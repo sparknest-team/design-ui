@@ -7,7 +7,7 @@ import { inventoryDemoContent } from './inventory-demo-content.mjs'
 import { componentName, normalizeApiHeadings } from './normalize-api-headings.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const dictionaryFile = path.join(root, 'design-ui/configs/api-documentation.en-US.json')
+const dictionaryFile = new URL('../configs/api-documentation.en-US.json', import.meta.url)
 const dictionary = JSON.parse(fs.readFileSync(dictionaryFile, 'utf8'))
 Object.assign(dictionary, {
   本组配置对照: 'Configuration reference for this comparison',
@@ -91,7 +91,7 @@ export function translateFragment(source, owner, extra = {}) {
       return translateText(line, owner, fence, extra)
     })
     .join('\n')
-    .replace(/\]\(#\/zh-CN\//g, '](/en-US/')
+    .replace(/\]\(#\/zh-CN\/([\w-]+)/g, '](/en-US/$1/')
     .replace(/\]\(\/zh-CN\//g, '](/en-US/')
     .replace(/\]\(\/components\//g, '](/en/components/')
 }
@@ -142,7 +142,7 @@ export function configurationNotes(chinese, english, owner) {
     return translateFragment(enriched, owner, extra)
   })
 }
-function findMissingLocations(missing, sourceDocuments) {
+function findMissingLocations(missing, sourceDocuments, repository) {
   const preferredLocations = new Map()
   const unresolved = new Set()
   for (const { text, owners } of missing) {
@@ -169,8 +169,8 @@ function findMissingLocations(missing, sourceDocuments) {
   if (!unresolved.size) return { preferredLocations, locations: new Map() }
 
   const locations = new Map()
-  for (const project of ['cedar-design-web', 'maple-design-mobile']) {
-    const sourceDir = path.join(root, project, 'packages/ui/src')
+  for (const project of repository ? [repository] : ['cedar-design-web', 'maple-design-mobile']) {
+    const sourceDir = path.resolve(root, project, 'packages/ui/src')
     const documents = fs
       .readdirSync(sourceDir, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
@@ -192,8 +192,8 @@ function findMissingLocations(missing, sourceDocuments) {
   return { preferredLocations, locations }
 }
 
-function reportMissingTranslations(missing, sourceDocuments) {
-  const { preferredLocations, locations } = findMissingLocations(missing, sourceDocuments)
+function reportMissingTranslations(missing, sourceDocuments, project) {
+  const { preferredLocations, locations } = findMissingLocations(missing, sourceDocuments, project?.root)
   const groups = new Map()
   for (const row of missing) {
     for (const owner of row.owners) {
@@ -217,7 +217,7 @@ function reportMissingTranslations(missing, sourceDocuments) {
   console.error(report.join('\n'))
 }
 
-export function localizeApiDocumentation({ write = false, onGenerated, skeleton = false } = {}) {
+export function localizeApiDocumentation({ write = false, onGenerated, skeleton = false, project } = {}) {
   unknown.clear()
   const writes = [],
     records = [],
@@ -227,12 +227,12 @@ export function localizeApiDocumentation({ write = false, onGenerated, skeleton 
     ['cedar', 'maple'].map((platform) => [
       platform,
       JSON.parse(
-        fs.readFileSync(path.join(root, `design-ui/configs/demo-groups${platform === 'maple' ? '.maple' : ''}.json`)),
+        fs.readFileSync(new URL(`../configs/demo-groups${platform === 'maple' ? '.maple' : ''}.json`, import.meta.url)),
       ),
     ]),
   )
-  for (const row of inventoryDemoContent()) {
-    const zhFile = path.join(root, row.document),
+  for (const row of inventoryDemoContent(project)) {
+    const zhFile = path.join(project?.root ?? root, row.document),
       enFile = zhFile
         .replace(/README\.md$/, 'README.en-US.md')
         .replace(/PICKER\.md$/, 'PICKER.en-US.md')
@@ -322,7 +322,7 @@ export function localizeApiDocumentation({ write = false, onGenerated, skeleton 
     changed: records.filter((row) => row.changed).length,
     missing: missing.length,
   }
-  if (missing.length) reportMissingTranslations(missing, sourceDocuments)
+  if (missing.length) reportMissingTranslations(missing, sourceDocuments, project)
   if (skeleton) {
     console.log(JSON.stringify(Object.fromEntries(missing.map((row) => [row.text, ''])), null, 2))
     if (missing.length) process.exitCode = 1
@@ -333,8 +333,10 @@ export function localizeApiDocumentation({ write = false, onGenerated, skeleton 
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, source)
   }
-  fs.writeFileSync('/tmp/api-documentation-missing.json', JSON.stringify(missing, null, 2) + '\n')
-  fs.writeFileSync('/tmp/api-documentation-missing.tsv', missing.map((row) => row.id + '\t' + row.text).join('\n'))
+  if (!project) {
+    fs.writeFileSync('/tmp/api-documentation-missing.json', JSON.stringify(missing, null, 2) + '\n')
+    fs.writeFileSync('/tmp/api-documentation-missing.tsv', missing.map((row) => row.id + '\t' + row.text).join('\n'))
+  }
   if (write) {
     for (const [file, source] of writes) if (fs.readFileSync(file, 'utf8') !== source) fs.writeFileSync(file, source)
     fs.writeFileSync(
@@ -350,6 +352,10 @@ export function localizeApiDocumentation({ write = false, onGenerated, skeleton 
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const skeleton = process.argv.includes('--skeleton')
-  const result = localizeApiDocumentation({ write: process.argv.includes('--write'), skeleton })
+  const platform = process.argv.find((arg) => ['cedar', 'maple'].includes(arg))
+  if (platform && process.argv.includes('--write')) throw new Error('Consumer checks are read-only')
+  const project = platform && { platform, root: process.cwd() }
+  const result = localizeApiDocumentation({ write: process.argv.includes('--write'), skeleton, project })
+  if (project && (!result.families || result.changed || result.missing)) process.exitCode = 1
   if (!skeleton) console.log(JSON.stringify(result, null, 2))
 }
