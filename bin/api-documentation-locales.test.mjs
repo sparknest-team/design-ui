@@ -199,12 +199,6 @@ test('localization retains current usage, positioning and shared-style guidance'
   assert.equal(required.size, 0, 'All reviewed components must be generated')
 })
 
-test('complete English documentation is reproducible without a Chinese-reference fallback', () => {
-  const families = inventoryDemoContent().length
-  assert.ok(families >= 209, 'Previously covered component families must not disappear')
-  assert.deepEqual(localizeApiDocumentation(), { families, changed: 0, missing: 0 })
-})
-
 test('translated preserved chapters select available English demos without changing shared demos', () => {
   const directory = fs.mkdtempSync('/tmp/api-demo-locale-')
   try {

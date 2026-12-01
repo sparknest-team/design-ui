@@ -268,7 +268,7 @@ export function organizePublicDocument(
         entry.title = '横屏安全区'
         entry.heading = '#'.repeat(entry.level) + ' ' + entry.title + '\n'
         entry.body =
-          '\n通过 `safe-area-inset-left`、`safe-area-inset-right` 为左右两侧增加安全区留白，默认均为 `false`。宿主边距与嵌套容器的用法见 [SafeArea](#/zh-CN/safe-area)。\n\n'
+          '\n通过 `safe-area-inset-left`、`safe-area-inset-right` 为左右两侧增加安全区留白，默认均为 `false`。宿主边距与嵌套容器的用法见 [SafeArea](/zh-CN/safe-area/)。\n\n'
       }
       if (/^MenuOptionData (Events|Methods|Slots)$/.test(entry.title)) {
         entry.title = entry.title.replace('MenuOptionData ', 'Menu ')

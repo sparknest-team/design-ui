@@ -1,0 +1,48 @@
+name: Consumer integration contracts
+
+on:
+  pull_request:
+    paths: ['bin/**', 'browser/**', 'configs/**', 'packages/**', 'scripts/pack-quality.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: design-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: sparknest-team/cedar-design-web
+          path: cedar-design-web
+          token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: sparknest-team/maple-design-mobile
+          path: maple-design-mobile
+          token: ${{ secrets.DESIGN_SYSTEM_CI_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: design-ui/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: design-ui/.nvmrc
+      - run: pnpm --dir design-ui install --frozen-lockfile
+      - run: pnpm --dir cedar-design-web install --frozen-lockfile
+      - run: pnpm --dir maple-design-mobile install --frozen-lockfile
+      - working-directory: design-ui
+        run: >-
+          node --test bin/api-documentation-locales.test.mjs bin/demo-content-parity.test.mjs
+          bin/compose-demo-comparison.test.mjs bin/demo-config-comparison.test.mjs
+          bin/public-documentation-policy.test.mjs bin/clean-public-component-docs.test.mjs
+          bin/normalize-api-headings.test.mjs bin/api-document-structure.test.mjs
+          bin/group-demo-sections.test.mjs bin/group-maple-examples.test.mjs
+          bin/vue-compat-check.test.mjs
+          bin/runtime-dependency-check.test.mjs bin/shared-source-contract.test.mjs
+          bin/ci-contract.test.mjs browser/navigation.test.mjs browser/snapshot.test.mjs

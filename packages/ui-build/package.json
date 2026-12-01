@@ -14,15 +14,18 @@
     "./browser-targets": {
       "types": "./src/browser-targets.d.mts",
       "import": "./src/browser-targets.mjs"
-    }
+    },
+    "./quality/*": "./quality/*"
   },
   "bin": {
     "ui-build": "./bin/ui-build.mjs",
-    "ui-compat-declarations": "./bin/ui-compat-declarations.mjs"
+    "ui-compat-declarations": "./bin/ui-compat-declarations.mjs",
+    "ui-build-check": "./bin/ui-build-check.mjs"
   },
   "files": [
     "bin",
-    "src"
+    "src",
+    "quality"
   ],
   "dependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
@@ -50,5 +53,8 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/pack-quality.mjs ui-build"
   }
 }

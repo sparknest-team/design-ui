@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { extname, resolve, sep } from 'node:path'
 import { after, before, describe, it } from 'node:test'
-import { componentPages, demoIndex, mobileSection, mobileComponent, guidePages, sourceFingerprint, productionFingerprint } from './inventory.mjs'
+import { componentPages, demoIndex, guidePages, sourceFingerprint, productionFingerprint } from './inventory.mjs'
 import { contractFor } from './contracts.mjs'
 import { exercise, hoverAfterScroll, settleScroll } from './actions.mjs'
 import { assertDirectionGeometry } from './reading-direction-catalog/geometry.mjs'
@@ -38,7 +38,7 @@ export async function chooseTheme(page, library, surface, theme) {
     await page.waitForFunction(({ key, value }) => localStorage.getItem(key) === value, { key: scope, value: theme })
   }
   await waitForThemeAnimations(page)
-  const surfaceSelector = library === 'maple' ? '#app > .mp-theme-provider' : 'body'
+  const surfaceSelector = 'body'
   await page.waitForFunction(({ selector, wantDark }) => {
     const element = document.querySelector(selector)
     const color = element && getComputedStyle(element).backgroundColor
@@ -49,7 +49,7 @@ export async function chooseTheme(page, library, surface, theme) {
 }
 
 export async function checkSource(page, library, index, expected) {
-  const preview = page.locator(library === 'cedar' ? '.vmi-previewer' : '.loca-doc-preview').nth(index)
+  const preview = page.locator('.vmi-previewer').nth(index)
   await preview.evaluate((element) => {
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true
@@ -72,8 +72,8 @@ export async function checkSource(page, library, index, expected) {
       }, await preview.elementHandle())
     }
   }
-  const source = preview.locator(library === 'cedar' ? '.vmi-previewer-sources pre' : '.loca-doc-preview__sources pre').first()
-  const toggle = expanded => library === 'cedar' ? preview.locator('[title="展开或收起源码"]') : preview.getByRole('button', { name: expanded ? '收起源码' : '展开源码', exact: true })
+  const source = preview.locator('.vmi-previewer-sources pre').first()
+  const toggle = () => preview.locator('[title="展开或收起源码"]')
   if (!await source.isVisible()) {
     const control = toggle(false)
     await hoverAfterScroll(control, { center: true })
@@ -268,7 +268,7 @@ export function defineProductionComponentTests({ root, library }) {
               page.on('pageerror', (error) => failures.push(error.message))
               page.on('requestfailed', (request) => { if (request.url().startsWith(origin)) failures.push(`${request.url()}: ${request.failure()?.errorText}`) })
               page.on('response', (response) => { if (response.url().startsWith(origin) && response.status() >= 400) failures.push(`${response.status()}: ${response.url()}`) })
-              const route = surface === 'mobile' ? `/mobile.html#/${mobileComponent(item, item.demos[index])}?language=zh-CN` : item.route
+              const route = item.route
               await navigateWithDiagnostics(page, `${origin}${route}`)
               if (library === 'cedar') {
                 const logo = page.locator('.vp-nav-logo')
@@ -279,7 +279,7 @@ export function defineProductionComponentTests({ root, library }) {
               await chooseTheme(page, library, surface, theme)
               let demo
               if (surface === 'documentation') {
-                const examples = page.locator(library === 'cedar' ? '.vmi-previewer-example' : '.loca-doc-preview__example')
+                const examples = page.locator('.vmi-previewer-example')
                 assert.equal(await examples.count(), item.demos.length, 'rendered demo count matches the actual document references')
                 assert.deepEqual(await examples.evaluateAll((elements) => elements.flatMap((element) => [...element.querySelectorAll('*')].filter((node) => /^(?:c|mp)-/.test(node.localName)).map((node) => node.localName))), [], 'every demo resolves its Vue components; raw custom tags are not a rendered example')
                 demo = examples.nth(index)
@@ -290,12 +290,9 @@ export function defineProductionComponentTests({ root, library }) {
                   await checkSource(page, library, sourceIndex, item.demos[sourceIndex])
                 }
               } else {
-                const section = mobileSection(item, item.demos[index])
-                demo = page.locator(`section[data-demo="${section}"]`)
+                demo = page.locator('.vmi-previewer-example').nth(index)
+                await settleScroll(demo, { start: true })
                 await demo.waitFor({ state: 'visible' })
-                // The same imported SFC is proven by the inventory's binding /
-                // section mapping; documentation cases above compare its exact
-                // displayed source. This is not a second inferred source copy.
               }
               // Source-panel collapse belongs to documentation setup. Finish it
               // before testing component positions, focus and pointer targets.
@@ -432,7 +429,7 @@ export function defineProductionComponentTests({ root, library }) {
           await chooseTheme(page, library, 'documentation', theme)
           assert.ok(await page.locator('h1').count() > 0, 'guide has its actual heading')
           assert.ok((await page.locator(library === 'cedar' ? 'main' : '.maple-site-doc-container').innerText()).trim().length > 60, 'guide renders substantive documentation')
-          const examples = page.locator(library === 'cedar' ? '.vmi-previewer-example' : '.loca-doc-preview__example')
+          const examples = page.locator('.vmi-previewer-example')
           assert.equal(await examples.count(), guide.demos.length, 'guide demo inventory matches production')
           assert.deepEqual(await examples.evaluateAll((elements) => elements.flatMap((element) => [...element.querySelectorAll('*')].filter((node) => /^(?:c|mp)-/.test(node.localName)).map((node) => node.localName))), [], 'guide examples resolve their actual Vue components')
           for (let index = 0; index < guide.demos.length; index++) {
