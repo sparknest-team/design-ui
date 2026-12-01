@@ -68,11 +68,13 @@ test('the control remains usable when persistent storage is unavailable', async 
 
 test('storage events synchronize mounted controls and unmount removes their listeners', async () => {
   const wrapper = setup()
+  window.localStorage.setItem(docsDirectionStorageKey, 'rtl')
   window.dispatchEvent(new window.StorageEvent('storage', { key: docsDirectionStorageKey, newValue: 'rtl' }))
   await wrapper.vm.$nextTick()
   expect(wrapper.attributes('aria-pressed')).toBe('true')
   wrapper.unmount()
   wrappers.pop()
+  window.localStorage.setItem(docsDirectionStorageKey, 'ltr')
   window.dispatchEvent(new window.StorageEvent('storage', { key: docsDirectionStorageKey, newValue: 'ltr' }))
   expect(document.documentElement.dir).toBe('rtl')
 })
