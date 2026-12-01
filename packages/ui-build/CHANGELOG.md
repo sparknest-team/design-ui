@@ -1,5 +1,11 @@
 # @sparknest/ui-build-vue
 
+## 1.8.0
+
+### Minor Changes
+
+- [#59](https://github.com/sparknest-team/design-ui/pull/59) [`bcca9c5`](https://github.com/sparknest-team/design-ui/commit/bcca9c5b2796ae0ecb23a5ba296c389cfd6e010f) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Ship repository checks, browser regression helpers and documentation catalogs for independent Cedar and Maple installations.
+
 ## 1.7.2
 
 No changes in this release.
