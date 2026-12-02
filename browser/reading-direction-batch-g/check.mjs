@@ -74,14 +74,22 @@ try {
           const header = page.locator(p === 'c' ? '#cDate .c-picker-header' : '#mDate .mp-date-picker-header').first()
           const icon = header.locator('button svg').first()
           assert.equal(await icon.evaluate((el) => getComputedStyle(el).transform === 'none'), direction === 'ltr')
-          for (const side of ['left', 'right']) {
-            if ((await page.locator('#side').textContent()) !== side) await page.locator('#side').click()
-            const shortcut = page.locator(`#${p}Date .${prefix}-date-shortcuts`),
-              main = page.locator(`#${p}Date .${prefix}-date-panel__main`)
-            const x = await shortcut.boundingBox(),
-              y = await main.boundingBox()
-            assert.ok(side === 'left' ? x.x < y.x : x.x > y.x, side + ' shortcut physical position')
-            assert.equal(await shortcut.evaluate((el) => getComputedStyle(el).direction), direction)
+          if (p === 'c') {
+            for (const side of ['left', 'right']) {
+              if ((await page.locator('#side').textContent()) !== side) await page.locator('#side').click()
+              const shortcut = page.locator(`#${p}Date .${prefix}-date-shortcuts`),
+                main = page.locator(`#${p}Date .${prefix}-date-panel__main`)
+              const x = await shortcut.boundingBox(),
+                y = await main.boundingBox()
+              assert.ok(side === 'left' ? x.x < y.x : x.x > y.x, side + ' shortcut physical position')
+              assert.equal(await shortcut.evaluate((el) => getComputedStyle(el).direction), direction)
+            }
+          } else {
+            const button = page.locator('#mDate .mp-date-panel-actions__quick')
+            await button.click()
+            const presets = page.locator('#mDate .mp-date-range-quick-panel')
+            assert.equal(await presets.evaluate((el) => getComputedStyle(el).direction), direction)
+            await button.click()
           }
           const columns = page.locator(`#${p}Time [role=listbox]`)
           assert.equal(await columns.count(), 2)

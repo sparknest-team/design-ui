@@ -73,7 +73,7 @@
   },
   {
     "before": "Cedar 不公开 `Date.pickerProps`、`DateRange.pickerProps` 或 `DateRange.datePickerProps`：PC 字段不渲染移动滚轮或范围内部的移动日历插件，原无效参数已删除且无兼容别名。",
-    "after": "Cedar 字段使用桌面日历，通过 `date-picker-props` 或 `date-range-picker-props` 配置面板。"
+    "after": "Cedar 的 Date 字段通过 `date-picker-props` 配置桌面日历，DateRange 字段直接接收面板属性。"
   },
   {
     "before": "PC fields do not render mobile wheels/internal mobile range-calendar plugins; ineffective props are removed without aliases.",

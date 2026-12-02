@@ -47,7 +47,6 @@ function run(binary, args, cwd) {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(binary, args, {
       cwd, stdio: 'inherit',
-      env: { ...process.env, VUE_CONTENT_MAPPER_WORKERS: process.env.VUE_CONTENT_MAPPER_WORKERS ?? '1' },
     })
     child.on('error', reject)
     child.on('exit', (code) =>
