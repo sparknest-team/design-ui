@@ -1,5 +1,11 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.8.2
+
+### Patch Changes
+
+- [#63](https://github.com/sparknest-team/design-ui/pull/63) [`86c00ee`](https://github.com/sparknest-team/design-ui/commit/86c00ee137a0770568687c406bba8609a2acc087) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Run component checks with a saved theme preference and validate demo source text independently of syntax highlighting.
+
 ## 1.8.1
 
 No changes in this release.
