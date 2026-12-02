@@ -1010,23 +1010,19 @@ Tag 的 default 是浅色填充，不是 Badge 的高强调实心背景。primar
 
 ## Alert：信息语义与主题继承
 
-Alert 使用 status=info/success/warning/danger/default 和 standard/tonal/outline 三种变体。彩色标题、正文、图标及 outline 描边使用对应 sys-color-content-info/success/warning/danger，而不是 status 填充色；默认标题使用 content-primary，正文和图标使用 content-secondary，默认描边使用 border-default。
+Cedar 和 Maple 的 Alert 支持 info、success、warning、danger、default 五种状态。每种状态都默认显示图标，showIcon 同时控制内置图标和 icon 插槽。带标题时，图标中心与标题首行中心对齐。
 
-| 公开变量族（省略平台前缀）                                       | 默认来源与场景                                                                                                 |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| alert-standard-{status}-bg / border                              | 彩色背景取 blue/success/warning/danger 第 1 阶，弱描边取第 3 阶；用于信息容器，不是交互按钮边界。              |
-| alert-tonal-{status}-bg                                          | 与 standard 同浅底，仅去掉描边，不再描述为“加深一档”。                                                         |
-| alert-outline-{status}-border                                    | 彩色描边与可读 content 同色；背景透明，依赖外层表面。                                                          |
-| alert-{variant}-{status}-title / content / icon                  | 分别控制标题、正文、状态图标；彩色三者使用同一语义角色，但保留独立定制入口。                                   |
-| alert-{standard/tonal}-default-bg                                | 中性 fill-2 配对表面，属于组件静态背景，不借用名称含 hover 的交互角色。                                        |
-| alert-{variant}-{status}-content                                 | 同时作为根容器继承色，保证关闭图标及未显式设色的 action/正文插槽跟随信息语义；自带颜色的业务组件不被强制覆盖。 |
-| alert-padding-* / icon-size / _-margin-_ / font-* / line-height* | 布局、图标及文字几何，独立于颜色；Maple 暗色仍保留现有较大图标和内边距，未在本批强行统一。                     |
-
-颜色链路为 foundation → system content / component-specific paired surface → component → CSS。标准变体的第 3 阶边框是弱分隔，不承诺作为控件边界的 3:1 对比度；不能把这项检查误认为所有边框都已满足非文本对比度要求。未增加新的 system Token，也未更名公开变量。
+| 公开变量族（省略平台前缀） | 默认来源与场景 |
+| --- | --- |
+| alert-{standard/tonal}-{status}-bg | 与 Section 的 tonal 表面一致。彩色状态将 45% 的第 1 阶色与 surface-default 混合，default 将 60% 的 surface-muted 与 surface-default 混合。 |
+| alert-standard-{status}-border | 彩色状态使用第 3 阶弱描边，default 使用 border-default。 |
+| alert-outline-{status}-border | 使用状态强调色，default 使用 border-default，背景透明。 |
+| alert-{variant}-{status}-title / content | 标题使用 content-primary，正文使用 content-secondary。关闭图标和未显式设色的操作内容继承正文色。 |
+| alert-{variant}-{status}-icon | 彩色状态使用对应的 sys-color-status 强调色，default 使用 content-secondary。 |
 
 Maple 暗色主题移除独立的 Alert 颜色覆盖，继承同一组件默认值并由暗色色板解析，避免 info 从 blue 变为另一套 info 色，以及正文层级、透明混色随平台漂移。主题尺寸仍由各端实现维护。color 属性只覆盖背景，不会自动选择文字色；修改背景时需要同时检查 title/content/icon，以及继承正文颜色的关闭图标和操作内容。业务自定义颜色、图片背景和自行设色插槽不在默认配色保证范围内。
 
-本批登记全部 65 项 Alert 颜色默认值；几何和动效仍待治理。运行 design-ui 的 pnpm check:alert-themes（或 node bin/alert-theme-check.mjs）：编译两端 Less，覆盖 2 平台 × 2 品牌 × 2 明暗 × 3 变体 × 5 状态，共 120 组；对五类 system 表面的标题、正文、状态图标、关闭图标及继承色操作内容检查 3000 组前景配对，最低 4.802:1。另验证局部 title/content/icon 变量能到达消费点。此检查使用实际 CSS 的选择器匹配与级联计算，不替代真实浏览器视觉验收。Tag 与 Alert 共用解析工具，后续组件应扩展同一工具而不是复制临时脚本。
+旧版配色的验证记录：运行 design-ui 的 pnpm check:alert-themes（或 node bin/alert-theme-check.mjs）：编译两端 Less，覆盖 2 平台 × 2 品牌 × 2 明暗 × 3 变体 × 5 状态，共 120 组；对五类 system 表面的标题、正文、状态图标、关闭图标及继承色操作内容检查 3000 组前景配对，最低 4.802:1。另验证局部 title/content/icon 变量能到达消费点。此检查使用实际 CSS 的选择器匹配与级联计算，不替代真实浏览器视觉验收。Tag 与 Alert 共用解析工具，后续组件应扩展同一工具而不是复制临时脚本。
 
 ## Button：统一外观与精简变量
 

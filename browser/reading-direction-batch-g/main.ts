@@ -67,7 +67,7 @@ createApp(
           field(p + 'Date', D, {
             presentation: 'calendar',
             pickerValue: '2025-01-01',
-            shortcutsPosition: side.value,
+            ...(p === 'c' ? { shortcutsPosition: side.value } : {}),
             shortcuts: [
               { label: 'January 15 العربية', value: '2025-01-15' },
               { label: 'Disabled', value: '2025-01-16', disabled: true },
