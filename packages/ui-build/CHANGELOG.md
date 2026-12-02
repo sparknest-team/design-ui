@@ -1,5 +1,11 @@
 # @sparknest/ui-build-vue
 
+## 1.8.3
+
+### Patch Changes
+
+- [`0a0f265`](https://github.com/sparknest-team/design-ui/commit/0a0f26509e5dd003bc105b68a6815cad5fc8b295) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Use the Vue content mapper's default worker pool during declaration builds and preserve explicit worker-count overrides.
+
 ## 1.8.2
 
 No changes in this release.
