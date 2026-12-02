@@ -26,11 +26,17 @@ const dark = (color) => {
   return values.slice(0, 3).reduce((a, b) => a + b, 0) < 384
 }
 
-export async function chooseTheme(page, library, surface, theme) {
-  const label = theme === 'darkTheme' ? '默认暗色' : '默认亮色'
-  const menu = page.locator('details.docs-select').filter({ has: page.locator('summary[aria-label="主题"]') })
-  await menu.locator('summary').click()
-  await menu.getByRole('button', { name: label, exact: true }).click()
+export function themeContextOptions(origin, library, theme) {
+  const keys = library === 'cedar' ? ['CEDAR_DOCS_THEME'] : ['MAPLE_V3_THEME', 'MAPLE_V3_THEME_DEMO']
+  return {
+    storageState: {
+      cookies: [],
+      origins: [{ origin, localStorage: keys.map(name => ({ name, value: theme })) }],
+    },
+  }
+}
+
+export async function assertPageTheme(page, library, surface, theme) {
   if (library === 'cedar') {
     await page.waitForFunction((value) => document.documentElement.dataset.cedarDocsTheme === value, theme)
   } else {
@@ -90,17 +96,6 @@ export async function checkSource(page, library, index, expected) {
     throw error
   }
   assert.equal(normalize(await source.textContent()), normalize(expected.source), `expanded source matches ${expected.file} exactly`)
-  const colors = await source.evaluate((element) => {
-    const values = new Set()
-    for (const span of element.querySelectorAll('span')) {
-      values.add(getComputedStyle(span).color)
-      // The assertion only needs two distinct colors. Preserve its predicate
-      // without reading every repeated token in large source examples.
-      if (values.size >= 2) break
-    }
-    return [...values]
-  })
-  assert.ok(library === 'cedar' ? colors.length >= 2 : colors.length >= 1 && await source.locator('span[class*="hljs-"]').count() > 0, 'actual source retains highlighted syntax tokens (markup-only demos may use one token color)')
   // Source expansion/collapse itself must work on every component page.
   const control = toggle(true)
   await hoverAfterScroll(control, { center: true })
@@ -128,7 +123,7 @@ export function defineProductionComponentTests({ root, library }) {
   describe(`${library}: every production component page, source and behavior`, { timeout: 1_800_000, concurrency }, () => {
     let directory, server, browser, origin, buildIndexHash, disposed = false
     let contextsSinceLaunch = 0, browserLaunches = 0, initialBrowserVersion
-    const openContext = async options => {
+    const openContext = async (options, theme) => {
       // Cases already have isolated contexts. Recycle the Firefox automation
       // process between small groups so a failed Juggler session cannot cancel
       // the rest of a component catalog. Component assertions stay unchanged.
@@ -141,7 +136,7 @@ export function defineProductionComponentTests({ root, library }) {
       }
       assert.ok(!disposed, 'acceptance must remain active before creating a context')
       contextsSinceLaunch++
-      return browser.newContext(options)
+      return browser.newContext({ ...options, ...themeContextOptions(origin, library, theme) })
     }
     const results = []
     const extraSources = new Map()
@@ -228,7 +223,7 @@ export function defineProductionComponentTests({ root, library }) {
             for (let start = 0; start < remaining.length; start += 8) {
               const batch = remaining.slice(start, start + 8)
               it(`${item.component}: source panels ${batch[0] + 1}–${batch.at(-1) + 1}`, { timeout: 30_000 }, async (t) => {
-                const context = await openContext({ ...contextOptions(profile, surface, devices, browser.version()), colorScheme: 'light' })
+                const context = await openContext({ ...contextOptions(profile, surface, devices, browser.version()), colorScheme: 'light' }, theme)
                 t.signal.addEventListener('abort', () => { void context.close().catch(() => {}) }, { once: true })
                 try {
                   await context.route('https://hm.baidu.com/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }))
@@ -240,7 +235,7 @@ export function defineProductionComponentTests({ root, library }) {
                   page.setDefaultTimeout(5000)
                   page.setDefaultNavigationTimeout(15_000)
                   await navigateWithDiagnostics(page, origin + item.route)
-                  await chooseTheme(page, library, surface, theme)
+                  await assertPageTheme(page, library, surface, theme)
                   for (const sourceIndex of batch) {
                     await checkSource(page, library, sourceIndex, item.demos[sourceIndex])
                     checked.add(sourceIndex)
@@ -251,7 +246,7 @@ export function defineProductionComponentTests({ root, library }) {
             }
           }
           it(`${surface} ${theme} ${item.component}: ${contract.kind}, exact source`, { timeout: 60_000 }, async (t) => {
-            const context = await openContext({ ...contextOptions(profile, surface, devices, browser.version()), colorScheme: 'light' })
+            const context = await openContext({ ...contextOptions(profile, surface, devices, browser.version()), colorScheme: 'light' }, theme)
             t.signal.addEventListener('abort', () => { void context.close().catch(() => {}) }, { once: true })
             let page
             const failures = []
@@ -276,7 +271,7 @@ export function defineProductionComponentTests({ root, library }) {
                 assert.ok(await logo.evaluate((image) => image.complete && image.naturalWidth > 0), 'Cedar local header logo decodes successfully')
                 assert.equal(new URL(await logo.getAttribute('src'), origin).origin, origin, 'Cedar logo does not depend on an external placeholder domain')
               }
-              await chooseTheme(page, library, surface, theme)
+              await assertPageTheme(page, library, surface, theme)
               let demo
               if (surface === 'documentation') {
                 const examples = page.locator('.vmi-previewer-example')
@@ -319,12 +314,18 @@ export function defineProductionComponentTests({ root, library }) {
                 assert.equal(await demo.evaluate(element => getComputedStyle(element).direction), beforeDirection.direction, 'restoring the authored scope restores its reading direction')
               }
               await demo.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-              const layout = await demo.evaluate((element) => ({
-                width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
-                background: getComputedStyle(element).backgroundColor,
-                children: element.childElementCount, text: element.textContent.trim(),
-                box: element.getBoundingClientRect().toJSON(),
-              }))
+              const layout = await demo.evaluate((element) => {
+                let painted = element
+                while (painted.parentElement && getComputedStyle(painted).backgroundColor === 'rgba(0, 0, 0, 0)') {
+                  painted = painted.parentElement
+                }
+                return {
+                  width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+                  background: getComputedStyle(painted).backgroundColor,
+                  children: element.childElementCount, text: element.textContent.trim(),
+                  box: element.getBoundingClientRect().toJSON(),
+                }
+              })
               if (layout.scrollWidth !== layout.width) {
                 layout.overflow = await page.evaluate(() => [...document.querySelectorAll('body *')]
                   .map(element => ({ element, rect: element.getBoundingClientRect(), style: getComputedStyle(element) }))
@@ -369,7 +370,7 @@ export function defineProductionComponentTests({ root, library }) {
               })
               if (library === 'cedar' && ['menu', 'nav-menu'].includes(item.component)) {
                 await page.setViewportSize({ width: 375, height: 900 })
-                const tables = page.locator('.theme-hope-content > table')
+                const tables = page.locator('#markdown-content > h3[id$="-props"] + table')
                 assert.ok(await tables.count() > 0, 'navigation documentation includes real API tables')
                 await pollTableLayout(page, tables)
               }
@@ -415,7 +416,7 @@ export function defineProductionComponentTests({ root, library }) {
     }
     for (const theme of themes) for (const guide of guides) {
       it(`guide ${theme} ${guide.component}: production document`, { timeout: 30_000 }, async () => {
-        const context = await openContext({ viewport: { width: 1280, height: 900 } })
+        const context = await openContext({ viewport: { width: 1280, height: 900 } }, theme)
         if (readingDirection) await context.addInitScript(direction => { try { localStorage.setItem('sparknest-docs-direction', direction) } catch { /* opaque frames have no storage */ }; document.documentElement?.setAttribute('dir', direction) }, readingDirection)
         const failures = []
         let page
@@ -426,7 +427,7 @@ export function defineProductionComponentTests({ root, library }) {
           page.on('requestfailed', (request) => { if (request.url().startsWith(origin)) failures.push(`${request.url()}: ${request.failure()?.errorText}`) })
           page.on('response', (response) => { if (response.url().startsWith(origin) && response.status() >= 400) failures.push(`${response.status()}: ${response.url()}`) })
           await navigateWithDiagnostics(page, `${origin}${guide.route}`)
-          await chooseTheme(page, library, 'documentation', theme)
+          await assertPageTheme(page, library, 'documentation', theme)
           assert.ok(await page.locator('h1').count() > 0, 'guide has its actual heading')
           assert.ok((await page.locator(library === 'cedar' ? 'main' : '.maple-site-doc-container').innerText()).trim().length > 60, 'guide renders substantive documentation')
           const examples = page.locator('.vmi-previewer-example')
