@@ -1,5 +1,11 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.8.3
+
+### Patch Changes
+
+- [`0a0f265`](https://github.com/sparknest-team/design-ui/commit/0a0f26509e5dd003bc105b68a6815cad5fc8b295) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Validate authored component documentation and local examples without requiring a shared demo manifest or translation dictionary in consumer quality checks.
+
 ## 1.8.2
 
 ### Patch Changes
