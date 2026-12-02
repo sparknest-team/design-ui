@@ -17,7 +17,7 @@ import {
 import { contractFor } from './contracts.mjs'
 import { componentPages, demoIndex, mobileSection, productionFingerprint } from './inventory.mjs'
 import { navigateWithDiagnostics, observeNavigation } from './navigation.mjs'
-import { checkSource, chooseTheme } from './runner.mjs'
+import { assertPageTheme, checkSource, themeContextOptions } from './runner.mjs'
 import { copyProductionSnapshot, readProductionSnapshot } from './snapshot.mjs'
 
 const types = {
@@ -167,6 +167,7 @@ export function defineProductionNavigationTests({ root, library }) {
             const context = await browser.newContext({
               ...contextOptions(profile, surface, devices, browser.version()),
               colorScheme: 'light',
+              ...themeContextOptions(origin, library, theme),
             })
             const page = await context.newPage(),
               blocked = [],
@@ -201,7 +202,7 @@ export function defineProductionNavigationTests({ root, library }) {
               )
               navigation = observation.snapshot()
               assert.ok(navigation.events.some((event) => event.name === 'load'))
-              await chooseTheme(page, library, surface, theme)
+              await assertPageTheme(page, library, surface, theme)
               let demo
               if (surface === 'documentation') {
                 await checkSource(page, library, index, item.demos[index])
