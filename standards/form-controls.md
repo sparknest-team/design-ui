@@ -102,7 +102,7 @@
 
 ## 按需接入加载（2026-10-30 修订）
 
-fieldPresentationProps 不声明 loading。带输入外壳的字段按需复用 FieldDecorator 的 fieldLoadingProps，不能给所有表单控件统一追加转圈。Checkbox/CheckboxGroup、Radio/RadioGroup、Slider、Rate、VerificationCode、Color、Transfer、Upload 不提供整组件 loading；Scheduler 不提供外部 loading 属性或 loading 插槽，数据加载占位由业务在外层组合 Loading，需要禁止修改时显式设置 readonly。Switch 保留原有开关指示器，Upload 保留文件进度和明确 before 钩子的汇总等待。Message 的 loading 是现有消息类型，不是布尔 loading 属性。
+fieldPresentationProps 不声明 loading。带输入外壳的字段按需复用 FieldDecorator 的 fieldLoadingProps，不能给所有表单控件统一追加转圈。Checkbox/CheckboxGroup、Radio/RadioGroup、Slider、Rate、VerificationCode、Color、Transfer、Upload 不提供整组件 loading；Scheduler 不提供外部 loading 属性或 loading 插槽，数据加载占位由业务在外层组合 Loading，需要禁止修改时显式设置 readonly。Switch 保留原有开关指示器，Upload 保留文件进度和明确 before 钩子的汇总等待。Vue Message 的 loading 是独立布尔属性，控制内置图标；status 负责语义配色。
 
 beforeCommit 的确认等待继续由字段提交会话管理，输入框/选择框将 pending 合并到原有指示器，其他字段在编辑面板确认按钮展示等待；不会因此将直接编辑的 change 改为可等待任务。
 
