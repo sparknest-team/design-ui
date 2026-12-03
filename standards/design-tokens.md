@@ -733,7 +733,7 @@ VerificationCode 的公开变量 `--{p}-verification-code-cell-height`、`cell-m
 
 主题契约只检查名称：两端 system Token 名称必须一致，公共组件 Token 名称以契约为准，额外的单端名称仅允许出现在已登记的平台扩展组件中。颜色、几何、排版、阴影、动效和层级等默认值由各端源码维护；消费、主题和文档检查各自独立。当前名称数量以机器校验输出和菜单中的变量参考为准。
 
-原 91 项消费候选已经逐项处置：恢复真实定制入口，删除无效历史变量，并复核运行时引用。InputTag、Form、Tree 的五档相关缺口已补齐；Tag 预设色、FieldDecorator 错误／禁用优先级、非颜色角色与 reduced-motion 均有持久检查。Message 已统一为 neutral / tonal / solid 三个强调层级，Cedar 默认 neutral、Maple 默认 solid，保留原有默认外观，不再属于待决设计。
+原 91 项消费候选已经逐项处置：恢复真实定制入口，删除无效历史变量，并复核运行时引用。InputTag、Form、Tree 的五档相关缺口已补齐；Tag 预设色、FieldDecorator 错误／禁用优先级、非颜色角色与 reduced-motion 均有持久检查。Cedar 与 Maple 的 Vue Button、Alert、Message 以及 Cedar Notification 共用 default（实色）、standard（浅底细边）、text（文字）、outline（描边）、tonal（浅强调）。Message 默认使用 default，Alert 默认使用 standard。
 
 在 design-ui 运行 `node bin/token-inventory.mjs --check-consumers --summary` 验证未审消费候选为零；去掉 `--summary` 可查看声明条件、public/internal 层级、终端 CSS 属性和已审核运行时路径。普通字面引用只是线索，只有登记的实际绑定或有限动态名称可作为消费依据。扫描统计针对组件 token 文件，不是 foundation/system 所有变量的总数。
 
@@ -769,15 +769,11 @@ VerificationCode 的公开变量 `--{p}-verification-code-cell-height`、`cell-m
 - 颜色变量成对设计：背景与正文、图标、边框、关闭按钮分别有职责。透明背景必须先与真实宿主表面合成再计算对比度。
 - 弹层／Teleport 的定制放到实际挂载祖先或弹层根节点；外层触发按钮上的变量不一定能继承过去。行内 color / textColor 是显式业务定制，不纳入默认主题的对比度承诺。
 
-### Message 的三个强调层级
+### Vue Message 的变体、状态和加载图标
 
-| variant | 场景与颜色职责                                                                                     | 默认         |
-| ------- | -------------------------------------------------------------------------------------------------- | ------------ |
-| neutral | 中性 overlay 面板，正文 primary，状态由图标表达，关闭按钮 secondary。适用于常规操作反馈。          | Cedar        |
-| tonal   | 低强调状态底色，正文保持可读内容色，图标表达状态。适用于需要轻量区分状态的反馈。                   | 两端显式选择 |
-| solid   | 高强调状态实色底，使用对应明亮／深色表面的前景；default/loading 保留专属深色面板。适用于强调提示。 | Maple        |
+Cedar 和 Maple 的 Message 支持 `default`（实色，默认）、`standard`（浅底细边）、`text`（文字）、`outline`（描边）和 `tonal`（浅强调）。`status` 取 `default / primary / info / success / warning / danger`，负责面板和图标的语义配色。
 
-两端统一 message-{variant}-{status}-{bg|content-color|icon-color|border-color|close-color}。status 为 default/info/success/warning/danger/loading。默认外观和平台密度保留，不把原移动端实色错误命名为 tonal；原隐式颜色变量直接迁移到明确变体，无别名。边框颜色的语义一致不代表必须给移动端新增边宽。
+`loading` 是独立的布尔属性，默认关闭。开启时用旋转图标替代内置状态图标，沿用当前变体和状态的颜色。`showIcon: false` 可以隐藏图标。组件和普通函数调用通过 `duration` 控制展示时长，`Message.loading()` 快捷调用默认常驻。独立的 `overlay` 开关适用于普通消息和加载提示，默认关闭；`overlayClass` 与 `overlayStyle` 定制遮罩，默认主题使用 60% 不透明度的黑色。
 
 ### 从声明到验收
 
@@ -1028,7 +1024,7 @@ Maple 暗色主题移除独立的 Alert 颜色覆盖，继承同一组件默认�
 
 同档水平 Button 与 Input 的默认高度和字号保持一致：Cedar 高度为 24/28/32/36/44px、字号为 12/14/14/14/16px；Maple 高度为 32/40/48/56/64px、字号为 12/14/16/16/18px。Button 单侧内边距为 8/12/16/20/24px，图文间隔为 6px。平台高度由各端样式维护；字号通过内部 Less 参数复用系统字体角色。源码检查同时对照 Input 验证平台密度，再验证两端共享实现。局部组件变量覆盖不跨组件联动。堆叠按钮采用独立最小高度，不套用 Input 高度。
 
-配色只由 default/text/outline/tonal 决定，round 控制圆形，stacked 控制图文上下排列，只有 icon 插槽时自动提供与尺寸等高的方形点击区域。文字是否显示由 default 插槽决定。
+配色由 default/standard/text/outline/tonal 决定，round 控制圆形，stacked 控制图文上下排列，只有 icon 插槽时自动提供与尺寸等高的方形点击区域。文字是否显示由 default 插槽决定。
 
 Button 提供 58 项公共变量，公共后缀以 `theme-contract.json` 为准，默认值以各端实现为准。{status}-color 是实心背景，{status}-foreground-color 是 text/outline/tonal 的可读前景，{status}-tonal-color 是浅色表面。六种实心状态共用 solid-text-color；default 使用 default-foreground-color，tertiary 保留独立文字色。状态层共用 solid-state-layer-color，primary/tertiary 保留品牌或明暗差异，default 复用 default-foreground-color。保留禁用配色、四项 hover/active 透明度、焦点颜色、五档高度与内边距、圆角、图文间距和进度线时长/高度。
 
