@@ -57,7 +57,7 @@
 
 ## FormItem 装饰与状态（2026-10-12）
 
-- contentClass/contentFlex、labelComponent/labelAttrs、showColon/tooltip 两端同义；contentFlex 默认 true，自定义 Grid 时关闭。labelAttrs.for 必须指向控件真实原生 id，而非 FormItem 外壳 id。
+- contentClass/contentFlex、labelComponent/for、showColon/tooltip 两端同义；contentFlex 默认 true，自定义 Grid 时关闭。FormItem 的 for 指向字段的原生 id。范围字段通过 placeholder 数组分别设置起止占位文本。
 - required 或 required 规则产生星号；hideAsterisk 仅隐藏标记，不关闭校验。asteriskPosition 为 start/end。
 - validateStatus 是 success/warning/error/validating 校验展示状态，不是主题色 status。显式状态优先，不改变 validate 返回值。仅 error 展示错误消息，其他状态可显示 help；feedback 使用相同状态。
 - 自动校验 validating → success/error；clearValidate 恢复未校验。setFields 仅传 message 视为 error，显式 status='' 和 message='' 清空。校验规则引擎仍各自维护。
