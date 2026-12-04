@@ -507,60 +507,39 @@
     {
       "title": "外观与日期展示",
       "en": "Appearance and date presentation",
-      "cases": ["appearance-lab", "control-sizes", "type", "month-labels", "locale-isolation"]
+      "cases": ["appearance-lab", "control-sizes", "type", "locale-isolation"]
     },
     {
       "title": "时间与选择规则",
       "en": "Time and selection rules",
-      "cases": ["time-presentation", "time-zone-views", "multiple", "date-time"]
+      "cases": ["time-zone-views", "multiple", "date-time"]
     },
     {
       "title": "值模型与输入",
       "en": "Value model and text input",
-      "cases": ["value-formats", "string-values", "text-entry"]
-    },
-    {
-      "title": "布局与排列",
-      "en": "Layout and arrangement",
-      "cases": ["responsive-panels"]
+      "cases": ["value-formats", "date-fields", "string-values", "text-entry"]
     },
     {
       "title": "内容与展示",
       "en": "Content and presentation",
-      "cases": ["calendar-mode", "with-form-item", "panel-tools", "current-range"]
-    },
-    {
-      "title": "独立日期面板",
-      "en": "Standalone date panels",
-      "cases": [
-        "picker-basic",
-        "picker-calendar",
-        "picker-month",
-        "picker-multiple",
-        "picker-range",
-        "picker-limit",
-        "picker-date-time"
-      ]
+      "cases": ["calendar-mode", "with-form-item"]
     },
     {
       "title": "交互与字段配置",
       "en": "Interaction and field configuration",
-      "cases": [
-        "state-lab",
-        "rejected-close",
-        "field-panel-tools",
-        "field-protocol",
-        "entry-boundary",
-        "passthrough-options",
-        "open-trigger-target"
-      ]
+      "cases": ["state-lab", "rejected-close", "field-panel-tools", "field-protocol", "entry-boundary", "passthrough-options", "open-trigger-target"]
+    },
+    {
+      "title": "DatePicker",
+      "en": "DatePicker",
+      "cases": ["picker-basic", "month-labels", "time-presentation", "responsive-panels", "panel-tools", "current-range", "picker-calendar", "picker-month", "picker-multiple", "picker-range", "picker-limit", "picker-date-time"]
     }
   ],
   "date-range": [
     {
       "title": "基础示例",
       "en": "Basic examples",
-      "cases": ["basic-usage"]
+      "cases": ["basic-usage", "datetime-grouping", "quarter-range", "range-grouping"]
     },
     {
       "title": "外观与日期展示",
@@ -580,30 +559,17 @@
     {
       "title": "内容与展示",
       "en": "Content and presentation",
-      "cases": ["zoned-range", "calendar-mode", "type", "with-form-item", "endpoint-lock"]
-    },
-    {
-      "title": "布局与排列",
-      "en": "Layout and arrangement",
-      "cases": ["responsive-panels"]
-    },
-    {
-      "title": "独立日期面板",
-      "en": "Standalone date panels",
-      "cases": ["picker-basic", "picker-readonly", "picker-calendar", "picker-date-time", "picker-type"]
+      "cases": ["zoned-range", "calendar-mode", "type", "with-form-item"]
     },
     {
       "title": "交互与字段配置",
       "en": "Interaction and field configuration",
-      "cases": [
-        "state-lab",
-        "rejected-close",
-        "field-panel-tools",
-        "entry-boundary",
-        "passthrough-options",
-        "open-trigger-target",
-        "reference-clear"
-      ]
+      "cases": ["state-lab", "rejected-close", "field-panel-tools", "entry-boundary", "passthrough-options", "open-trigger-target", "reference-clear"]
+    },
+    {
+      "title": "DateRangePicker",
+      "en": "DateRangePicker",
+      "cases": ["picker-basic", "endpoint-lock", "responsive-panels", "picker-readonly", "picker-calendar", "picker-date-time", "picker-type"]
     }
   ],
   "dialog": [
@@ -2106,37 +2072,21 @@
       "cases": ["format-model", "step", "bounds", "wheel-limits"]
     },
     {
-      "title": "独立时间面板",
-      "en": "Standalone time panels",
-      "cases": [
-        "picker-basic",
-        "panel-behavior",
-        "picker-readonly",
-        "picker-hour24",
-        "picker-seconds",
-        "picker-limit",
-        "picker-actions"
-      ]
-    },
-    {
       "title": "输入与状态控制",
       "en": "Input and state control",
-      "cases": [
-        "state-lab",
-        "text-entry",
-        "default-state",
-        "selection-events",
-        "multiple-fields",
-        "with-form-item",
-        "open-trigger-target"
-      ]
+      "cases": ["state-lab", "text-entry", "default-state", "selection-events", "multiple-fields", "with-form-item", "open-trigger-target"]
+    },
+    {
+      "title": "TimePicker",
+      "en": "TimePicker",
+      "cases": ["picker-basic", "panel-behavior", "picker-readonly", "picker-hour24", "picker-seconds", "picker-limit", "picker-actions"]
     }
   ],
   "time-range": [
     {
       "title": "基础示例",
       "en": "Basic examples",
-      "cases": ["basic-usage"]
+      "cases": ["basic-usage", "range-grouping"]
     },
     {
       "title": "外观与展示",
@@ -2154,14 +2104,14 @@
       "cases": ["with-form-item"]
     },
     {
-      "title": "独立时间面板",
-      "en": "Standalone time panels",
-      "cases": ["panel-behavior", "picker-seconds"]
-    },
-    {
       "title": "输入与状态控制",
       "en": "Input and state control",
       "cases": ["state-lab", "text-entry", "default-state", "selection-events", "open-trigger-target"]
+    },
+    {
+      "title": "TimeRangePicker",
+      "en": "TimeRangePicker",
+      "cases": ["panel-behavior", "picker-seconds"]
     }
   ],
   "timeline": [

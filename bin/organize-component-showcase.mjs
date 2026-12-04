@@ -2,7 +2,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cedarDemoFamily, groupDemoSections, isApiHeading } from './group-demo-sections.mjs'
+import { cedarDemoFamily, groupDemoSections, isApiHeading, isEmbeddedComponentHeading } from './group-demo-sections.mjs'
 import { groupMapleExamples } from './group-maple-examples.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -90,7 +90,10 @@ export function organizeDemoSections(text, order) {
   else
     result =
       sortCases(before.slice(0, marks[0].index), order) +
-      marks.map((h, i) => sortCases(before.slice(h.index, marks[i + 1]?.index ?? before.length), order)).join('')
+      marks.map((h, i) => {
+        const chapter = before.slice(h.index, marks[i + 1]?.index ?? before.length)
+        return isEmbeddedComponentHeading(h.line.slice(3).trim()) ? chapter : sortCases(chapter, order)
+      }).join('')
   return (result.trimEnd() + '\n\n' + cleaned.slice(end).trimStart()).trimEnd() + '\n'
 }
 function stripExampleReview(source) {
