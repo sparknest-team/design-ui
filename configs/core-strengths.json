@@ -29,8 +29,11 @@
     },
     "maple": {
       "component": "table",
-      "source": "src/table/example/demos/task-workbench.vue"
+      "source": "src/table/example/demos/order-summary.vue"
     },
+    "mapleTitle": "订单表格的状态与金额汇总",
+    "mapleValue": "订单状态、金额和汇总行使用同一份行数据。",
+    "mapleDemonstration": "对照两笔订单的金额与合计，在示例源码中查看状态列和汇总函数。",
     "note": "业务流程示例使用本地数据与模拟保存，不代表组件内置业务后端。"
   },
   {
@@ -236,15 +239,15 @@
     "level": "业务组件特点",
     "title": "文件读取、准备、请求和展示可分别接入",
     "value": "不配置上传接口时可以只读取文件；请求、进度和自定义展示按业务需要组合。",
-    "demonstration": "先选择本地文件，再展示手动提交、外部进度与独立 hook。",
+    "demonstration": "加入示例文件，手动开始上传，再查看进度与失败后的重试。",
     "components": ["upload", "uploader"],
     "cedar": {
       "component": "upload",
-      "source": "src/upload/__demos__/queue-request.vue"
+      "source": "src/upload/__demos__/manual-upload.vue"
     },
     "maple": {
       "component": "upload",
-      "source": "src/upload/example/demos/queue-request.vue"
+      "source": "src/upload/example/demos/manual-upload.vue"
     },
     "note": ""
   },
@@ -253,15 +256,15 @@
     "level": "交互与数据特点",
     "title": "上传准备与取消竞争有明确处理",
     "value": "异步准备、取消、重试和迟到请求句柄之间隔离失效结果，文件替换后重新检查限制。",
-    "demonstration": "等待准备时取消并重新提交，再放行旧结果，核对有效请求与文件状态。",
+    "demonstration": "开始手动上传后取消，再模拟首次失败并重试，观察文件状态与进度。",
     "components": ["upload", "uploader"],
     "cedar": {
       "component": "upload",
-      "source": "src/upload/__demos__/prepare-request.vue"
+      "source": "src/upload/__demos__/manual-upload.vue"
     },
     "maple": {
       "component": "upload",
-      "source": "src/upload/example/demos/prepare-request.vue"
+      "source": "src/upload/example/demos/manual-upload.vue"
     },
     "note": ""
   },
@@ -385,19 +388,19 @@
     "level": "工程保障",
     "title": "部分稳定逻辑可以脱离默认界面复用",
     "value": "useUploader、列管理 hook 与 Scheduler 纯核心为自定义界面和业务适配提供入口。",
-    "demonstration": "展开 hook 示例，识别业务模型、请求服务和默认展示之间的边界。",
+    "demonstration": "打开剪贴板示例的源码，查看 useUploader 如何把本地文件接入业务界面。",
     "components": ["upload", "uploader", "table-column-manager", "scheduler"],
     "cedar": {
       "component": "upload",
-      "source": "src/upload/__demos__/prepare-request.vue"
+      "source": "src/upload/__demos__/clipboard.vue"
     },
     "maple": {
       "component": "upload",
-      "source": "src/upload/example/demos/prepare-request.vue"
+      "source": "src/upload/example/demos/clipboard.vue"
     },
     "note": "",
     "mapleValue": "useUploader 提供独立文件处理逻辑，可以接入自定义界面与请求服务。",
-    "mapleDemonstration": "展开 useUploader 示例，查看模型、文件校验与自定义请求如何连接。"
+    "mapleDemonstration": "打开剪贴板示例的源码，查看 useUploader 如何读取本地文件。"
   },
   {
     "id": "lifecycle",
