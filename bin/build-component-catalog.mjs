@@ -1,3 +1,4 @@
+import { localizedDemos } from './showcase-demo-links.mjs'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
@@ -552,15 +553,8 @@ export function buildCedarCatalog() {
     catalog.groups.push({ id: group.id, label: group.label, en: group.en })
     for (const slug of group.components) {
       const doc = docs.get(slug)
-      const headings = [...doc.text.matchAll(/^#{2,4} (.+)$/gm)]
-      const demos = [...doc.text.matchAll(/<demo\b[^>]*src="([^"]+)"/g)].map((m) => {
-        const title = headings.filter((h) => h.index < m.index).at(-1)?.[1] ?? '示例'
-        return {
-          title,
-          source: path.relative(ui, path.resolve(ui, 'src', path.dirname(doc.relative), m[1])),
-          anchor: slugify(title),
-        }
-      })
+      const file = path.join(ui, 'src', doc.relative)
+      const demos = localizedDemos(ui, file, file.replace(/\.md$/, '.en-US.md'))
       const fullRefs = libraries.map((lib) => reference(lib, slug)).filter(Boolean)
       const refs = fullRefs.map(({ _examples, ...reference }) => reference)
       const featurePoints = featureRows({ id: slug, group: group.id, demos }, doc.text, fullRefs)

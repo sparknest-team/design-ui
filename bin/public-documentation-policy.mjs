@@ -372,6 +372,15 @@ export function organizePublicDocument(
     return result
   }
   for (const { entry, kind } of pending) {
+    if (kind === 'usage') {
+      const topic = section(entry.title, true)
+      const paragraph = entry.body.trim()
+      if (paragraph && !topic.body.includes(paragraph))
+        topic.body = '\n' + [topic.body.trim(), paragraph].filter(Boolean).join('\n\n') + '\n\n'
+      for (const child of entry.children) setLevel(child, 3)
+      topic.children.push(...entry.children)
+      continue
+    }
     const target =
       kind === 'style'
         ? section('CSS Variables')
@@ -379,9 +388,7 @@ export function organizePublicDocument(
           ? section('Types')
           : kind === 'options'
             ? section(en ? 'Options and hierarchy' : '选项与层级', true)
-            : kind === 'position'
-              ? section(en ? 'Triggers and positioning' : '触发与定位', true)
-              : section(en ? 'Usage notes' : '使用说明', true)
+            : section(en ? 'Triggers and positioning' : '触发与定位', true)
     setLevel(entry, 3)
     if (
       /^# Menu(?: 菜单)?$/m.test(source) &&

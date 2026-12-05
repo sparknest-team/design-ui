@@ -11,6 +11,8 @@ test('CSS references never own placement, values, guards or type APIs', () => {
   const css = renderSection(tree.children.find((row) => row.title === 'CSS Variables'))
   assert.doesNotMatch(css, /Use placement|guard|import type/)
   assert.match(css, /--mp-menu-background-color/)
+  assert.doesNotMatch(result, /^## Usage notes$/m)
+  assert.match(result, /A rejected guard keeps the menu open/)
   assert.match(renderSection(tree.children.find((row) => row.title === 'Types')), /MenuProps/)
   assert.match(renderSection(tree.children.find((row) => row.title === 'Triggers and positioning')), /Use placement/)
   assert.deepEqual(publicDocumentIssues(result), [])

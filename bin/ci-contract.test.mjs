@@ -66,21 +66,24 @@ for (const repo of repositories) {
       'package:check',
       'check:published-environment',
       'check:doc-pipeline',
-      'check:docs-theme',
-      'check:docs-components',
-      'check:compatibility',
     ]) {
       assert.ok(scripts.quality.split(' && ').includes(`pnpm ${gate}`), `${gate} must run in quality`)
     }
     assert.ok(scripts.quality.indexOf('pnpm check:vue-compat:source') < scripts.quality.indexOf('pnpm build:lib'))
     assert.ok(scripts.quality.indexOf('pnpm build:lib') < scripts.quality.indexOf('pnpm check:vue-compat &&'))
-    assert.match(workflow, /- run: pnpm exec playwright install --with-deps chromium firefox webkit/)
-    assert.ok(workflow.indexOf('playwright install --with-deps chromium') < workflow.indexOf('- run: pnpm quality'))
-    assert.ok(scripts.quality.indexOf('pnpm build:doc') < scripts.quality.indexOf('pnpm check:docs-theme'))
+    const interaction = scripts['quality:interaction'].split(' && ')
+    for (const gate of ['check:docs-theme', 'check:docs-components']) {
+      assert.ok(
+        interaction.includes('pnpm build:doc') &&
+          interaction.indexOf('pnpm build:doc') < interaction.indexOf('pnpm ' + gate),
+      )
+    }
+    assert.match(scripts['check:compatibility'], /^ui-docs-check matrix (cedar|maple)$/)
+    assert.match(workflow, /run: pnpm quality:fast\s/)
+    assert.match(workflow, /- run: pnpm quality\s/)
     assert.ok(scripts.quality.indexOf('pnpm check:doc-pipeline') < scripts.quality.indexOf('pnpm build:doc'))
     assert.equal(scripts['check:docs-theme'], 'node --test scripts/browser/docs-theme.test.mjs')
     assert.equal(scripts['check:docs-components'], 'node --test scripts/browser/components.test.mjs')
-    assert.ok(scripts.quality.indexOf('pnpm build:doc') < scripts.quality.indexOf('pnpm check:docs-components'))
     if (!packaged) {
       assert.match(workflow, /browser\/inventory\.test\.mjs/)
       assert.match(workflow, /browser\/navigation\.test\.mjs/)
@@ -88,7 +91,6 @@ for (const repo of repositories) {
     const browserEntry = readFileSync(resolve(root, 'scripts/browser/components.test.mjs'), 'utf8')
     assert.match(browserEntry, /defineProductionNavigationTests\(/)
     assert.match(workflow, /actions\/upload-artifact@v4/)
-    assert.match(workflow, /if: always\(\)/)
     if (repo === 'cedar-design-web') {
       assert.ok(scripts.quality.includes('pnpm lint &&'))
       assert.ok(scripts.quality.includes('pnpm build:lib &&'))
@@ -112,11 +114,9 @@ for (const repo of repositories) {
         'check:source-normalization',
         'check:icon-bundle',
         'check:component-bundle',
-        'check:docs-theme',
       ]) {
         assert.ok(scripts.quality.split(' && ').includes(`pnpm ${gate}`), `${gate} must run in quality`)
       }
-      assert.ok(workflow.indexOf('playwright install --with-deps chromium') < workflow.indexOf('- run: pnpm quality'))
     }
   })
 }

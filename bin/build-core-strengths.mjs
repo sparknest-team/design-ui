@@ -1,11 +1,8 @@
 import fs from 'node:fs'
-import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const mobileRequire = createRequire(path.join(root, 'maple-design-mobile/packages/vite-plugins/package.json'))
-const { pinyin } = mobileRequire('pinyin-pro')
 const items = JSON.parse(fs.readFileSync(path.join(root, 'design-ui/configs/core-strengths.json'), 'utf8'))
 const check = process.argv.includes('--check')
 let stale = false
@@ -36,14 +33,15 @@ for (const platform of ['cedar', 'maple']) {
       'utf8',
     ),
   )
-  for (const locale of platform === 'cedar' ? ['zh-CN'] : ['zh-CN', 'en-US']) {
+  for (const locale of ['zh-CN', 'en-US']) {
+    const prefix = locale === 'en-US' ? '/en' : ''
     const componentLink = (id) =>
       platform === 'cedar'
-        ? (catalog.components.find((c) => c.id === id)?.route ?? (id === 'themes' ? '/themes/' : undefined))
+        ? (id === 'themes' ? prefix + '/themes/' : catalog.components.some(c => c.id === id) ? prefix + catalog.components.find(c => c.id === id).route : undefined)
         : `/${locale}/${id}/`
     const title = locale === 'en-US' ? 'Core features' : '核心特点'
     let text =
-      platform === 'cedar' ? `---\npermalink: /showcase/strengths/\ntitle: ${title}\npageInfo: false\n---\n\n` : ''
+      platform === 'cedar' ? `---\npermalink: ${prefix}/showcase/strengths/\nlang: ${locale}\ntitle: ${title}\npageInfo: false\n---\n\n` : ''
     text += `# ${title}\n\n`
     if (locale === 'en-US')
       text += '> Feature descriptions and example labels on this page are currently in Chinese.\n\n'
@@ -74,24 +72,19 @@ for (const platform of ['cedar', 'maple']) {
         const target = catalog.components
           .find((component) => component.id === sample.component)
           ?.demos.find((demo) => demo.source === sample.source)
-        const anchor = target
-          ? platform === 'cedar'
-            ? target.anchor
-            : /[\u4e00-\u9fa5]/.test(target.title)
-              ? pinyin(target.title, { toneType: 'num' }).replaceAll(' ', '')
-              : target.title.replaceAll(' ', '')
-          : ''
+        const anchor = locale === 'en-US' ? target?.enAnchor : target?.anchor
+        if (!anchor && sample.component !== 'themes') throw new Error(`Missing ${locale} heading for ${sample.source}`)
         const docLink = componentLink(sample.component) + (anchor ? '#' + anchor : '')
-        text += `### ${item.title}\n\n${item[platform + 'Value'] ?? item.value}\n\n演示方法：${item[platform + 'Demonstration'] ?? item.demonstration}\n\n[打开对应示例](${docLink})`
+        text += `### ${item[platform + 'Title'] ?? item.title}\n\n${item[platform + 'Value'] ?? item.value}\n\n演示方法：${item[platform + 'Demonstration'] ?? item.demonstration}\n\n[${locale === 'en-US' ? 'Open example' : '打开对应示例'}](${docLink})`
         if (components.length) text += ` · 相关组件：${components.join('、')}`
         text += '\n\n'
         if (item.note) text += `${item.note}\n\n`
       }
     }
-    const comparisons = platform === 'cedar' ? '/showcase/components/' : `/${locale}/showcaseComponents/`
+    const comparisons = platform === 'cedar' ? prefix + '/showcase/components/' : `/${locale}/showcaseComponents/`
     text += `## 继续逐项比较\n\n在[逐组件对照](${comparisons})中查看其他组件库的相似示例、文档依据与待核验增量；每个特点的运行示例仍保存在对应组件目录中。\n`
     save(
-      path.join(base, platform === 'cedar' ? 'docs/showcase/strengths.md' : `docs/showcaseStrengths.${locale}.md`),
+      path.join(base, platform === 'cedar' ? `docs${prefix}/showcase/strengths.md` : `docs/showcaseStrengths.${locale}.md`),
       text,
     )
   }

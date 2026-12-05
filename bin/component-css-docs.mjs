@@ -35,6 +35,16 @@ export function publicTokens(report, platform, owner) {
   )
 }
 
+// Cedar's range field consumes the range-specific variables declared by the shared date picker.
+export function componentReferenceTokens(report, platform, owner) {
+  const own = publicTokens(report, platform, owner)
+  if (platform !== 'c' || owner !== 'date-range') return own
+  const range = Object.entries(publicTokens(report, platform, 'date/picker')).filter(
+    ([name]) => name.startsWith('--c-date-picker-') && name.split('-').includes('range'),
+  )
+  return { ...Object.fromEntries(range), ...own }
+}
+
 export function renderComponentVariables(tokens, { en = false, dependencies = [] } = {}) {
   const names = Object.keys(tokens)
   let text = start + '\n\n'
@@ -176,7 +186,7 @@ export function synchronizeComponentCssDocs(report, { write = false } = {}) {
     const owner = report.components.some((row) => row.platform === platform && row.component === ownerPath)
       ? ownerPath
       : family
-    const tokens = publicTokens(report, platform, owner)
+    const tokens = componentReferenceTokens(report, platform, owner)
     const block = renderComponentVariables(tokens, {
       en: /en-US/.test(filename),
       dependencies: dependenciesFor(sourceRoot, family, report, platform),
