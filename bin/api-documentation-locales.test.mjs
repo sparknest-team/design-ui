@@ -38,7 +38,7 @@ function contracts(source) {
       .trim()
     if (!key || cn(key) || !/[a-zA-Z]/.test(key)) continue
     const type = header.findIndex((cell) => /^(类型|Type)$/i.test(cell))
-    const defaultIndex = header.findIndex((cell) => /^(默认值|Default)$/i.test(cell))
+    const defaultIndex = header.findIndex((cell) => /^(默认值|Default(?: behavior)?)$/i.test(cell))
     result.push({
       key,
       type: type >= 0 && !cn(cells[type]) ? normalize(cells[type]) : null,
@@ -56,6 +56,16 @@ const configKeys = (source) =>
         .map((line) => line.split('|')[1].trim()),
     )
     .sort()
+
+test('both default column labels preserve boolean values', () => {
+  const row = (heading, value) => contracts(
+    `| Prop | ${heading} |\n| --- | --- |\n| show-current | \`${value}\` |`,
+  )[0].default
+  for (const heading of ['默认值', 'Default', 'Default behavior']) {
+    assert.equal(row(heading, 'true'), 'true')
+    assert.equal(row(heading, 'false'), 'false')
+  }
+})
 
 test('repeated localization does not add blank lines after configuration notes', () => {
   const block =
