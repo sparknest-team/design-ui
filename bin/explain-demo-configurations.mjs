@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { groupDemoSections, readDemoSections } from './group-demo-sections.mjs'
+import { readDemoSections } from './group-demo-sections.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(new URL('../../cedar-design-web/packages/ui/package.json', import.meta.url))
@@ -91,15 +91,13 @@ for (const platform of ['cedar', 'maple']) {
         continue
       }
       const parsed = readDemoSections(source),
-        english = /en-US/.test(relative),
         tag = (platform === 'cedar' ? 'c-' : 'mp-') + family.replaceAll('/', '-')
       let explained = 0
       for (const chapter of chapters) {
         if (chapter.title === '基础示例') continue
         const cases = parsed.cases.filter((item) => chapter.cases.includes(path.basename(item.refs[0], '.vue')))
         if (!cases.length) continue
-        // Existing detailed use cases are authoritative; add a contextual index,
-        // rather than replacing their operation instructions or limitations.
+        // Report configurations covered by the examples without duplicating the API on the page.
         const use = new Map()
         for (const item of cases)
           for (const ref of item.refs) {
@@ -111,32 +109,8 @@ for (const platform of ['cedar', 'maple']) {
             }
           }
         if (use.size < 2) continue
-        const rows = [...use]
-          .sort((a, b) => b[1].size - a[1].size)
-          .slice(0, 6)
-          .map(
-            ([prop, names]) =>
-              `| \`${prop}\` | ${api.get(prop).replaceAll('|', '\\|')} | ${[...names]
-                .slice(0, 3)
-                .join(english ? ', ' : '、')
-                .replaceAll('|', '\\|')} |`,
-          )
-        const note = `<!-- demo-config-notes:start -->\n#### ${english ? 'Configuration reference for this comparison' : '本组配置对照'}\n\n| ${english ? 'Configuration | Purpose | Related examples' : '配置 | 作用 | 相关示例'} |\n| --- | --- | --- |\n${rows.join('\n')}\n<!-- demo-config-notes:end -->\n\n`
-        const first = cases[0]
-        first.text = first.text.replace(/^(###[^\n]*\n\n)/, '$1' + note)
         explained++
       }
-      const reconstructed =
-        [
-          parsed.prefix.trimEnd(),
-          '## 案例\n\n' + parsed.cases.map((item) => item.text).join('\n\n'),
-          ...parsed.preserved,
-          parsed.api.trim(),
-        ]
-          .filter(Boolean)
-          .join('\n\n') + '\n'
-      const next = groupDemoSections(reconstructed, chapters, english)
-      if (write && original !== next) fs.writeFileSync(file, next)
       results.push({ platform, family, file: path.relative(root, file), groupsExplained: explained })
     }
   }
