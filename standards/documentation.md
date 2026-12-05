@@ -12,8 +12,8 @@ API 变更必须同步中英文文档；暂未提供英文时应在组件元数�
 
 - 统一语言标识为 `zh-CN`、`en-US`。URL 是当前语言的依据；切换保留当前组件，刷新和浏览器前进后退应保持 URL 对应语言。
 - Cedar 使用 VuePress 原生 `locales`：中文 `/`、英文 `/en/`；英文组件文档放在同目录 `README.en-US.md`，显式声明英文 permalink 和 lang。每份文档的预览与源码展示引用同一份 SFC。示例文案相同时两页共用文件，有翻译时英文页引用对应英文 SFC。
-- Maple 保留 CLI 的 `/#/<language>/<component>` 路由。站点入口根据路由统一更新全局 Locale。手机入口通过 `@maple-design/cli-vue/demo-language` 的只读 `demoEnglish` 选择与文档相同的示例文件。公开示例直接写对应语言的文案，参考 Section。组件的英文/中文正文仍分别放在 `docs/en-US.md`、`docs/zh-CN.md`。
-- 示例 SFC 默认保持可独立复制，简单控件使用固定、易理解的文案；演示本身需要本地化时，才使用局部消息目录。既有复杂示例逐步迁移，不用运行时 DOM 替换或自动翻译源码。
+- Maple 的组件文档使用 `/zh-CN/<component>/` 与 `/en-US/<component>/` 路由。站点入口根据路由统一更新全局 Locale。手机入口通过 `@maple-design/cli-vue/demo-language` 的只读 `demoEnglish` 选择与文档相同的示例文件。公开示例直接写对应语言的文案，参考 Section。组件的英文/中文正文仍分别放在 `docs/en-US.md`、`docs/zh-CN.md`。
+- 公开示例 SFC 可独立复制使用，直接写当前语言的界面文案和无障碍名称。站点私有词典、语言助手和路由状态仅用于文档站或手机预览入口。
 - 平铺双语示例允许 `name.vue` 搭配 `name.en-US.vue`（或显式 `name.zh-CN.vue`）。文档检查按当前语言优先选择对应后缀，再回退无后缀文件；不能要求同一语言正文同时引用两份翻译。既有 `zh-CN/`、`en-US/` 目录形式保持原有优先级。
 - 组件内置语言包与站点文案分离，由站点入口根据路由统一切换；iframe 使用显式 language 参数，单独打开也保持语言。
 - 无译文时必须明确说明回退语言。Cedar 构建时为缺失英文正文提供同路径回退页；已有英文页面优先。回退页不能宣称正文已翻译。
@@ -31,15 +31,13 @@ API 变更必须同步中英文文档；暂未提供英文时应在组件元数�
 
 ## 完整的组件英文 API
 
+两种语言均按读者查找功能的位置编排。属性的取值和行为写入对应 Props 行，操作步骤和组合用法放在相关示例旁。事件参数、实例方法、插槽作用域各归所属组件的 API 小节。`## Types` 与 `## CSS Variables` 同级，包含导入示例及供业务使用的类型定义。
+
 组件英文页必须直接包含与中文对应的属性、事件、插槽、方法、类型和配置边界，不用中文 API 链接代替译文。中英文成员名、类型、真实默认值、示例集合及配置对照项必须一致；真实的平台差异保留，不给 Maple 补空的 Cedar-only API。示例中的业务数据及真实默认字符串可以保留原值。
 
-公共译文维护在 `configs/api-documentation.en-US.json`：键是中文原句，值是人工审校过的英文。改了中文文档后按三步走：
+组件的中文和英文 Markdown 分别维护。修改公共 API 时，同时更新两种语言的说明和示例引用。英文示例使用当前页面的文案与可访问名称；两种语言所需代码一致时可以共用同一个 Vue 文件。
 
-1. 运行 `node bin/localize-api-documentation.mjs`（只检查不写文件）。缺译文时会向 stderr 列出每个缺失句子的归属组件族、它在 `cedar-design-web` / `maple-design-mobile` 里所在文档的相对路径与行号，以及中文原句；`--skeleton` 会在 stdout 打印一份只含缺失键、值为空字符串的 JSON，填完即可合并进字典。
-2. 把英文写进字典后运行 `node bin/localize-api-documentation.mjs --write` 同步组件英文 API、补充配置章节和配置对照；缺少译文时先报错，不写入半成品。英文页不允许回退引用中文，组件文档里也不手改英文正文——下一次生成会覆盖。
-3. 运行 `node --test bin/api-documentation-locales.test.mjs` 检查全部已登记组件族，结合现有示例分组和手机入口门禁；不得把非组件指南的语言回退用于替代组件 API。
-
-该测试同时断言「重新生成必须零改动」，因此中文改了而英文没跟着改，`check:doc-pipeline` 会直接失败，不会把漂移带上主线。
+在 Cedar 或 Maple 根目录运行 `pnpm check:doc-pipeline`，检查文档配对、API 成员及示例文件。在共享工作区运行 `node --test design-ui/bin/api-documentation-locales.test.mjs`，对照两种语言实际文档的类型和默认值。两项检查均只读取组件文档。
 
 ## 组件 CSS Variables 参考
 
