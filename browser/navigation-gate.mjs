@@ -18,7 +18,7 @@ import { contractFor } from './contracts.mjs'
 import { componentPages, demoIndex, mobileSection, productionFingerprint } from './inventory.mjs'
 import { navigateWithDiagnostics, observeNavigation } from './navigation.mjs'
 import { assertPageTheme, checkSource, themeContextOptions } from './runner.mjs'
-import { copyProductionSnapshot, readProductionSnapshot } from './snapshot.mjs'
+import { copyProductionSnapshot, productionBase, productionPathname, readProductionSnapshot } from './snapshot.mjs'
 
 const types = {
   '.html': 'text/html',
@@ -42,6 +42,7 @@ export function defineProductionNavigationTests({ root, library }) {
       server,
       browser,
       origin,
+      base,
       buildIndexHash,
       disposed = false
     const results = []
@@ -60,9 +61,10 @@ export function defineProductionNavigationTests({ root, library }) {
           .digest('hex')
         // Keep the original 5s outage budget independent of disk contention.
         staticBodies = await readProductionSnapshot(directory)
+        base = productionBase(directory, staticBodies)
         server = createServer(async (request, response) => {
           try {
-            const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+            const pathname = productionPathname(request.url, base)
             const file = resolve(directory, `.${pathname.endsWith('/') ? `${pathname}index.html` : pathname}`)
             if (!file.startsWith(directory + sep)) {
               response.writeHead(403).end()
@@ -198,7 +200,7 @@ export function defineProductionNavigationTests({ root, library }) {
             try {
               await navigateWithDiagnostics(
                 page,
-                origin + item.route,
+                origin + base.slice(0, -1) + item.route,
               )
               navigation = observation.snapshot()
               assert.ok(navigation.events.some((event) => event.name === 'load'))
