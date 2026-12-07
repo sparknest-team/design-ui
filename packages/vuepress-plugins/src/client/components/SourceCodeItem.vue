@@ -8,6 +8,7 @@ import { computed, ref, watch } from 'vue'
 import { loadSource } from '../source-data'
 const props = defineProps({
   name: String,
+  projectPath: String,
   rawCode: String,
   highlightCode: String,
   sourceUrl: String,
