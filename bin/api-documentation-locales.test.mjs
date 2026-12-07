@@ -5,6 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { demoRefs, readDemoSections } from './group-demo-sections.mjs'
 import { inventoryDemoContent } from './inventory-demo-content.mjs'
+
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const cn = (s) => /[\u4e00-\u9fff]/.test(s)
 const normalize = (s) => (s ?? '').replace(/[`*_\s]/g, '')
@@ -31,7 +32,7 @@ function contracts(source) {
       .trim()
     if (!key || cn(key) || !/[a-zA-Z]/.test(key)) continue
     const type = header.findIndex((cell) => /^(类型|Type)$/i.test(cell))
-    const defaultIndex = header.findIndex((cell) => /^(默认值|Default)$/i.test(cell))
+    const defaultIndex = header.findIndex((cell) => /^(默认值|Default(?: behavior)?)$/i.test(cell))
     result.push({
       key,
       type: type >= 0 && !cn(cells[type]) ? normalize(cells[type]) : null,
@@ -96,5 +97,14 @@ test('English Time keeps both the field and standalone panel examples', () => {
   const demos = demoRefs(page)
   for (const folder of ['__demos__', 'picker/__demos__']) {
     assert.ok(demos.some((ref) => ref.replace(/\.en-US\.vue$/, '.vue') === './' + folder + '/basic.vue'))
+  }
+})
+
+test('both default column labels preserve boolean values', () => {
+  const row = (heading, value) =>
+    contracts(`| Prop | ${heading} |\n| --- | --- |\n| show-current | \`${value}\` |`)[0].default
+  for (const heading of ['默认值', 'Default', 'Default behavior']) {
+    assert.equal(row(heading, 'true'), 'true')
+    assert.equal(row(heading, 'false'), 'false')
   }
 })

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const entries = {
   'public-docs-check': 'bin/public-docs-check.mjs',
-  'matrix': 'browser/matrix.mjs',
+  matrix: 'browser/matrix.mjs',
   'native-acceptance': 'browser/native-acceptance.mjs',
 }
 const [name, ...args] = process.argv.slice(2)

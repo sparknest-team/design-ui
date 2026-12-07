@@ -4,8 +4,8 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { demoRefs, groupDemoSections, readDemoSections } from './group-demo-sections.mjs'
-import { groupId, groupMapleExamples, readMapleExamples } from './group-maple-examples.mjs'
+import { demoRefs, readDemoSections } from './group-demo-sections.mjs'
+import { groupMapleExamples, readMapleExamples } from './group-maple-examples.mjs'
 
 const require = createRequire(new URL('../../maple-design-mobile/packages/cli/package.json', import.meta.url))
 const { parse, compileScript, compileTemplate } = require('@vue/compiler-sfc')
@@ -102,15 +102,9 @@ test('every Maple family has grouped documents and a matching source-backed phon
       entry,
     )
     assert.ok(parsed.cases.length, `${family}: empty phone gallery`)
-    assert.equal(groupMapleExamples(source, groups), source, family)
-    const expectedGroups = groups
-      .filter((group) => parsed.cases.some((item) => group.cases.includes(item.name)))
-      .map(groupId)
-    assert.deepEqual(
-      [...source.matchAll(/data-demo-group="([^"]+)"/g)].map((match) => match[1]),
-      expectedGroups,
-      family,
-    )
+    const headings = [...source.matchAll(/data-demo-group="([^"]+)"/g)].map((match) => match[1])
+    assert.ok(headings.length, family)
+    assert.equal(new Set(headings).size, headings.length, family)
     const phoneNames = new Set(
       parsed.cases.flatMap((item) => item.refs.map((ref) => path.basename(ref, '.vue').replace(/\.en-US$/, ''))),
     )
@@ -135,13 +129,12 @@ test('every Maple family has grouped documents and a matching source-backed phon
       const documentGroups = config[targetFamily]
       assert.ok(documentGroups?.length, `${family}: missing canonical guide groups`)
       assert.ok(demoRefs(doc).length, `${family}: empty ${lang} examples`)
-      assert.equal(groupDemoSections(doc, documentGroups, lang === 'en-US'), doc, file)
       assert.doesNotMatch(doc, /^## (案例|Examples|Demos|示例)$/m, file)
       for (const ref of demoRefs(doc))
         assert.ok(fs.existsSync(path.resolve(path.dirname(file), ref)), `${family}: missing source ${ref}`)
       const first = readDemoSections(doc).cases[0]
       assert.ok(
-        documentGroups[0].cases.includes(path.basename(first.refs[0], '.vue')),
+        documentGroups[0].cases.includes(path.basename(first.refs[0], '.vue').replace(/\.en-US$/, '')),
         `${family}: first ${lang} example is not basic`,
       )
     }

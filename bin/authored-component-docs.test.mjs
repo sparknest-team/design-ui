@@ -34,7 +34,10 @@ test('localized demo references match by path without a filename registry', (t) 
   assert.ok(check().includes('Wrong example language: ./b.zh-CN.vue'))
   page('en-US', ['shared.vue', 'en-US/a.vue', 'b.en-US.vue'])
   const english = path.join(docs, 'en-US.md')
-  fs.appendFileSync(english, '\n#### Configuration reference for this comparison\n\n| Configuration | Purpose | Related examples |\n| --- | --- | --- |\n| size | Width | Basic |\n')
+  fs.appendFileSync(
+    english,
+    '\n#### Configuration reference for this comparison\n\n| Configuration | Purpose | Related examples |\n| --- | --- | --- |\n| size | Width | Basic |\n',
+  )
   assert.ok(check().includes('Generated comparison table repeats the component API'))
   page('en-US', ['shared.vue', 'en-US/a.vue', 'b.en-US.vue'])
   fs.appendFileSync(english, '\n### `<MenuOption>`\n\nItem configuration.\n')
