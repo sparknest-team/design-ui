@@ -1,6 +1,13 @@
 <template>
   <div class="vmi-previewer-actions" v-if="!props.hideAllActions">
     <div class="vmi-previewer-actions-left">
+      <button
+        v-if="library"
+        type="button"
+        class="vmi-previewer-actions-button vmi-previewer-edit-online"
+        :title="label('在 Playground 中编辑', 'Edit in Playground')"
+        @click="editDemo"
+      >{{ label('在线编辑', 'Edit online') }}</button>
       <a
         v-if="!hideActions.includes('EXTERNAL')"
         :title="label('在新标签页打开示例', 'Open demo in new tab')"
@@ -39,6 +46,7 @@
       </span>
     </div>
   </div>
+  <span v-if="editError" role="alert">{{ label('无法打开在线编辑器，请允许新标签页后重试', 'Could not open the playground. Allow popups and retry.') }}</span>
   <span v-if="copyError" role="alert">{{ label('源码加载或复制失败，请重试', 'Could not load or copy source. Please retry.') }}</span>
   <div v-if="state.isExpand" class="vmi-previewer-sources">
     <div v-if="$slots.default?.().length > 1" class="vmi-previewer-tabs">
@@ -59,6 +67,9 @@
 
 <script lang="ts" setup>
 import { useSlots, ref, reactive, computed } from 'vue'
+import { openPlayground, type PlaygroundLibrary } from '../playground'
+declare const __DEMO_PLAYGROUND__: PlaygroundLibrary
+const library = typeof __DEMO_PLAYGROUND__ === 'undefined' ? undefined : __DEMO_PLAYGROUND__
 import { loadSource } from '../source-data'
 import { useRoute } from 'vue-router'
 const route = useRoute()
@@ -129,6 +140,22 @@ const state = reactive({
   isCopy: false,
   isExpand: props.defaultShowCode,
 })
+
+const editError = ref(false)
+async function editDemo() {
+  editError.value = false
+  try {
+    const items = slots.default?.() ?? []
+    if (!library || !items.length) throw new Error('Missing demo')
+    await openPlayground(items.map(item => ({
+      projectPath: item.props!.projectPath,
+      sourceUrl: item.props!.sourceUrl,
+      rawCode: item.props!.rawCode,
+    })), library, english.value)
+  } catch {
+    editError.value = true
+  }
+}
 
 const handleExpand = () => {
   state.isExpand = !state.isExpand
