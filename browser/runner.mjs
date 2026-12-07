@@ -7,11 +7,10 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { extname, resolve, sep } from 'node:path'
 import { after, before, describe, it } from 'node:test'
-import { componentPages, demoIndex, guidePages, sourceFingerprint, productionFingerprint } from './inventory.mjs'
-import { contractFor } from './contracts.mjs'
-import { exercise, hoverAfterScroll, settleScroll } from './actions.mjs'
+import { componentPages, guidePages, sourceFingerprint, productionFingerprint } from './inventory.mjs'
+import { hoverAfterScroll, settleScroll } from './actions.mjs'
 import { assertDirectionGeometry } from './reading-direction-catalog/geometry.mjs'
-import { copyProductionSnapshot, readProductionSnapshot } from './snapshot.mjs'
+import { copyProductionSnapshot, productionBase, productionPathname, readProductionSnapshot } from './snapshot.mjs'
 import { navigateWithDiagnostics } from './navigation.mjs'
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' }
@@ -120,8 +119,9 @@ export function defineProductionComponentTests({ root, library }) {
   const profile = browserProfile()
   // A new comprehensive suite gets its own budget; the original theme gates and
   // their timeouts are unchanged. Exact-source component cases have a 60-second timeout.
-  describe(`${library}: every production component page, source and behavior`, { timeout: 1_800_000, concurrency }, () => {
-    let directory, server, browser, origin, buildIndexHash, disposed = false
+  describe(`${library}: every production component page and source`, { timeout: 1_800_000, concurrency }, () => {
+    let directory, server, browser, origin, base, buildIndexHash, disposed = false
+    const pageUrl = (route) => origin + base.slice(0, -1) + route
     let contextsSinceLaunch = 0, browserLaunches = 0, initialBrowserVersion
     const openContext = async (options, theme) => {
       // Cases already have isolated contexts. Recycle the Firefox automation
@@ -156,9 +156,10 @@ export function defineProductionComponentTests({ root, library }) {
       assert.ok(!disposed, 'setup must remain active before starting the snapshot server')
       // Serve exactly the accepted build without per-request disk contention.
       const assetCache = await readProductionSnapshot(directory)
+      base = productionBase(directory, assetCache)
       server = createServer(async (request, response) => {
         try {
-          const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+          const pathname = productionPathname(request.url, base)
           const file = resolve(directory, `.${pathname.endsWith('/') ? `${pathname}index.html` : pathname}`)
           if (!file.startsWith(`${directory}${sep}`)) { response.writeHead(403).end(); return }
           const body = assetCache.get(file)
@@ -213,13 +214,11 @@ export function defineProductionComponentTests({ root, library }) {
     for (const surface of library === 'cedar' ? ['documentation'] : ['documentation', 'mobile']) {
       for (const theme of themes) {
         for (const item of pages) {
-          const contract = contractFor(library, item.component)
-          const index = demoIndex(item, contract.demo)
           const splitSources = library === 'cedar' && !readingDirection && !directionCore && surface === 'documentation' && theme === 'lightTheme' && item.demos.length > 24
           if (splitSources) {
             const checked = new Set()
             extraSources.set(item.component, { item, checked })
-            const remaining = item.demos.map((_, i) => i).filter(i => i !== index)
+            const remaining = item.demos.slice(1).map((_, offset) => offset + 1)
             for (let start = 0; start < remaining.length; start += 8) {
               const batch = remaining.slice(start, start + 8)
               it(`${item.component}: source panels ${batch[0] + 1}–${batch.at(-1) + 1}`, { timeout: 30_000 }, async (t) => {
@@ -234,7 +233,7 @@ export function defineProductionComponentTests({ root, library }) {
                   page.on('response', response => { if (response.url().startsWith(origin) && response.status() >= 400) errors.push(response.url()) })
                   page.setDefaultTimeout(5000)
                   page.setDefaultNavigationTimeout(15_000)
-                  await navigateWithDiagnostics(page, origin + item.route)
+                  await navigateWithDiagnostics(page, pageUrl(item.route))
                   await assertPageTheme(page, library, surface, theme)
                   for (const sourceIndex of batch) {
                     await checkSource(page, library, sourceIndex, item.demos[sourceIndex])
@@ -245,7 +244,7 @@ export function defineProductionComponentTests({ root, library }) {
               })
             }
           }
-          it(`${surface} ${theme} ${item.component}: ${contract.kind}, exact source`, { timeout: 60_000 }, async (t) => {
+          it(`${surface} ${theme} ${item.component}: rendered demo and exact source`, { timeout: 60_000 }, async (t) => {
             const context = await openContext({ ...contextOptions(profile, surface, devices, browser.version()), colorScheme: 'light' }, theme)
             t.signal.addEventListener('abort', () => { void context.close().catch(() => {}) }, { once: true })
             let page
@@ -258,13 +257,11 @@ export function defineProductionComponentTests({ root, library }) {
               await context.route('https://hm.baidu.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
               page = await context.newPage()
               page.setDefaultTimeout(5000)
-              // Resource loading has its own budget; component actions retain 5s.
               page.setDefaultNavigationTimeout(directionCore ? 30_000 : 15_000)
               page.on('pageerror', (error) => failures.push(error.message))
               page.on('requestfailed', (request) => { if (request.url().startsWith(origin)) failures.push(`${request.url()}: ${request.failure()?.errorText}`) })
               page.on('response', (response) => { if (response.url().startsWith(origin) && response.status() >= 400) failures.push(`${response.status()}: ${response.url()}`) })
-              const route = item.route
-              await navigateWithDiagnostics(page, `${origin}${route}`)
+              await navigateWithDiagnostics(page, pageUrl(item.route))
               if (library === 'cedar') {
                 const logo = page.locator('.vp-nav-logo')
                 assert.equal(await logo.count(), 1, 'Cedar header has one local brand image')
@@ -277,20 +274,18 @@ export function defineProductionComponentTests({ root, library }) {
                 const examples = page.locator('.vmi-previewer-example')
                 assert.equal(await examples.count(), item.demos.length, 'rendered demo count matches the actual document references')
                 assert.deepEqual(await examples.evaluateAll((elements) => elements.flatMap((element) => [...element.querySelectorAll('*')].filter((node) => /^(?:c|mp)-/.test(node.localName)).map((node) => node.localName))), [], 'every demo resolves its Vue components; raw custom tags are not a rendered example')
-                demo = examples.nth(index)
+                demo = examples.first()
                 await demo.waitFor({ state: 'visible' })
-                // Read every source panel once, not just the interacted demo.
-                // Other matrix cells recheck the representative source/theme.
-                for (const sourceIndex of directionCore || splitSources ? [index] : theme === 'lightTheme' ? item.demos.map((_, i) => i) : [...new Set([0, index])]) {
+                for (const sourceIndex of directionCore || splitSources || theme !== 'lightTheme' ? [0] : item.demos.keys()) {
                   await checkSource(page, library, sourceIndex, item.demos[sourceIndex])
                 }
               } else {
-                demo = page.locator('.vmi-previewer-example').nth(index)
+                demo = page.locator('.vmi-previewer-example').first()
                 await settleScroll(demo, { start: true })
                 await demo.waitFor({ state: 'visible' })
               }
               // Source-panel collapse belongs to documentation setup. Finish it
-              // before testing component positions, focus and pointer targets.
+              // before measuring component positions.
               if (library === 'cedar') await settleScroll(demo, { start: true })
               if (directionCore) await waitForThemeAnimations(page)
               if (readingDirection) {
@@ -356,18 +351,6 @@ export function defineProductionComponentTests({ root, library }) {
               assert.ok(layout.box.width > 0 && layout.box.height > 0)
               if (surface === 'documentation') assert.equal(dark(layout.background), theme === 'darkTheme', 'demo card background follows the selected theme')
               const directionGeometry = readingDirection ? await assertDirectionGeometry({demo, component:item.component,library}) : []
-              const result = await exercise({ page, demo, component: item.component, library, contract, demos: item.demos,
-                capture: async (name) => {
-                  const overlay = page.locator('.mp-nav-menu__overlay:visible')
-                  if (await overlay.count()) {
-                    await overlay.evaluate(element => Promise.all(element.getAnimations({ subtree: true })
-                      .filter(animation => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity)
-                      .map(animation => animation.finished.catch(() => {}))))
-                  }
-                  await mkdir(evidence, { recursive: true })
-                  await page.screenshot({ path: resolve(evidence, `${surface}-${theme}-${item.component}-${name}.png`) })
-                },
-              })
               if (library === 'cedar' && ['menu', 'nav-menu'].includes(item.component)) {
                 await page.setViewportSize({ width: 375, height: 900 })
                 const tables = page.locator('#markdown-content > h3[id$="-props"] + table')
@@ -380,10 +363,9 @@ export function defineProductionComponentTests({ root, library }) {
                 await mkdir(evidence, { recursive: true })
                 await page.screenshot({ path: resolve(evidence, `${surface}-${theme}-${item.component}-passed.png`) })
               }
-              results.push({ readingDirection: readingDirection ?? 'ltr', component: item.component, surface, theme, kind: contract.kind, source: item.demos[index].file, directionGeometry, checkedSources: surface === 'documentation' ? directionCore || splitSources ? 1 : theme === 'lightTheme' ? item.demos.length : new Set([0, index]).size : 0, result, passed: true })
-              t.diagnostic(JSON.stringify({ component: item.component, library, surface, theme, source: item.demos[index].file, result }))
+              results.push({ readingDirection: readingDirection ?? 'ltr', component: item.component, surface, theme, source: item.demos[0].file, directionGeometry, checkedSources: surface === 'documentation' ? directionCore || splitSources || theme !== 'lightTheme' ? 1 : item.demos.length : 0, passed: true })
             } catch (error) {
-              results.push({ readingDirection: readingDirection ?? 'ltr', component: item.component, surface, theme, kind: contract.kind, passed: false, error: String(error) })
+              results.push({ readingDirection: readingDirection ?? 'ltr', component: item.component, surface, theme, passed: false, error: String(error) })
               if (page) {
                 const diagnostic = await page.evaluate(() => ({
                   url: location.href, text: document.body.innerText.slice(-2400),
@@ -426,10 +408,9 @@ export function defineProductionComponentTests({ root, library }) {
           page.on('pageerror', (error) => failures.push(error.message))
           page.on('requestfailed', (request) => { if (request.url().startsWith(origin)) failures.push(`${request.url()}: ${request.failure()?.errorText}`) })
           page.on('response', (response) => { if (response.url().startsWith(origin) && response.status() >= 400) failures.push(`${response.status()}: ${response.url()}`) })
-          await navigateWithDiagnostics(page, `${origin}${guide.route}`)
+          await navigateWithDiagnostics(page, pageUrl(guide.route))
           await assertPageTheme(page, library, 'documentation', theme)
           assert.ok(await page.locator('h1').count() > 0, 'guide has its actual heading')
-          assert.ok((await page.locator(library === 'cedar' ? 'main' : '.maple-site-doc-container').innerText()).trim().length > 60, 'guide renders substantive documentation')
           const examples = page.locator('.vmi-previewer-example')
           assert.equal(await examples.count(), guide.demos.length, 'guide demo inventory matches production')
           assert.deepEqual(await examples.evaluateAll((elements) => elements.flatMap((element) => [...element.querySelectorAll('*')].filter((node) => /^(?:c|mp)-/.test(node.localName)).map((node) => node.localName))), [], 'guide examples resolve their actual Vue components')

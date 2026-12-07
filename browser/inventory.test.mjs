@@ -14,9 +14,36 @@ import {
   productionFingerprint,
   sourceFingerprint,
 } from './inventory.mjs'
-import { copyProductionSnapshot } from './snapshot.mjs'
+import { copyProductionSnapshot, productionBase, productionPathname } from './snapshot.mjs'
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
+
+test('snapshot asset URLs determine the mount prefix without changing root requests', () => {
+  const directory = resolve('snapshot')
+  const index = resolve(directory, 'index.html')
+  const bodies = new Map([[index, Buffer.from('<link href="/docs/vue/assets/app.css">')]])
+  const base = productionBase(directory, bodies)
+  assert.equal(base, '/docs/vue/')
+  assert.equal(productionPathname('/docs/vue/assets/app.css?v=1', base), '/assets/app.css')
+  assert.equal(productionPathname('/docs/vue/', base), '/')
+  assert.equal(productionPathname('/docs/vue/components/form/', base), '/components/form/')
+  assert.equal(productionPathname('/docs/vue-next/assets/app.css', base), '/docs/vue-next/assets/app.css')
+
+  bodies.set(index, Buffer.from('<script src="/assets/app.js"></script>'))
+  assert.equal(productionBase(directory, bodies), '/')
+  assert.equal(productionPathname('/assets/app%20module.js?v=1', '/'), '/assets/app module.js')
+})
+
+test('a redirect-only snapshot index falls back to nested HTML asset URLs', () => {
+  const directory = resolve('snapshot')
+  const bodies = new Map([
+    [resolve(directory, 'index.html'), Buffer.from('<link rel="canonical" href="/vue/zh-CN/index.html">')],
+    [resolve(directory, 'zh-CN/index.html'), Buffer.from("<script src='/vue/assets/app.js'></script>")],
+  ])
+  assert.equal(productionBase(directory, bodies), '/vue/')
+  bodies.delete(resolve(directory, 'zh-CN/index.html'))
+  assert.equal(productionBase(directory, bodies), '/')
+})
 
 test('production snapshots preserve nested files independently of later builds', async () => {
   const directory = mkdtempSync(resolve(tmpdir(), 'docs-snapshot-test-'))
