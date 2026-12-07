@@ -29,7 +29,7 @@ export const parseImports = (rawCode: string, dirPath: string, sources: FileCode
         const source = readFileSource(filePath, noLineNumbers, deferHighlight, app)
         sources.push(source)
         // Include shared example assets without traversing library implementations.
-        if (filePath.split(path.sep).includes('__demos__')) {
+        if (filePath.split(path.sep).some(part => part === '__demos__' || part === 'example')) {
           parseImports(source.rawCode, path.dirname(filePath), sources, noLineNumbers, deferHighlight, app)
         }
       }

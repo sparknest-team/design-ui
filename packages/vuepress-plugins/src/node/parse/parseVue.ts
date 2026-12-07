@@ -14,6 +14,14 @@ export const parseVue = (app: App, node: Node, dep: PageCodeDep): Node => {
 
   const sources = readSource(dep.compPath, true, true, app.env.isDev, app)
 
+  // Preserve relative imports between demo files without exposing host paths.
+  let projectRoot = app.dir?.source('..') ?? path.dirname(dep.compPath)
+  for (const source of sources) {
+    while (path.relative(projectRoot, source.filePath).startsWith('..' + path.sep)) {
+      projectRoot = path.dirname(projectRoot)
+    }
+  }
+
   const iframeSrc = dep.compAttrs.demoUrl
     ? dep.compAttrs.demoUrl
     : `${app.options.base}-iframe.html#/${dep.compAttrs.id}`
@@ -89,6 +97,7 @@ export const parseVue = (app: App, node: Node, dep: PageCodeDep): Node => {
               tag: 'VmiSourceCodeItem',
               attrs: {
                 name: source.name,
+                projectPath: `demo/${path.relative(projectRoot, source.filePath).split(path.sep).join('/')}`,
                 sourceUrl: registerSource(app, `${dep.pagePath}:${dep.compPath}:${index}`, source, {
                   filePath: source.filePath,
                   pagePath: dep.pagePath,
