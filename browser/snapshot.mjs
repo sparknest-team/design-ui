@@ -33,6 +33,25 @@ export async function copyProductionSnapshot(source, target) {
   )
 }
 
+export function productionBase(directory, bodies) {
+  const index = resolve(directory, 'index.html')
+  const assetBase = /\s(?:href|src)\s*=\s*(["'])(\/(?:[^/\s"'?#]+\/)*)assets\/[^\s"']+\1/i
+  const fromHtml = (body) => assetBase.exec(body?.toString('utf8') ?? '')?.[2]
+  const base = fromHtml(bodies.get(index))
+  if (base) return base
+  for (const [file, body] of bodies) {
+    if (file === index || !file.endsWith('/index.html')) continue
+    const nestedBase = fromHtml(body)
+    if (nestedBase) return nestedBase
+  }
+  return '/'
+}
+
+export function productionPathname(url, base) {
+  const pathname = decodeURIComponent(new URL(url, 'http://localhost').pathname)
+  return base !== '/' && pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname
+}
+
 // Load the accepted bytes before browser timing starts. Disk contention must
 // not become a UI timeout or make later requests observe a different build.
 export async function readProductionSnapshot(directory) {
