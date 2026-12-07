@@ -1,5 +1,11 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.9.0
+
+### Minor Changes
+
+- [#73](https://github.com/sparknest-team/design-ui/pull/73) [`a6ff31a`](https://github.com/sparknest-team/design-ui/commit/a6ff31a58dc61063dd003fe8cfb15e4004b71db8) Thanks [@sparknest-team](https://github.com/sparknest-team)! - 为 Cedar 和 Maple 的示例源码工具栏增加在线编辑入口，保留当前语言的源码和多文件示例的相对目录。
+
 ## 1.8.4
 
 ### Patch Changes
