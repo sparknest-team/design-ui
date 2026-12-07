@@ -22,6 +22,7 @@ function headings(text) {
 export const demoRefs = (text) =>
   [...text.matchAll(/<demo\b[^>]*src="([^"]+)"|```demo\s*\n([^\n]+)/g)].map((match) => (match[1] ?? match[2]).trim())
 const basename = (ref) => path.basename(ref, '.vue')
+export const isEmbeddedComponentHeading = (title) => /^FormItem\b|^(?:Date|Time)(?:Range)?Picker$/.test(title)
 export const isApiHeading = (title) => /^(?:API(?: Reference)?|属性|Props|Events|Slots|Methods)$/i.test(title.trim())
 export function cedarDemoFamily(relative) {
   if (/\/README(?:\.en-US)?\.md$/.test(relative)) return path.dirname(relative)
@@ -41,7 +42,7 @@ export function readDemoSections(source) {
       .filter(
         (mark) =>
           !isApiHeading(mark.title) &&
-          !/^FormItem\b/.test(mark.title) &&
+          !isEmbeddedComponentHeading(mark.title) &&
           demoRefs(source.slice(mark.index, mark.stop)).length,
       )
     if (late.length) {
@@ -93,8 +94,8 @@ export function readDemoSections(source) {
     nestedApis = []
   for (const chapter of ranges) {
     if (!chapter.content.trim()) continue
-    // FormItem documents a separate component; its chapter is an intentional boundary.
-    if (/^FormItem\b/.test(chapter.title) || !demoRefs(chapter.content).length) {
+    // Embedded components own their examples, including cases with the same filename as the field.
+    if (isEmbeddedComponentHeading(chapter.title) || !demoRefs(chapter.content).length) {
       const generic = /^(案例|示例|Examples|Demos)$/.test(chapter.title)
       const text = (chapter.title && !generic ? `## ${chapter.title}\n\n` : '') + chapter.content.trim()
       if (cases.length) preserved.push(text)

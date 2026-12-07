@@ -59,6 +59,21 @@ function readAuthoredPage(filename, primary) {
   }
   const api = []
   function visit(section) {
+    if (section.title === 'Types') {
+      for (const child of section.children) {
+        const typeReference = /^[`\w.$<>]+$/.test(child.title) ||
+          /(?:类型|导入|\btypes?\b|\bimports?\b)/i.test(child.title) ||
+          /^(?:export )?(?:interface|type|enum)\s+\w+/m.test(child.body)
+        if (!typeReference || /(?:事件参数|event parameter|\b(?:Props|Events|Slots|Methods)$)/i.test(child.title))
+          issues.push('Move usage or API details out of Types: ' + child.title)
+      }
+    }
+    if (/^`?<([A-Z][\w.]*)>`?$/.test(section.title))
+      issues.push('Use the component name without tag syntax in a heading: ' + section.title)
+    if (
+      /^(?:本组配置对照|Configuration reference for this comparison)$/.test(section.title) &&
+      /^\|\s*(?:配置\s*\|\s*作用\s*\|\s*相关示例|Configuration\s*\|\s*Purpose\s*\|\s*Related examples)\s*\|/m.test(section.body)
+    ) issues.push('Generated comparison table repeats the component API')
     if (/^[\w.]+ (?:Props|Events|Slots|Methods)$/.test(section.title)) {
       const lines = section.body.split('\n')
       for (let i = 0; i < lines.length; i++) {

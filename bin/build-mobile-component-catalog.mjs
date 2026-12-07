@@ -1,3 +1,4 @@
+import { localizedDemos, slugify } from './showcase-demo-links.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -49,17 +50,12 @@ for (const directory of fs.readdirSync(path.join(base, 'src')).sort()) {
   const documentation = fs.readFileSync(file, 'utf8')
   const group = placement[directory]
   if (!group) throw new Error(`Missing mobile category: ${directory}`)
-  const headings = [...documentation.matchAll(/^#{2,4} (.+)$/gm)]
-  const demos = [...documentation.matchAll(/```demo\s*\n([^\n]+\.vue)/g)].map((match) => ({
-    title: headings.filter((h) => h.index < match.index).at(-1)?.[1] ?? '示例',
-    source: path.relative(base, path.resolve(path.dirname(file), match[1].trim())),
-    anchor: '',
-  }))
+  const demos = localizedDemos(base, file, path.join(path.dirname(file), 'en-US.md'), true)
   const fullRefs = mobileLibraries.map((lib) => reference(lib, canonical[directory] ?? directory)).filter(Boolean)
   components.push({
     coreStrengths: coreStrengths
       .filter((item) => item.maple && item.components.includes(directory))
-      .map(({ id, title }) => ({ id, title })),
+      .map(({ id, title, mapleTitle }) => ({ id, title: mapleTitle ?? title, anchor: slugify(mapleTitle ?? title) })),
     id: directory,
     group,
     route: `/components/${directory}/`,

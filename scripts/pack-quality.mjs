@@ -13,12 +13,12 @@ const packages = {
     configs: ['api-naming'],
   },
   'vuepress-plugins': {
-    bin: ['api-document-structure', 'clean-public-component-docs', 'css-document-structure', 'group-demo-sections', 'inventory-demo-content', 'localize-api-documentation',
+    bin: ['api-document-structure', 'clean-public-component-docs', 'css-document-structure', 'group-demo-sections',
       'normalize-api-headings', 'public-docs-check', 'public-documentation-policy', 'typography-api'],
     browser: ['actions', 'compatibility', 'contracts', 'demo-control', 'engine-input.test', 'evidence', 'inventory',
       'matrix', 'native-acceptance', 'navigation', 'navigation-gate', 'reading-direction-catalog/geometry',
       'runner', 'snapshot', 'table-capabilities', 'touch'],
-    configs: ['api-documentation.en-US', 'demo-groups', 'demo-groups.maple', 'native-browser-targets', 'public-component-current-usage',
+    configs: ['demo-groups', 'demo-groups.maple', 'native-browser-targets', 'public-component-current-usage',
       'public-component-docs-review', 'typography-api'],
   },
 }

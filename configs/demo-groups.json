@@ -530,12 +530,12 @@
     {
       "title": "外观与日期展示",
       "en": "Appearance and date presentation",
-      "cases": ["appearance-lab", "control-sizes", "type", "month-labels", "locale-isolation"]
+      "cases": ["appearance-lab", "control-sizes", "type", "locale-isolation"]
     },
     {
       "title": "时间与选择规则",
       "en": "Time and selection rules",
-      "cases": ["show-time", "time-presentation"]
+      "cases": ["show-time"]
     },
     {
       "title": "值模型与输入",
@@ -545,23 +545,19 @@
     {
       "title": "交互与字段配置",
       "en": "Interaction and field configuration",
-      "cases": [
-        "state-lab",
-        "rejected-close",
-        "field-panel-tools",
-        "field-protocol",
-        "entry-boundary",
-        "passthrough-options",
-        "open-trigger-target",
-        "open-trigger-target.en-US"
-      ]
+      "cases": ["state-lab", "rejected-close", "field-panel-tools", "field-protocol", "entry-boundary", "passthrough-options", "open-trigger-target.en-US", "open-trigger-target"]
+    },
+    {
+      "title": "DatePicker",
+      "en": "DatePicker",
+      "cases": ["picker/mode", "picker/month-labels", "picker/responsive-panels", "picker/disabled-parts", "picker/current-range", "picker/time-presentation", "picker/short-cuts", "picker/footer", "picker/panel-tools"]
     }
   ],
   "date-range": [
     {
       "title": "基础示例",
       "en": "Basic examples",
-      "cases": ["basic"]
+      "cases": ["basic", "quarter-range", "range-grouping"]
     },
     {
       "title": "外观与日期展示",
@@ -581,15 +577,12 @@
     {
       "title": "交互与字段配置",
       "en": "Interaction and field configuration",
-      "cases": [
-        "state-lab",
-        "rejected-close",
-        "field-panel-tools",
-        "entry-boundary",
-        "passthrough-options",
-        "open-trigger-target",
-        "open-trigger-target.en-US"
-      ]
+      "cases": ["state-lab", "rejected-close", "field-panel-tools", "entry-boundary", "passthrough-options", "open-trigger-target.en-US", "open-trigger-target"]
+    },
+    {
+      "title": "DateRangePicker",
+      "en": "DateRangePicker",
+      "cases": ["picker/responsive-panels", "picker/disabled-parts", "picker/endpoint-lock"]
     }
   ],
   "descriptions": [
@@ -1253,7 +1246,7 @@
     {
       "title": "基础示例",
       "en": "Basic examples",
-      "cases": ["basic"]
+      "cases": ["basic", "variants"]
     }
   ],
   "overflow-list": [
@@ -2135,37 +2128,29 @@
     {
       "title": "值模型与选择规则",
       "en": "Value model and selection rules",
-      "cases": ["format-model", "step", "bounds", "no-confirm"]
-    },
-    {
-      "title": "独立时间面板",
-      "en": "Standalone time panels",
-      "cases": ["disabled-parts", "panel-behavior"]
+      "cases": ["format-model", "step", "no-confirm", "bounds"]
     },
     {
       "title": "输入与状态控制",
       "en": "Input and state control",
-      "cases": [
-        "state-lab",
-        "text-entry",
-        "default-state",
-        "selection-events",
-        "multiple-fields",
-        "open-trigger-target",
-        "open-trigger-target.en-US"
-      ]
+      "cases": ["state-lab", "text-entry", "default-state", "selection-events", "multiple-fields", "open-trigger-target", "open-trigger-target.en-US"]
     },
     {
       "title": "数据与选项",
       "en": "Data and options",
       "cases": ["empty-value"]
+    },
+    {
+      "title": "TimePicker",
+      "en": "TimePicker",
+      "cases": ["picker/format", "picker/use12Hours", "picker/disabled-parts", "picker/panel-behavior"]
     }
   ],
   "time-range": [
     {
       "title": "基础示例",
       "en": "Basic examples",
-      "cases": ["basic"]
+      "cases": ["basic", "range-grouping"]
     },
     {
       "title": "外观与展示",
@@ -2180,19 +2165,17 @@
     {
       "title": "输入与状态控制",
       "en": "Input and state control",
-      "cases": [
-        "state-lab",
-        "text-entry",
-        "default-state",
-        "selection-events",
-        "open-trigger-target",
-        "open-trigger-target.en-US"
-      ]
+      "cases": ["state-lab", "text-entry", "default-state", "selection-events", "open-trigger-target", "open-trigger-target.en-US"]
     },
     {
       "title": "数据与选项",
       "en": "Data and options",
       "cases": ["empty-value"]
+    },
+    {
+      "title": "TimeRangePicker",
+      "en": "TimeRangePicker",
+      "cases": ["picker/format", "picker/use12Hours", "picker/disabled-parts", "picker/no-confirm", "picker/panel-behavior"]
     }
   ],
   "timeline": [
@@ -2552,7 +2535,7 @@
     {
       "title": "基础示例",
       "en": "Basic examples",
-      "cases": ["basic"]
+      "cases": ["basic", "range-grouping", "quarter-range"]
     },
     {
       "title": "日期视图与展示",
@@ -2574,7 +2557,7 @@
     {
       "title": "基础示例",
       "en": "Basic examples",
-      "cases": ["basic"]
+      "cases": ["basic", "range-grouping"]
     },
     {
       "title": "格式与展示",
