@@ -1,5 +1,11 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.9.1
+
+### Patch Changes
+
+- [#75](https://github.com/sparknest-team/design-ui/pull/75) [`9a6954d`](https://github.com/sparknest-team/design-ui/commit/9a6954d8329390ef0e7c8e2127f5688a0fb1c557) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Serve browser regression snapshots with the built documentation base path and keep the component matrix focused on rendering and source coverage. The navigation gate retains its targeted interaction checks.
+
 ## 1.9.0
 
 ### Minor Changes
