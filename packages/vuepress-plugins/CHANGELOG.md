@@ -1,5 +1,11 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.8.4
+
+### Patch Changes
+
+- [#70](https://github.com/sparknest-team/design-ui/pull/70) [`5fa88d5`](https://github.com/sparknest-team/design-ui/commit/5fa88d5abc6f3e56de18ec0bfb52f74b556cd04c) Thanks [@sparknest-team](https://github.com/sparknest-team)! - 检查独立维护的中英文组件文档和对应示例。
+
 ## 1.8.3
 
 ### Patch Changes
