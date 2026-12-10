@@ -16,14 +16,31 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { delimiter, dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { delimiter, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const tasksDir = resolve(__dirname, 'tasks')
-const reportsDir = resolve(__dirname, 'reports')
-const executorsPath = resolve(__dirname, 'executors.json')
-const workspaceParent = resolve(__dirname, '..', '..')
+function findGitRoot(startDir) {
+  let dir = resolve(startDir)
+  while (true) {
+    if (existsSync(join(dir, '.git'))) return dir
+    const parent = dirname(dir)
+    if (parent === dir) return null
+    dir = parent
+  }
+}
+
+function resolveDefaultBaseDir(cwd = process.cwd()) {
+  const resolvedCwd = resolve(cwd)
+  if (existsSync(join(resolvedCwd, 'harness'))) return resolvedCwd
+  const gitRoot = findGitRoot(resolvedCwd)
+  if (gitRoot && existsSync(join(gitRoot, 'harness'))) return gitRoot
+  return resolvedCwd
+}
+
+function formatDisplayPath(targetPath, cwd = process.cwd()) {
+  const rel = relative(cwd, targetPath)
+  if (!rel) return '.'
+  return rel.startsWith('..') || isAbsolute(rel) ? targetPath : rel
+}
 
 function sanitizeText(text) {
   if (!text) return ''
@@ -41,7 +58,7 @@ function expandHome(value) {
   return value.replace(/\$\{HOME\}|\$HOME(?=$|[^A-Za-z0-9_])/g, home)
 }
 
-function loadExecutors() {
+function loadExecutors(executorsPath) {
   if (!existsSync(executorsPath)) {
     throw new Error(`Executors configuration not found: ${executorsPath}`)
   }
@@ -52,6 +69,14 @@ function loadExecutors() {
   return parsed
 }
 
+function requireFlagValue(argv, index, flag) {
+  const value = argv[index]
+  if (value === undefined || value === '') {
+    throw new Error(`Missing value for ${flag}`)
+  }
+  return value
+}
+
 function parseArgs(argv) {
   const opts = {
     list: false,
@@ -59,6 +84,10 @@ function parseArgs(argv) {
     task: null,
     executor: null,
     model: null,
+    tasks: null,
+    executors: null,
+    reports: null,
+    repos: null,
     keep: false,
     dryRun: false,
     help: false,
@@ -70,26 +99,62 @@ function parseArgs(argv) {
     else if (arg === '--keep') opts.keep = true
     else if (arg === '--dry-run') opts.dryRun = true
     else if (arg === '--help' || arg === '-h') opts.help = true
-    else if (arg === '--task') opts.task = argv[++i] ?? null
+    else if (arg === '--task') opts.task = requireFlagValue(argv, ++i, '--task')
     else if (arg.startsWith('--task=')) opts.task = arg.slice('--task='.length)
-    else if (arg === '--executor') opts.executor = argv[++i] ?? null
+    else if (arg === '--executor') opts.executor = requireFlagValue(argv, ++i, '--executor')
     else if (arg.startsWith('--executor=')) opts.executor = arg.slice('--executor='.length)
-    else if (arg === '--model') opts.model = argv[++i] ?? null
+    else if (arg === '--model') opts.model = requireFlagValue(argv, ++i, '--model')
     else if (arg.startsWith('--model=')) opts.model = arg.slice('--model='.length)
+    else if (arg === '--tasks') opts.tasks = requireFlagValue(argv, ++i, '--tasks')
+    else if (arg.startsWith('--tasks=')) opts.tasks = arg.slice('--tasks='.length)
+    else if (arg === '--executors') opts.executors = requireFlagValue(argv, ++i, '--executors')
+    else if (arg.startsWith('--executors=')) opts.executors = arg.slice('--executors='.length)
+    else if (arg === '--reports') opts.reports = requireFlagValue(argv, ++i, '--reports')
+    else if (arg.startsWith('--reports=')) opts.reports = arg.slice('--reports='.length)
+    else if (arg === '--repos') opts.repos = requireFlagValue(argv, ++i, '--repos')
+    else if (arg.startsWith('--repos=')) opts.repos = arg.slice('--repos='.length)
     else throw new Error(`Unknown argument: ${arg}`)
   }
   return opts
 }
 
+function resolvePaths(opts, cwd = process.cwd()) {
+  const baseDir = resolveDefaultBaseDir(cwd)
+  return {
+    tasksDir: opts.tasks ? resolve(cwd, opts.tasks) : resolve(baseDir, 'harness/tasks'),
+    executorsPath: opts.executors ? resolve(cwd, opts.executors) : resolve(baseDir, 'harness/executors.json'),
+    reportsDir: opts.reports ? resolve(cwd, opts.reports) : resolve(baseDir, 'harness/reports'),
+    reposDir: opts.repos ? resolve(cwd, opts.repos) : resolve(baseDir, '..'),
+  }
+}
+
 function printUsage(executorNames = []) {
   const execHint = executorNames.length > 0 ? executorNames.join('|') : '<executor>'
   console.log(`Usage:
-  node harness/run.mjs --list
-  node harness/run.mjs --task <id> [--executor ${execHint}] [--model <model>] [--keep] [--dry-run]
-  node harness/run.mjs --all [--executor ${execHint}] [--model <model>] [--keep] [--dry-run]`)
+  ui-build-check eval --list [--tasks <dir>]
+  ui-build-check eval --task <id> [--executor ${execHint}] [--model <model>] [--keep] [--dry-run]
+  ui-build-check eval --all [--executor ${execHint}] [--model <model>] [--keep] [--dry-run]
+
+Options:
+  --tasks <dir>       Tasks directory (default: <cwd>/harness/tasks)
+  --executors <file>  Executors config file (default: <cwd>/harness/executors.json)
+  --reports <dir>     Reports output directory (default: <cwd>/harness/reports)
+  --repos <dir>       Parent directory of target repos (default: <cwd>/..)
+  --executor <name>   Executor name in executors.json
+  --model <name>      Model override for executor
+  --keep              Keep temporary git worktree after completion
+  --dry-run           Print planned steps without running AI or judges
+  --list              List available tasks
+  -h, --help          Show this help message
+
+Environment:
+  HARNESS_PROXY       Proxy URL overriding env.HTTPS_PROXY / env.HTTP_PROXY in executors.json`)
 }
 
-function loadTasks() {
+function loadTasks(tasksDir) {
+  if (!existsSync(tasksDir)) {
+    throw new Error(`Tasks directory not found: ${tasksDir}`)
+  }
   const entries = readdirSync(tasksDir)
     .filter((file) => file.endsWith('.json'))
     .sort()
@@ -102,11 +167,7 @@ function loadTasks() {
 
 function resolveTask(tasks, query) {
   return tasks.find(
-    (t) =>
-      t.id === query ||
-      t._file === query ||
-      t._file === `${query}.json` ||
-      t._file.startsWith(`${query}-`),
+    (t) => t.id === query || t._file === query || t._file === `${query}.json` || t._file.startsWith(`${query}-`),
   )
 }
 
@@ -116,6 +177,9 @@ function formatIsoFilename(date = new Date()) {
 
 function buildExecutorEnv(executorCfg) {
   const env = { ...process.env }
+  delete env.HTTPS_PROXY
+  delete env.HTTP_PROXY
+
   if (executorCfg.env && typeof executorCfg.env === 'object') {
     for (const [key, val] of Object.entries(executorCfg.env)) {
       if (val !== undefined && val !== null) {
@@ -123,14 +187,23 @@ function buildExecutorEnv(executorCfg) {
       }
     }
   }
+
+  const harnessProxy = process.env.HARNESS_PROXY?.trim()
+  if (harnessProxy) {
+    const expandedProxy = expandHome(harnessProxy)
+    env.HTTPS_PROXY = expandedProxy
+    env.HTTP_PROXY = expandedProxy
+  } else if (Object.hasOwn(process.env, 'HARNESS_PROXY')) {
+    delete env.HTTPS_PROXY
+    delete env.HTTP_PROXY
+  }
+
   const prepend = Array.isArray(executorCfg.pathPrepend)
     ? executorCfg.pathPrepend.map((p) => expandHome(String(p))).filter(Boolean)
     : []
   if (prepend.length > 0) {
     const existingPath = env.PATH ?? ''
-    env.PATH = existingPath
-      ? `${prepend.join(delimiter)}${delimiter}${existingPath}`
-      : prepend.join(delimiter)
+    env.PATH = existingPath ? `${prepend.join(delimiter)}${delimiter}${existingPath}` : prepend.join(delimiter)
   }
   return env
 }
@@ -138,9 +211,7 @@ function buildExecutorEnv(executorCfg) {
 function buildExecutorInvocation(executorCfg, { prompt, model }) {
   const bin = expandHome(executorCfg.bin)
   const rawArgs = Array.isArray(executorCfg.args) ? executorCfg.args : []
-  const args = rawArgs.map((item) =>
-    String(item).replaceAll('{prompt}', prompt).replaceAll('{model}', model),
-  )
+  const args = rawArgs.map((item) => String(item).replaceAll('{prompt}', prompt).replaceAll('{model}', model))
   return { bin, args }
 }
 
@@ -232,7 +303,25 @@ function linkWorkspaceNodeModules(repoDir, worktreeDir) {
   }
 }
 
-function applyTaskFixtures(task, worktreeDir) {
+function resolveFixtureSourcePath(fromPath, tasksDir) {
+  const harnessRoot = dirname(tasksDir)
+  const primaryPath = resolve(harnessRoot, fromPath)
+  const relFromHarness = relative(harnessRoot, primaryPath)
+  if (relFromHarness.startsWith('..') || isAbsolute(relFromHarness)) {
+    throw new Error(`Fixture "from" path escapes harness root: ${fromPath}`)
+  }
+  if (existsSync(primaryPath)) return primaryPath
+
+  const altPath = resolve(tasksDir, fromPath)
+  const relFromTasks = relative(tasksDir, altPath)
+  if (!relFromTasks.startsWith('..') && !isAbsolute(relFromTasks) && existsSync(altPath)) {
+    return altPath
+  }
+
+  return primaryPath
+}
+
+function applyTaskFixtures(task, worktreeDir, tasksDir) {
   const fixtures = Array.isArray(task.fixtures) ? task.fixtures : []
   const injected = []
 
@@ -240,18 +329,14 @@ function applyTaskFixtures(task, worktreeDir) {
     if (!item || typeof item.from !== 'string' || typeof item.to !== 'string') {
       throw new Error(`Invalid fixture entry in task ${task.id}: expected { from, to }`)
     }
-    const srcPath = resolve(__dirname, item.from)
-    const relFromHarness = relative(__dirname, srcPath)
-    if (relFromHarness.startsWith('..')) {
-      throw new Error(`Fixture "from" path escapes harness/: ${item.from}`)
-    }
+    const srcPath = resolveFixtureSourcePath(item.from, tasksDir)
     if (!existsSync(srcPath)) {
       throw new Error(`Fixture source file not found: ${srcPath}`)
     }
 
     const dstPath = resolve(worktreeDir, item.to)
     const relFromWorktree = relative(worktreeDir, dstPath)
-    if (relFromWorktree.startsWith('..')) {
+    if (relFromWorktree.startsWith('..') || isAbsolute(relFromWorktree)) {
       throw new Error(`Fixture "to" path escapes worktree: ${item.to}`)
     }
 
@@ -274,11 +359,9 @@ function collectDiffInfo(worktreeDir) {
     .split('\n')
     .map((s) => s.trim())
     .filter((s) => Boolean(s) && !isNodeModulesEntry(s))
-  const untrackedNames = execFileSync(
-    'git',
-    ['-C', worktreeDir, 'ls-files', '--others', '--exclude-standard'],
-    { encoding: 'utf8' },
-  )
+  const untrackedNames = execFileSync('git', ['-C', worktreeDir, 'ls-files', '--others', '--exclude-standard'], {
+    encoding: 'utf8',
+  })
     .split('\n')
     .map((s) => s.trim())
     .filter((s) => Boolean(s) && !isNodeModulesEntry(s))
@@ -388,7 +471,7 @@ async function resolveExecutorVersion(executorCfg) {
   const res = await runProcess({
     command: bin,
     args: ['--version'],
-    cwd: __dirname,
+    cwd: process.cwd(),
     env,
     shell: false,
     timeoutSec: 15,
@@ -512,14 +595,17 @@ async function evaluateJudge(judge, worktreeDir, diffInfo) {
   }
 }
 
-function printDryRunTask(task, executorName, executorCfg, modelLabel, keep, ts) {
-  const repoDir = resolve(workspaceParent, task.repo)
-  const sampleWorktree = join(workspaceParent, `.harness-wt-${task.id}-<rand>`)
+function printDryRunTask(task, executorName, executorCfg, modelLabel, keep, ts, paths) {
+  const { reposDir, reportsDir, tasksDir } = paths
+  const repoDir = resolve(reposDir, task.repo)
+  const sampleWorktree = join(reposDir, `.harness-wt-${task.id}-<rand>`)
   let step = 1
 
   console.log(`\n[DRY-RUN] Task ${task.id}: ${task.title} (weight=${task.weight})`)
   console.log(`  ${step++}. git -C ${repoDir} worktree add --detach ${sampleWorktree} ${task.base}`)
-  console.log(`  ${step++}. link workspace node_modules & prebuilt package outputs from ${repoDir} -> ${sampleWorktree}`)
+  console.log(
+    `  ${step++}. link workspace node_modules & prebuilt package outputs from ${repoDir} -> ${sampleWorktree}`,
+  )
 
   if (executorCfg.bin) {
     const singleLinePrompt = task.prompt.replace(/\s+/g, ' ').trim()
@@ -528,8 +614,9 @@ function printDryRunTask(task, executorName, executorCfg, modelLabel, keep, ts) 
       model: modelLabel,
     })
     const argvPreview = [bin, ...args].map((a) => JSON.stringify(a)).join(' ')
+    const logDisplayPath = formatDisplayPath(join(reportsDir, `${ts}-${task.id}.log`))
     console.log(
-      `  ${step++}. [executor:${executorName}] (cd ${sampleWorktree} && exec ${argvPreview} </dev/null) > harness/reports/${ts}-${task.id}.log 2>&1`,
+      `  ${step++}. [executor:${executorName}] (cd ${sampleWorktree} && exec ${argvPreview} </dev/null) > ${logDisplayPath} 2>&1`,
     )
     console.log(`  ${step++}. [version] ${JSON.stringify(bin)} "--version" (capture first line)`)
   } else {
@@ -541,9 +628,8 @@ function printDryRunTask(task, executorName, executorCfg, modelLabel, keep, ts) 
   const fixtures = Array.isArray(task.fixtures) ? task.fixtures : []
   if (fixtures.length > 0) {
     for (const item of fixtures) {
-      console.log(
-        `  ${step++}. [fixture] cp ${join('harness', item.from)} ${join(sampleWorktree, item.to)}`,
-      )
+      const fixtureDisplaySrc = formatDisplayPath(resolveFixtureSourcePath(item.from, tasksDir))
+      console.log(`  ${step++}. [fixture] cp ${fixtureDisplaySrc} ${join(sampleWorktree, item.to)}`)
     }
   } else {
     console.log(`  ${step++}. [fixture] none`)
@@ -556,9 +642,7 @@ function printDryRunTask(task, executorName, executorCfg, modelLabel, keep, ts) 
         `  ${step++}. [judge:${judge.name}] (cd ${sampleWorktree} && ${judge.cmd}) # timeout=${judge.timeout ?? 180}s, weight=${judge.weight ?? 1}`,
       )
     } else if (judgeType === 'file') {
-      console.log(
-        `  ${step++}. [judge:${judge.name}] check file exists: ${judge.path} # weight=${judge.weight ?? 1}`,
-      )
+      console.log(`  ${step++}. [judge:${judge.name}] check file exists: ${judge.path} # weight=${judge.weight ?? 1}`)
     } else if (judgeType === 'diff') {
       console.log(
         `  ${step++}. [judge:${judge.name}] check git diff files >= ${judge.min_files} # weight=${judge.weight ?? 1}`,
@@ -573,14 +657,15 @@ function printDryRunTask(task, executorName, executorCfg, modelLabel, keep, ts) 
   }
 }
 
-async function executeTask(task, executorName, executorCfg, modelLabel, keep, ts) {
-  const repoDir = resolve(workspaceParent, task.repo)
+async function executeTask(task, executorName, executorCfg, modelLabel, keep, ts, paths) {
+  const { reposDir, reportsDir, tasksDir } = paths
+  const repoDir = resolve(reposDir, task.repo)
   if (!existsSync(repoDir)) {
     throw new Error(`Sibling repository not found: ${repoDir}`)
   }
 
   // Place temp worktree alongside sibling repos so relative paths like ../design-ui/... resolve identically.
-  let worktreeBaseDir = workspaceParent
+  let worktreeBaseDir = reposDir
   let worktreeDir
   try {
     worktreeDir = mkdtempSync(join(worktreeBaseDir, `.harness-wt-${task.id}-`))
@@ -626,12 +711,12 @@ async function executeTask(task, executorName, executorCfg, modelLabel, keep, ts
         exitCode: res.code,
         timedOut: res.timedOut,
         durationMs: res.durationMs,
-        logFile: `harness/reports/${ts}-${task.id}.log`,
+        logFile: formatDisplayPath(logPath),
       }
     }
 
     const diffInfo = collectDiffInfo(worktreeDir)
-    const fixturesInjected = applyTaskFixtures(task, worktreeDir)
+    const fixturesInjected = applyTaskFixtures(task, worktreeDir, tasksDir)
 
     const judgeResults = []
     const judgeStart = Date.now()
@@ -643,11 +728,8 @@ async function executeTask(task, executorName, executorCfg, modelLabel, keep, ts
 
     const judgeDurationMs = Date.now() - judgeStart
     const totalJudgeWeight = judgeResults.reduce((sum, j) => sum + j.weight, 0)
-    const passedJudgeWeight = judgeResults
-      .filter((j) => j.pass)
-      .reduce((sum, j) => sum + j.weight, 0)
-    const score =
-      totalJudgeWeight > 0 ? Number((passedJudgeWeight / totalJudgeWeight).toFixed(4)) : 0
+    const passedJudgeWeight = judgeResults.filter((j) => j.pass).reduce((sum, j) => sum + j.weight, 0)
+    const score = totalJudgeWeight > 0 ? Number((passedJudgeWeight / totalJudgeWeight).toFixed(4)) : 0
 
     if (keep) {
       console.log(`[KEEP] Worktree preserved for ${task.id}: ${worktreeDir}`)
@@ -714,14 +796,7 @@ function printSummaryTable(results, score, executorVersion, totalDurationMs, rep
     const failed = r.judges.filter((j) => !j.pass).map((j) => j.name)
     const pct = `${(r.score * 100).toFixed(1)}% (${r.passedWeight}/${r.totalWeight})`
     const sec = `${(r.durationMs / 1000).toFixed(1)}s`
-    return [
-      r.id,
-      r.title,
-      pct,
-      sec,
-      failed.length ? failed.join(', ') : '-',
-      String(r.diff.filesChanged),
-    ]
+    return [r.id, r.title, pct, sec, failed.length ? failed.join(', ') : '-', String(r.diff.filesChanged)]
   })
 
   const widths = headers.map((h, idx) => {
@@ -748,16 +823,16 @@ function printSummaryTable(results, score, executorVersion, totalDurationMs, rep
 }
 
 async function main() {
-  const executors = loadExecutors()
-  const executorNames = Object.keys(executors)
   const opts = parseArgs(process.argv.slice(2))
+  const paths = resolvePaths(opts)
 
   if (opts.help) {
+    const executorNames = existsSync(paths.executorsPath) ? Object.keys(loadExecutors(paths.executorsPath)) : []
     printUsage(executorNames)
     return
   }
 
-  const tasks = loadTasks()
+  const tasks = loadTasks(paths.tasksDir)
 
   if (opts.list) {
     console.log('Available harness tasks:')
@@ -770,18 +845,16 @@ async function main() {
     return
   }
 
+  const executors = loadExecutors(paths.executorsPath)
+  const executorNames = Object.keys(executors)
   const executorName = opts.executor ?? executorNames[0]
   if (!executorName || !Object.hasOwn(executors, executorName)) {
-    throw new Error(
-      `Invalid --executor "${opts.executor}". Available executors: ${executorNames.join(', ')}`,
-    )
+    throw new Error(`Invalid --executor "${opts.executor}". Available executors: ${executorNames.join(', ')}`)
   }
 
   const executorCfg = executors[executorName]
   const isBaseline = executorName === 'none' || !executorCfg.bin
-  const modelLabel = isBaseline
-    ? 'baseline'
-    : (opts.model ?? executorCfg.defaultModel ?? 'default')
+  const modelLabel = isBaseline ? 'baseline' : (opts.model ?? executorCfg.defaultModel ?? 'default')
 
   let selected = []
   if (opts.all) {
@@ -789,9 +862,7 @@ async function main() {
   } else if (opts.task) {
     const found = resolveTask(tasks, opts.task)
     if (!found) {
-      throw new Error(
-        `Task "${opts.task}" not found. Available: ${tasks.map((t) => t.id).join(', ')}`,
-      )
+      throw new Error(`Task "${opts.task}" not found. Available: ${tasks.map((t) => t.id).join(', ')}`)
     }
     selected = [found]
   } else {
@@ -802,24 +873,22 @@ async function main() {
 
   const now = new Date()
   const ts = formatIsoFilename(now)
+  const safeModel = String(modelLabel).replace(/[^A-Za-z0-9._-]+/g, '-')
 
   if (opts.dryRun) {
     for (const task of selected) {
-      printDryRunTask(task, executorName, executorCfg, modelLabel, opts.keep, ts)
+      printDryRunTask(task, executorName, executorCfg, modelLabel, opts.keep, ts, paths)
     }
-    console.log(
-      `\n[DRY-RUN] Report would be written to: harness/reports/${ts}-${executorName}-${modelLabel}.json`,
-    )
+    const dryReportPath = formatDisplayPath(join(paths.reportsDir, `${ts}-${executorName}-${safeModel}.json`))
+    console.log(`\n[DRY-RUN] Report would be written to: ${dryReportPath}`)
     return
   }
 
   const runStartedAt = Date.now()
   const results = []
   for (const task of selected) {
-    console.log(
-      `==> Running ${task.id} (${task.title}) [executor=${executorName}, model=${modelLabel}] ...`,
-    )
-    const res = await executeTask(task, executorName, executorCfg, modelLabel, opts.keep, ts)
+    console.log(`==> Running ${task.id} (${task.title}) [executor=${executorName}, model=${modelLabel}] ...`)
+    const res = await executeTask(task, executorName, executorCfg, modelLabel, opts.keep, ts, paths)
     results.push(res)
   }
 
@@ -828,15 +897,13 @@ async function main() {
 
   const totalTaskWeight = results.reduce((sum, r) => sum + r.weight, 0)
   const weightedScoreSum = results.reduce((sum, r) => sum + r.score * r.weight, 0)
-  const score =
-    totalTaskWeight > 0 ? Number((weightedScoreSum / totalTaskWeight).toFixed(4)) : 0
+  const score = totalTaskWeight > 0 ? Number((weightedScoreSum / totalTaskWeight).toFixed(4)) : 0
   const weightedScore = Number(weightedScoreSum.toFixed(4))
 
-  mkdirSync(reportsDir, { recursive: true })
-  const safeModel = String(modelLabel).replace(/[^A-Za-z0-9._-]+/g, '-')
+  mkdirSync(paths.reportsDir, { recursive: true })
   const reportFilename = `${ts}-${executorName}-${safeModel}.json`
-  const reportRelPath = `harness/reports/${reportFilename}`
-  const reportFullPath = join(reportsDir, reportFilename)
+  const reportFullPath = join(paths.reportsDir, reportFilename)
+  const reportRelPath = formatDisplayPath(reportFullPath)
 
   const reportPayload = {
     generatedAt: now.toISOString(),
