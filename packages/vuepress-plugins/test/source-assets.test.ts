@@ -1,13 +1,19 @@
 import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, expect, test, vi } from 'vitest'
-import { clearPageSources, getSourcePages, registerSource, sourceAssetsPlugin } from '../src/node/utils/source-assets'
 import { loadSource } from '../src/client/source-data'
+import { clearPageSources, getSourcePages, registerSource, sourceAssetsPlugin } from '../src/node/utils/source-assets'
 
 const originalFetch = globalThis.fetch
-afterEach(() => { globalThis.fetch = originalFetch })
-const source = { name: 'basic.vue', rawCode: '<template>你好 & 100%</template>', highlightCode: '<pre>你好 &amp; 100%</pre>' }
+afterEach(() => {
+  globalThis.fetch = originalFetch
+})
+const source = {
+  name: 'basic.vue',
+  rawCode: '<template>你好 & 100%</template>',
+  highlightCode: '<pre>你好 &amp; 100%</pre>',
+}
 test('emits one content-addressed asset for both locales, replacing edited sources', () => {
   const app = { options: { base: '/docs/' } } as any
   const url = registerSource(app, 'basic:0', source)
@@ -76,7 +82,11 @@ test('edited and removed assets cannot return an old cached response', () => {
   const app = { options: { base: '/' } } as any
   const url = registerSource(app, 'edit', source, { pagePath: '/page.md', filePath: '/demo.vue' })
   const changed = { ...source, rawCode: '<template>updated</template>', highlightCode: '' }
-  const newUrl = registerSource(app, 'edit', changed, { highlight: () => '<pre>updated</pre>', pagePath: '/page.md', filePath: '/demo.vue' })
+  const newUrl = registerSource(app, 'edit', changed, {
+    highlight: () => '<pre>updated</pre>',
+    pagePath: '/page.md',
+    filePath: '/demo.vue',
+  })
   expect(newUrl).not.toBe(url)
   const use = vi.fn()
   ;(sourceAssetsPlugin(app).configureServer as any)({ middlewares: { use } })
@@ -92,7 +102,6 @@ test('edited and removed assets cannot return an old cached response', () => {
   expect(getSourcePages(app, '/demo.vue')).toEqual([])
 })
 
-
 test('HMR resolves symlinked source files to the same registered dependency', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'cedar-source-realpath-'))
   try {
@@ -104,5 +113,36 @@ test('HMR resolves symlinked source files to the same registered dependency', as
     registerSource(app, 'alias', source, { filePath: alias, pagePath: '/example.md' })
     expect(getSourcePages(app, file)).toEqual(['/example.md'])
     expect(getSourcePages(app, alias)).toEqual(['/example.md'])
-  } finally { await rm(folder, { recursive: true, force: true }) }
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
+})
+
+test('concurrent client and SSR builds sharing one plugin instance still emit client assets only', () => {
+  const app = { options: { base: '/vue/' } } as any
+  registerSource(app, 'button:0', source)
+  const plugin = sourceAssetsPlugin(app)
+
+  ;(plugin.configResolved as any)({ root: '/project', build: { ssr: false, outDir: 'dist' } })
+  ;(plugin.configResolved as any)({ root: '/project', build: { ssr: true, outDir: '.temp/.server' } })
+
+  const clientEmit = vi.fn()
+  const serverEmit = vi.fn()
+  ;(plugin.generateBundle as any).call(
+    { emitFile: clientEmit, environment: { config: { build: { ssr: false } } } },
+    { dir: '/project/dist' },
+  )
+  ;(plugin.generateBundle as any).call(
+    { emitFile: serverEmit, environment: { config: { build: { ssr: true } } } },
+    { dir: '/project/.temp/.server' },
+  )
+  expect(clientEmit).toHaveBeenCalledTimes(1)
+  expect(serverEmit).not.toHaveBeenCalled()
+
+  const fallbackClientEmit = vi.fn()
+  const fallbackServerEmit = vi.fn()
+  ;(plugin.generateBundle as any).call({ emitFile: fallbackClientEmit }, { dir: '/project/dist' })
+  ;(plugin.generateBundle as any).call({ emitFile: fallbackServerEmit }, { dir: '/project/.temp/.server' })
+  expect(fallbackClientEmit).toHaveBeenCalledTimes(1)
+  expect(fallbackServerEmit).not.toHaveBeenCalled()
 })
