@@ -13,6 +13,7 @@ const packages = {
       'check-major-release',
       'ci-toolchain-check',
       'copied-source-normalization',
+      'eval-harness',
       'package-check',
       'publish-metadata-check',
       'published-environment-check',

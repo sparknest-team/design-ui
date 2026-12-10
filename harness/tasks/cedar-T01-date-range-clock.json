@@ -1,0 +1,44 @@
+{
+  "id": "cedar-T01",
+  "title": "日期范围面板视图切换按钮应显示已选日期与时间",
+  "repo": "cedar-design-web",
+  "base": "ed1672a1",
+  "weight": 3,
+  "prompt": "用户反馈日期范围面板底部的视图切换按钮文案不对：进入时间视图后应显示当前已选的时间段（例如 09:30:00 – 18:45:00），\n回到日历视图后应显示已选日期范围（例如 2026-10-21 – 2026-10-24）。现在点进去只显示固定提示文字。\n请修好这个行为，保持既有交互、样式和对外 API 不变，不要改动其他组件，不要升级依赖。",
+  "fixtures": [
+    {
+      "from": "fixtures/cedar-T01/range-grouping.spec.js",
+      "to": "packages/ui/src/date-range/__tests__/range-grouping.spec.js"
+    }
+  ],
+  "judges": [
+    {
+      "name": "fixture-unit",
+      "type": "cmd",
+      "cmd": "pnpm --filter @cedar-design/ui-vue exec vitest run src/date-range --reporter=dot",
+      "weight": 5,
+      "timeout": 240
+    },
+    {
+      "name": "picker-unit",
+      "type": "cmd",
+      "cmd": "pnpm --filter @cedar-design/ui-vue exec vitest run src/date/picker --reporter=dot",
+      "weight": 1,
+      "timeout": 240
+    },
+    {
+      "name": "build",
+      "type": "cmd",
+      "cmd": "pnpm build:lib",
+      "weight": 1,
+      "timeout": 300
+    },
+    {
+      "name": "api-naming",
+      "type": "cmd",
+      "cmd": "pnpm check:api-naming",
+      "weight": 1,
+      "timeout": 120
+    }
+  ]
+}
