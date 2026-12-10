@@ -7,6 +7,7 @@ const entries = {
   'case-paths-check': 'bin/case-paths-check.mjs',
   'check-major-release': 'bin/check-major-release.mjs',
   'ci-toolchain-check': 'bin/ci-toolchain-check.mjs',
+  eval: 'bin/eval-harness.mjs',
   'package-check': 'bin/package-check.mjs',
   'publish-metadata-check': 'bin/publish-metadata-check.mjs',
   'published-environment-check': 'bin/published-environment-check.mjs',

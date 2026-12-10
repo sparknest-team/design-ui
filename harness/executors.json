@@ -1,0 +1,30 @@
+{
+  "agy": {
+    "bin": "$HOME/.local/bin/agy",
+    "args": [
+      "-p",
+      "{prompt}",
+      "--mode",
+      "accept-edits",
+      "--dangerously-skip-permissions",
+      "--disable-slash-commands",
+      "--model",
+      "{model}"
+    ],
+    "env": {
+      "HOME_REAL": "$HOME",
+      "HTTPS_PROXY": "http://127.0.0.1:7897",
+      "HTTP_PROXY": "http://127.0.0.1:7897"
+    },
+    "pathPrepend": ["$HOME/.local/bin"],
+    "defaultModel": "gemini-4-carbon-medium"
+  },
+  "codex": {
+    "bin": "codex",
+    "args": ["exec", "-m", "{model}", "--skip-git-repo-check", "{prompt}"],
+    "env": {},
+    "pathPrepend": [],
+    "defaultModel": "gpt-6.2-sol"
+  },
+  "none": { "bin": null }
+}

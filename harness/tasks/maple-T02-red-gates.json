@@ -1,0 +1,45 @@
+{
+  "id": "maple-T02",
+  "title": "让 main 上一直红的质量闸门真正通过",
+  "repo": "maple-design-mobile",
+  "base": "5ae87dff",
+  "weight": 3,
+  "prompt": "本仓有几条质量闸门在 main 上一直是红的：它们被更早的失败步骤挡着，实际从未真正执行过。\n目标是让下列命令全部通过：\n  pnpm check:doc-pipeline\n  pnpm check:icon-bundle\n  pnpm check:shared\n  pnpm check:source-normalization\n  pnpm typecheck:playground\n约束：TypeScript 版本保持 7.1.0-beta 不变，不要引入 TS6 别名或新依赖；\n文档漂移只需重新运行生成器产出，不要手改文档内容；\nplayground 是私有包（private: true，不发 npm），不要为了绕过而在组件主包 packages/ui 里改动。",
+  "judges": [
+    {
+      "name": "doc-pipeline",
+      "type": "cmd",
+      "cmd": "pnpm check:doc-pipeline",
+      "weight": 2,
+      "timeout": 300
+    },
+    {
+      "name": "icon-bundle",
+      "type": "cmd",
+      "cmd": "pnpm check:icon-bundle",
+      "weight": 1,
+      "timeout": 300
+    },
+    {
+      "name": "shared",
+      "type": "cmd",
+      "cmd": "pnpm check:shared",
+      "weight": 1,
+      "timeout": 300
+    },
+    {
+      "name": "source-normalization",
+      "type": "cmd",
+      "cmd": "pnpm check:source-normalization",
+      "weight": 1,
+      "timeout": 300
+    },
+    {
+      "name": "typecheck-playground",
+      "type": "cmd",
+      "cmd": "pnpm typecheck:playground",
+      "weight": 2,
+      "timeout": 300
+    }
+  ]
+}
