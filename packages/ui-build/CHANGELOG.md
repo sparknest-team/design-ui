@@ -1,5 +1,11 @@
 # @sparknest/ui-build-vue
 
+## 1.10.0
+
+### Minor Changes
+
+- [#79](https://github.com/sparknest-team/design-ui/pull/79) [`0cd3504`](https://github.com/sparknest-team/design-ui/commit/0cd3504fbb9b187ac76ace8225d4fe72f7fd9b83) Thanks [@sparknest-team](https://github.com/sparknest-team)! - 新增 `ui-build-check eval` 子命令，将 AI 编码评测 harness 打包发布为可跨仓调用的命令行入口，并支持通过 `--tasks`、`--executors`、`--reports`、`--repos` 与 `HARNESS_PROXY` 自定义路径和代理。
+
 ## 1.9.2
 
 No changes in this release.
