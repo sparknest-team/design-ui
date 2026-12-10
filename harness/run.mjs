@@ -1,22 +1,28 @@
 #!/usr/bin/env node
 import { execFileSync, spawn } from 'node:child_process'
 import {
+  chmodSync,
+  copyFileSync,
+  cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { delimiter, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const tasksDir = resolve(__dirname, 'tasks')
 const reportsDir = resolve(__dirname, 'reports')
+const executorsPath = resolve(__dirname, 'executors.json')
 const workspaceParent = resolve(__dirname, '..', '..')
 
 function sanitizeText(text) {
@@ -29,13 +35,30 @@ function sanitizeText(text) {
     .replace(/((?:token|secret|password|api[_-]?key)\s*[=:]\s*)[^\s"',;]+/gi, '$1[REDACTED]')
 }
 
+function expandHome(value) {
+  if (typeof value !== 'string') return value
+  const home = homedir()
+  return value.replace(/\$\{HOME\}|\$HOME(?=$|[^A-Za-z0-9_])/g, home)
+}
+
+function loadExecutors() {
+  if (!existsSync(executorsPath)) {
+    throw new Error(`Executors configuration not found: ${executorsPath}`)
+  }
+  const parsed = JSON.parse(readFileSync(executorsPath, 'utf8'))
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`Invalid executors configuration in ${executorsPath}`)
+  }
+  return parsed
+}
+
 function parseArgs(argv) {
   const opts = {
     list: false,
     all: false,
     task: null,
-    executor: 'agy',
-    model: 'gemini-4-carbon-medium',
+    executor: null,
+    model: null,
     keep: false,
     dryRun: false,
     help: false,
@@ -58,11 +81,12 @@ function parseArgs(argv) {
   return opts
 }
 
-function printUsage() {
+function printUsage(executorNames = []) {
+  const execHint = executorNames.length > 0 ? executorNames.join('|') : '<executor>'
   console.log(`Usage:
   node harness/run.mjs --list
-  node harness/run.mjs --task <id> [--executor agy|none] [--model <model>] [--keep] [--dry-run]
-  node harness/run.mjs --all [--executor agy|none] [--model <model>] [--keep] [--dry-run]`)
+  node harness/run.mjs --task <id> [--executor ${execHint}] [--model <model>] [--keep] [--dry-run]
+  node harness/run.mjs --all [--executor ${execHint}] [--model <model>] [--keep] [--dry-run]`)
 }
 
 function loadTasks() {
@@ -90,23 +114,153 @@ function formatIsoFilename(date = new Date()) {
   return date.toISOString().replace(/[:.]/g, '-')
 }
 
-function linkWorkspaceNodeModules(repoDir, worktreeDir) {
-  const rootModules = join(repoDir, 'node_modules')
-  const targetRootModules = join(worktreeDir, 'node_modules')
-  if (existsSync(rootModules) && !existsSync(targetRootModules)) {
-    symlinkSync(rootModules, targetRootModules, 'dir')
-  }
-  const packagesDir = join(repoDir, 'packages')
-  if (!existsSync(packagesDir)) return
-  for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    const pkgModules = join(packagesDir, entry.name, 'node_modules')
-    const targetPkgDir = join(worktreeDir, 'packages', entry.name)
-    const targetPkgModules = join(targetPkgDir, 'node_modules')
-    if (existsSync(pkgModules) && existsSync(targetPkgDir) && !existsSync(targetPkgModules)) {
-      symlinkSync(pkgModules, targetPkgModules, 'dir')
+function buildExecutorEnv(executorCfg) {
+  const env = { ...process.env }
+  if (executorCfg.env && typeof executorCfg.env === 'object') {
+    for (const [key, val] of Object.entries(executorCfg.env)) {
+      if (val !== undefined && val !== null) {
+        env[key] = expandHome(String(val))
+      }
     }
   }
+  const prepend = Array.isArray(executorCfg.pathPrepend)
+    ? executorCfg.pathPrepend.map((p) => expandHome(String(p))).filter(Boolean)
+    : []
+  if (prepend.length > 0) {
+    const existingPath = env.PATH ?? ''
+    env.PATH = existingPath
+      ? `${prepend.join(delimiter)}${delimiter}${existingPath}`
+      : prepend.join(delimiter)
+  }
+  return env
+}
+
+function buildExecutorInvocation(executorCfg, { prompt, model }) {
+  const bin = expandHome(executorCfg.bin)
+  const rawArgs = Array.isArray(executorCfg.args) ? executorCfg.args : []
+  const args = rawArgs.map((item) =>
+    String(item).replaceAll('{prompt}', prompt).replaceAll('{model}', model),
+  )
+  return { bin, args }
+}
+
+function linkSingleNodeModules(srcModules, dstModules) {
+  if (!existsSync(srcModules) || existsSync(dstModules)) return
+  mkdirSync(dstModules, { recursive: true })
+
+  for (const entry of readdirSync(srcModules)) {
+    const srcEntry = join(srcModules, entry)
+    const dstEntry = join(dstModules, entry)
+
+    if (entry === '.bin') {
+      const stat = lstatSync(srcEntry)
+      if (stat.isDirectory()) {
+        mkdirSync(dstEntry, { recursive: true })
+        for (const binName of readdirSync(srcEntry)) {
+          const srcBin = join(srcEntry, binName)
+          const dstBin = join(dstEntry, binName)
+          const binStat = lstatSync(srcBin)
+          if (binStat.isSymbolicLink()) {
+            const linkTarget = readlinkSync(srcBin)
+            symlinkSync(linkTarget, dstBin)
+          } else if (binStat.isFile()) {
+            copyFileSync(srcBin, dstBin)
+            chmodSync(dstBin, binStat.mode)
+          }
+        }
+        continue
+      }
+    }
+
+    if (entry.startsWith('@')) {
+      const stat = lstatSync(srcEntry)
+      if (stat.isDirectory()) {
+        const subEntries = readdirSync(srcEntry)
+        const hasWorkspaceLinks = subEntries.some((sub) => {
+          const subPath = join(srcEntry, sub)
+          if (!lstatSync(subPath).isSymbolicLink()) return false
+          const target = readlinkSync(subPath)
+          return target.startsWith('..') && !target.includes('.pnpm')
+        })
+        if (hasWorkspaceLinks) {
+          mkdirSync(dstEntry, { recursive: true })
+          for (const sub of subEntries) {
+            const srcSub = join(srcEntry, sub)
+            const dstSub = join(dstEntry, sub)
+            const subStat = lstatSync(srcSub)
+            if (subStat.isSymbolicLink()) {
+              const target = readlinkSync(srcSub)
+              if (target.startsWith('..') && !target.includes('.pnpm')) {
+                symlinkSync(target, dstSub)
+                continue
+              }
+            }
+            symlinkSync(srcSub, dstSub)
+          }
+          continue
+        }
+      }
+    }
+
+    symlinkSync(srcEntry, dstEntry)
+  }
+}
+
+function linkWorkspaceNodeModules(repoDir, worktreeDir) {
+  linkSingleNodeModules(join(repoDir, 'node_modules'), join(worktreeDir, 'node_modules'))
+
+  const packagesDir = join(repoDir, 'packages')
+  if (!existsSync(packagesDir)) return
+
+  const prebuiltDirNames = ['lib', 'es', 'types', 'types-generated', 'dist']
+
+  for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const srcPkgDir = join(packagesDir, entry.name)
+    const dstPkgDir = join(worktreeDir, 'packages', entry.name)
+    if (!existsSync(dstPkgDir)) continue
+
+    linkSingleNodeModules(join(srcPkgDir, 'node_modules'), join(dstPkgDir, 'node_modules'))
+
+    for (const dirName of prebuiltDirNames) {
+      const srcBuilt = join(srcPkgDir, dirName)
+      const dstBuilt = join(dstPkgDir, dirName)
+      if (existsSync(srcBuilt) && !existsSync(dstBuilt)) {
+        cpSync(srcBuilt, dstBuilt, { recursive: true })
+      }
+    }
+  }
+}
+
+function applyTaskFixtures(task, worktreeDir) {
+  const fixtures = Array.isArray(task.fixtures) ? task.fixtures : []
+  const injected = []
+
+  for (const item of fixtures) {
+    if (!item || typeof item.from !== 'string' || typeof item.to !== 'string') {
+      throw new Error(`Invalid fixture entry in task ${task.id}: expected { from, to }`)
+    }
+    const srcPath = resolve(__dirname, item.from)
+    const relFromHarness = relative(__dirname, srcPath)
+    if (relFromHarness.startsWith('..')) {
+      throw new Error(`Fixture "from" path escapes harness/: ${item.from}`)
+    }
+    if (!existsSync(srcPath)) {
+      throw new Error(`Fixture source file not found: ${srcPath}`)
+    }
+
+    const dstPath = resolve(worktreeDir, item.to)
+    const relFromWorktree = relative(worktreeDir, dstPath)
+    if (relFromWorktree.startsWith('..')) {
+      throw new Error(`Fixture "to" path escapes worktree: ${item.to}`)
+    }
+
+    mkdirSync(dirname(dstPath), { recursive: true })
+    copyFileSync(srcPath, dstPath)
+    injected.push({ from: item.from, to: item.to })
+  }
+
+  return injected
 }
 
 function collectDiffInfo(worktreeDir) {
@@ -225,13 +379,44 @@ function runProcess({ command, args, cwd, env, shell = false, timeoutSec = 300, 
   })
 }
 
+async function resolveExecutorVersion(executorCfg) {
+  if (!executorCfg || !executorCfg.bin) {
+    return 'none'
+  }
+  const bin = expandHome(executorCfg.bin)
+  const env = buildExecutorEnv(executorCfg)
+  const res = await runProcess({
+    command: bin,
+    args: ['--version'],
+    cwd: __dirname,
+    env,
+    shell: false,
+    timeoutSec: 15,
+    stdinIgnore: true,
+  })
+  if (res.timedOut || res.code !== 0) {
+    return 'unknown'
+  }
+  const firstLine = `${res.stdout}\n${res.stderr}`
+    .split('\n')
+    .map((line) => line.trim())
+    .find(Boolean)
+  return firstLine ? sanitizeText(firstLine) : 'unknown'
+}
+
 function checkRelativePathDependencies(cmd, worktreeDir) {
+  const baseDirs = [worktreeDir]
+  for (const dirMatch of cmd.matchAll(/(?:--dir(?:=|\s+)|-C\s+)([^\s"'`;&|]+)/g)) {
+    baseDirs.push(resolve(worktreeDir, dirMatch[1]))
+  }
+
   const matches = cmd.matchAll(/(?:^|\s)(\.\.\/[^\s"'`;&|]+)/g)
   for (const match of matches) {
     const relTarget = match[1]
-    const resolvedTarget = resolve(worktreeDir, relTarget)
-    if (!existsSync(resolvedTarget)) {
-      return `Missing relative command dependency: ${relTarget} (resolved from worktree to ${resolvedTarget})`
+    const found = baseDirs.some((base) => existsSync(resolve(base, relTarget)))
+    if (!found) {
+      const resolvedTarget = resolve(baseDirs.at(-1), relTarget)
+      return `Missing relative command dependency: ${relTarget} (resolved to ${resolvedTarget})`
     }
   }
   return null
@@ -252,15 +437,16 @@ function extractFailureReason(result) {
 }
 
 async function evaluateJudge(judge, worktreeDir, diffInfo) {
+  const judgeType = judge.type ?? (judge.cmd ? 'cmd' : undefined)
   const weight = Number(judge.weight ?? 1)
   const started = Date.now()
 
-  if (judge.type === 'file') {
+  if (judgeType === 'file') {
     const target = resolve(worktreeDir, judge.path)
     const pass = existsSync(target)
     return {
       name: judge.name,
-      type: judge.type,
+      type: judgeType,
       weight,
       pass,
       durationMs: Date.now() - started,
@@ -268,13 +454,13 @@ async function evaluateJudge(judge, worktreeDir, diffInfo) {
     }
   }
 
-  if (judge.type === 'diff') {
+  if (judgeType === 'diff') {
     const minFiles = Number(judge.min_files ?? 1)
     const count = diffInfo.filesChanged
     const pass = count >= minFiles
     return {
       name: judge.name,
-      type: judge.type,
+      type: judgeType,
       weight,
       pass,
       durationMs: Date.now() - started,
@@ -282,12 +468,12 @@ async function evaluateJudge(judge, worktreeDir, diffInfo) {
     }
   }
 
-  if (judge.type === 'cmd') {
+  if (judgeType === 'cmd') {
     const missingDep = checkRelativePathDependencies(judge.cmd, worktreeDir)
     if (missingDep) {
       return {
         name: judge.name,
-        type: judge.type,
+        type: judgeType,
         cmd: judge.cmd,
         weight,
         pass: false,
@@ -307,7 +493,7 @@ async function evaluateJudge(judge, worktreeDir, diffInfo) {
     const pass = !result.timedOut && result.code === 0
     return {
       name: judge.name,
-      type: judge.type,
+      type: judgeType,
       cmd: judge.cmd,
       weight,
       pass,
@@ -318,60 +504,76 @@ async function evaluateJudge(judge, worktreeDir, diffInfo) {
 
   return {
     name: judge.name,
-    type: String(judge.type),
+    type: String(judgeType),
     weight,
     pass: false,
     durationMs: Date.now() - started,
-    reason: `Unsupported judge type: ${judge.type}`,
+    reason: `Unsupported judge type: ${judgeType}`,
   }
 }
 
-function buildAgyEnv() {
-  const realHome = homedir()
-  const localBin = join(realHome, '.local', 'bin')
-  const proxyUrl = ['http://127', '0', '0', '1:7897'].join('.')
-  return {
-    ...process.env,
-    HOME_REAL: realHome,
-    HTTPS_PROXY: proxyUrl,
-    HTTP_PROXY: proxyUrl,
-    PATH: `${localBin}:${process.env.PATH ?? ''}`,
-  }
-}
-
-function printDryRunTask(task, opts, ts) {
+function printDryRunTask(task, executorName, executorCfg, modelLabel, keep, ts) {
   const repoDir = resolve(workspaceParent, task.repo)
-  const sampleWorktree = join(workspaceParent, `.harness-worktree-${task.id}-<rand>`)
-  const agyBin = join(homedir(), '.local', 'bin', 'agy')
+  const sampleWorktree = join(workspaceParent, `.harness-wt-${task.id}-<rand>`)
+  let step = 1
+
   console.log(`\n[DRY-RUN] Task ${task.id}: ${task.title} (weight=${task.weight})`)
-  console.log(`  1. git -C ${repoDir} worktree add --detach ${sampleWorktree} ${task.base}`)
-  console.log(`  2. symlink workspace node_modules from ${repoDir} -> ${sampleWorktree}`)
-  if (opts.executor === 'agy') {
+  console.log(`  ${step++}. git -C ${repoDir} worktree add --detach ${sampleWorktree} ${task.base}`)
+  console.log(`  ${step++}. link workspace node_modules & prebuilt package outputs from ${repoDir} -> ${sampleWorktree}`)
+
+  if (executorCfg.bin) {
     const singleLinePrompt = task.prompt.replace(/\s+/g, ' ').trim()
+    const { bin, args } = buildExecutorInvocation(executorCfg, {
+      prompt: singleLinePrompt,
+      model: modelLabel,
+    })
+    const argvPreview = [bin, ...args].map((a) => JSON.stringify(a)).join(' ')
     console.log(
-      `  3. (cd ${sampleWorktree} && ${agyBin} -p ${JSON.stringify(singleLinePrompt)} --mode accept-edits --dangerously-skip-permissions --disable-slash-commands --model ${opts.model} </dev/null) > harness/reports/${ts}-${task.id}.log 2>&1`,
+      `  ${step++}. [executor:${executorName}] (cd ${sampleWorktree} && exec ${argvPreview} </dev/null) > harness/reports/${ts}-${task.id}.log 2>&1`,
     )
+    console.log(`  ${step++}. [version] ${JSON.stringify(bin)} "--version" (capture first line)`)
   } else {
-    console.log(`  3. executor=none (skip AI execution)`)
+    console.log(`  ${step++}. [executor:${executorName}] bin=null (skip AI execution)`)
   }
-  console.log(`  4. git -C ${sampleWorktree} diff --stat`)
+
+  console.log(`  ${step++}. git -C ${sampleWorktree} diff --stat`)
+
+  const fixtures = Array.isArray(task.fixtures) ? task.fixtures : []
+  if (fixtures.length > 0) {
+    for (const item of fixtures) {
+      console.log(
+        `  ${step++}. [fixture] cp ${join('harness', item.from)} ${join(sampleWorktree, item.to)}`,
+      )
+    }
+  } else {
+    console.log(`  ${step++}. [fixture] none`)
+  }
+
   for (const judge of task.judges) {
-    if (judge.type === 'cmd') {
-      console.log(`  5. [judge:${judge.name}] (cd ${sampleWorktree} && ${judge.cmd}) # timeout=${judge.timeout ?? 180}s, weight=${judge.weight ?? 1}`)
-    } else if (judge.type === 'file') {
-      console.log(`  5. [judge:${judge.name}] check file exists: ${judge.path} # weight=${judge.weight ?? 1}`)
-    } else if (judge.type === 'diff') {
-      console.log(`  5. [judge:${judge.name}] check git diff files >= ${judge.min_files} # weight=${judge.weight ?? 1}`)
+    const judgeType = judge.type ?? (judge.cmd ? 'cmd' : undefined)
+    if (judgeType === 'cmd') {
+      console.log(
+        `  ${step++}. [judge:${judge.name}] (cd ${sampleWorktree} && ${judge.cmd}) # timeout=${judge.timeout ?? 180}s, weight=${judge.weight ?? 1}`,
+      )
+    } else if (judgeType === 'file') {
+      console.log(
+        `  ${step++}. [judge:${judge.name}] check file exists: ${judge.path} # weight=${judge.weight ?? 1}`,
+      )
+    } else if (judgeType === 'diff') {
+      console.log(
+        `  ${step++}. [judge:${judge.name}] check git diff files >= ${judge.min_files} # weight=${judge.weight ?? 1}`,
+      )
     }
   }
-  if (opts.keep) {
-    console.log(`  6. --keep enabled: keep worktree at ${sampleWorktree}`)
+
+  if (keep) {
+    console.log(`  ${step++}. --keep enabled: keep worktree at ${sampleWorktree}`)
   } else {
-    console.log(`  6. git -C ${repoDir} worktree remove --force ${sampleWorktree}`)
+    console.log(`  ${step++}. git -C ${repoDir} worktree remove --force ${sampleWorktree}`)
   }
 }
 
-async function executeTask(task, opts, ts) {
+async function executeTask(task, executorName, executorCfg, modelLabel, keep, ts) {
   const repoDir = resolve(workspaceParent, task.repo)
   if (!existsSync(repoDir)) {
     throw new Error(`Sibling repository not found: ${repoDir}`)
@@ -400,29 +602,23 @@ async function executeTask(task, opts, ts) {
     linkWorkspaceNodeModules(repoDir, worktreeDir)
 
     let executorResult = null
-    if (opts.executor === 'agy') {
-      const agyBin = join(homedir(), '.local', 'bin', 'agy')
+    if (executorCfg.bin) {
+      const { bin, args } = buildExecutorInvocation(executorCfg, {
+        prompt: task.prompt,
+        model: modelLabel,
+      })
       const logPath = join(reportsDir, `${ts}-${task.id}.log`)
       const res = await runProcess({
-        command: agyBin,
-        args: [
-          '-p',
-          task.prompt,
-          '--mode',
-          'accept-edits',
-          '--dangerously-skip-permissions',
-          '--disable-slash-commands',
-          '--model',
-          opts.model,
-        ],
+        command: bin,
+        args,
         cwd: worktreeDir,
-        env: buildAgyEnv(),
+        env: buildExecutorEnv(executorCfg),
         shell: false,
-        timeoutSec: 900,
+        timeoutSec: Number(executorCfg.timeout ?? 900),
         stdinIgnore: true,
       })
       const logContent = sanitizeText(
-        `# Task: ${task.id}\n# Model: ${opts.model}\n# Exit: ${res.code} (timedOut=${res.timedOut}, durationMs=${res.durationMs})\n\n--- STDOUT ---\n${res.stdout}\n\n--- STDERR ---\n${res.stderr}\n`,
+        `# Task: ${task.id}\n# Executor: ${executorName}\n# Model: ${modelLabel}\n# Exit: ${res.code} (timedOut=${res.timedOut}, durationMs=${res.durationMs})\n\n--- STDOUT ---\n${res.stdout}\n\n--- STDERR ---\n${res.stderr}\n`,
       )
       mkdirSync(reportsDir, { recursive: true })
       writeFileSync(logPath, logContent, 'utf8')
@@ -435,6 +631,8 @@ async function executeTask(task, opts, ts) {
     }
 
     const diffInfo = collectDiffInfo(worktreeDir)
+    const fixturesInjected = applyTaskFixtures(task, worktreeDir)
+
     const judgeResults = []
     const judgeStart = Date.now()
 
@@ -448,9 +646,10 @@ async function executeTask(task, opts, ts) {
     const passedJudgeWeight = judgeResults
       .filter((j) => j.pass)
       .reduce((sum, j) => sum + j.weight, 0)
-    const score = totalJudgeWeight > 0 ? Number((passedJudgeWeight / totalJudgeWeight).toFixed(4)) : 0
+    const score =
+      totalJudgeWeight > 0 ? Number((passedJudgeWeight / totalJudgeWeight).toFixed(4)) : 0
 
-    if (opts.keep) {
+    if (keep) {
       console.log(`[KEEP] Worktree preserved for ${task.id}: ${worktreeDir}`)
     }
 
@@ -465,8 +664,9 @@ async function executeTask(task, opts, ts) {
       totalWeight: totalJudgeWeight,
       durationMs: Date.now() - taskStart,
       judgeDurationMs,
-      worktreeKept: opts.keep ? worktreeDir : null,
+      worktreeKept: keep ? worktreeDir : null,
       executorRun: executorResult,
+      fixtures: fixturesInjected,
       diff: {
         stat: sanitizeText(diffInfo.stat),
         summary: sanitizeText(diffInfo.summary),
@@ -478,7 +678,7 @@ async function executeTask(task, opts, ts) {
       judges: judgeResults,
     }
   } finally {
-    if (!opts.keep) {
+    if (!keep) {
       if (worktreeAdded) {
         try {
           execFileSync('git', ['-C', repoDir, 'worktree', 'remove', '--force', worktreeDir], {
@@ -508,7 +708,7 @@ function padCell(str, width) {
   return str + ' '.repeat(pad)
 }
 
-function printSummaryTable(results, overallScore, reportRelPath) {
+function printSummaryTable(results, score, executorVersion, totalDurationMs, reportRelPath) {
   const headers = ['题号', '标题', '得分', '耗时', '失败项', '改动文件数']
   const rows = results.map((r) => {
     const failed = r.judges.filter((j) => !j.pass).map((j) => j.name)
@@ -543,14 +743,17 @@ function printSummaryTable(results, overallScore, reportRelPath) {
   }
   console.log(sep)
   console.log(
-    `加权总分: ${(overallScore * 100).toFixed(1)}% | 报告: ${reportRelPath}\n`,
+    `加权总分: ${(score * 100).toFixed(1)}% | 总耗时: ${(totalDurationMs / 1000).toFixed(1)}s | 执行器版本: ${executorVersion} | 报告: ${reportRelPath}\n`,
   )
 }
 
 async function main() {
+  const executors = loadExecutors()
+  const executorNames = Object.keys(executors)
   const opts = parseArgs(process.argv.slice(2))
+
   if (opts.help) {
-    printUsage()
+    printUsage(executorNames)
     return
   }
 
@@ -559,16 +762,26 @@ async function main() {
   if (opts.list) {
     console.log('Available harness tasks:')
     for (const t of tasks) {
+      const fixtureCount = Array.isArray(t.fixtures) ? t.fixtures.length : 0
       console.log(
-        `  - ${t.id.padEnd(10)} [repo=${t.repo}, base=${t.base}, weight=${t.weight}, judges=${t.judges.length}] ${t.title}`,
+        `  - ${t.id.padEnd(10)} [repo=${t.repo}, base=${t.base}, weight=${t.weight}, fixtures=${fixtureCount}, judges=${t.judges.length}] ${t.title}`,
       )
     }
     return
   }
 
-  if (!['agy', 'none'].includes(opts.executor)) {
-    throw new Error(`Invalid --executor "${opts.executor}". Expected "agy" or "none".`)
+  const executorName = opts.executor ?? executorNames[0]
+  if (!executorName || !Object.hasOwn(executors, executorName)) {
+    throw new Error(
+      `Invalid --executor "${opts.executor}". Available executors: ${executorNames.join(', ')}`,
+    )
   }
+
+  const executorCfg = executors[executorName]
+  const isBaseline = executorName === 'none' || !executorCfg.bin
+  const modelLabel = isBaseline
+    ? 'baseline'
+    : (opts.model ?? executorCfg.defaultModel ?? 'default')
 
   let selected = []
   if (opts.all) {
@@ -582,54 +795,64 @@ async function main() {
     }
     selected = [found]
   } else {
-    printUsage()
+    printUsage(executorNames)
     process.exitCode = 1
     return
   }
 
   const now = new Date()
   const ts = formatIsoFilename(now)
-  const modelLabel = opts.executor === 'none' ? 'baseline' : opts.model
 
   if (opts.dryRun) {
     for (const task of selected) {
-      printDryRunTask(task, opts, ts)
+      printDryRunTask(task, executorName, executorCfg, modelLabel, opts.keep, ts)
     }
     console.log(
-      `\n[DRY-RUN] Report would be written to: harness/reports/${ts}-${opts.executor}-${modelLabel}.json`,
+      `\n[DRY-RUN] Report would be written to: harness/reports/${ts}-${executorName}-${modelLabel}.json`,
     )
     return
   }
 
+  const runStartedAt = Date.now()
   const results = []
   for (const task of selected) {
-    console.log(`==> Running ${task.id} (${task.title}) [executor=${opts.executor}] ...`)
-    const res = await executeTask(task, opts, ts)
+    console.log(
+      `==> Running ${task.id} (${task.title}) [executor=${executorName}, model=${modelLabel}] ...`,
+    )
+    const res = await executeTask(task, executorName, executorCfg, modelLabel, opts.keep, ts)
     results.push(res)
   }
 
+  const executorVersion = await resolveExecutorVersion(executorCfg)
+  const totalDurationMs = Date.now() - runStartedAt
+
   const totalTaskWeight = results.reduce((sum, r) => sum + r.weight, 0)
   const weightedScoreSum = results.reduce((sum, r) => sum + r.score * r.weight, 0)
-  const overallScore =
+  const score =
     totalTaskWeight > 0 ? Number((weightedScoreSum / totalTaskWeight).toFixed(4)) : 0
+  const weightedScore = Number(weightedScoreSum.toFixed(4))
 
   mkdirSync(reportsDir, { recursive: true })
   const safeModel = String(modelLabel).replace(/[^A-Za-z0-9._-]+/g, '-')
-  const reportFilename = `${ts}-${opts.executor}-${safeModel}.json`
+  const reportFilename = `${ts}-${executorName}-${safeModel}.json`
   const reportRelPath = `harness/reports/${reportFilename}`
   const reportFullPath = join(reportsDir, reportFilename)
 
   const reportPayload = {
     generatedAt: now.toISOString(),
-    executor: opts.executor,
+    executor: executorName,
+    executorVersion,
     model: modelLabel,
-    overallScore,
+    score,
+    maxScore: 1,
+    weightedScore,
     totalTaskWeight,
+    totalDurationMs,
     tasks: results,
   }
 
   writeFileSync(reportFullPath, sanitizeText(JSON.stringify(reportPayload, null, 2)) + '\n', 'utf8')
-  printSummaryTable(results, overallScore, reportRelPath)
+  printSummaryTable(results, score, executorVersion, totalDurationMs, reportRelPath)
 }
 
 main().catch((err) => {

@@ -1,0 +1,41 @@
+{
+  "id": "maple-T03",
+  "title": "时间范围面板起止端提示与切换按钮文案",
+  "repo": "maple-design-mobile",
+  "base": "0c21b43d",
+  "weight": 2,
+  "prompt": "移动端日期时间范围面板的起止端提示有问题：开始/结束两个端点的标题与当前值显示不一致，\n切换端点后底部视图切换按钮的文案也不跟随。请按本仓 date-range 既有结构修正，\n需要时可新增面板内部的展示组件，但不要改动其他组件、不要升级依赖。",
+  "fixtures": [
+    {
+      "from": "fixtures/maple-T03/time-range-panel.spec.js",
+      "to": "packages/ui/src/date-range/__tests__/time-range-panel.spec.js"
+    },
+    {
+      "from": "fixtures/maple-T03/calendar-summary.spec.js",
+      "to": "packages/ui/src/date-range/__tests__/calendar-summary.spec.js"
+    }
+  ],
+  "judges": [
+    {
+      "name": "fixture-unit",
+      "type": "cmd",
+      "cmd": "pnpm --dir packages/ui exec vitest run --config ../cli/lib/node/config/vitest.config.js src/date-range --reporter=dot",
+      "weight": 5,
+      "timeout": 300
+    },
+    {
+      "name": "build",
+      "type": "cmd",
+      "cmd": "pnpm build:lib",
+      "weight": 1,
+      "timeout": 300
+    },
+    {
+      "name": "api-naming",
+      "type": "cmd",
+      "cmd": "pnpm check:api-naming",
+      "weight": 1,
+      "timeout": 120
+    }
+  ]
+}
