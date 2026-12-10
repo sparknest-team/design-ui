@@ -1,0 +1,21 @@
+{
+  "id": "cedar-T01",
+  "title": "新增 Tag 组件",
+  "repo": "cedar-design-web",
+  "base": "3e39233d",
+  "weight": 3,
+  "prompt": "在本仓库 packages/ui/src/ 下新增一个 Tag 组件，参照 packages/ui/src/button/ 的目录结构。\n要求：\n1. 必须有 Tag.vue、props.ts、index.ts、README.md、README.en-US.md、__tests__/ 目录\n2. props 包含 closable (boolean, 默认 false) 和 type 字符串字面量，取值必须符合本仓 api-naming 规范\n3. 组件使用 BEM 类名（cedar-tag、cedar-tag__close），样式放 style/ 目录\n4. 补齐 __tests__ 下的单测，覆盖 closable 为真时点击关闭按钮会 emit close\n5. 不要修改任何已有组件",
+  "judges": [
+    { "name": "build", "type": "cmd", "cmd": "pnpm build:lib", "weight": 1, "timeout": 300 },
+    { "name": "api-naming", "type": "cmd", "cmd": "pnpm check:api-naming", "weight": 1, "timeout": 120 },
+    {
+      "name": "unit",
+      "type": "cmd",
+      "cmd": "pnpm --filter @cedar-design/ui-vue exec vitest run src/tag --reporter=dot",
+      "weight": 2,
+      "timeout": 180
+    },
+    { "name": "files-touched", "type": "diff", "min_files": 5, "weight": 1 },
+    { "name": "tag-vue", "type": "file", "path": "packages/ui/src/tag/Tag.vue", "weight": 1 }
+  ]
+}

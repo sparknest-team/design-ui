@@ -1,0 +1,25 @@
+{
+  "id": "maple-T03",
+  "title": "修正组件 API 文档标题结构",
+  "repo": "maple-design-mobile",
+  "base": "c6231c36",
+  "weight": 2,
+  "prompt": "本仓的组件文档 API 标题有统一规范。请阅读 design-ui 仓 ../design-ui/standards/component-anatomy.md 中\n「API 文档标题」一节，然后运行 node ../design-ui/bin/normalize-api-headings.mjs 检查本仓所有组件文档，\n按提示修正不符合规范的标题（中英文都要改），不要改动正文内容和示例代码。",
+  "judges": [
+    {
+      "name": "api-headings",
+      "type": "cmd",
+      "cmd": "node ../design-ui/bin/normalize-api-headings.mjs",
+      "weight": 2,
+      "timeout": 120
+    },
+    {
+      "name": "doc-structure",
+      "type": "cmd",
+      "cmd": "node --test ../design-ui/bin/api-document-structure.test.mjs",
+      "weight": 1,
+      "timeout": 120
+    },
+    { "name": "files-touched", "type": "diff", "min_files": 2, "weight": 1 }
+  ]
+}

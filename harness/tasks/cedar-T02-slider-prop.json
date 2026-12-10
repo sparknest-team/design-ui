@@ -1,0 +1,21 @@
+{
+  "id": "cedar-T02",
+  "title": "给 Slider 增加 showTooltip 属性",
+  "repo": "cedar-design-web",
+  "base": "3e39233d",
+  "weight": 2,
+  "prompt": "给 packages/ui/src/slider/ 组件增加一个 showTooltip 属性：\n1. 在 props.ts 里按本仓既有写法新增 showTooltip，类型 boolean，默认 true，带中文和英文注释\n2. 在 emits.ts / types.ts 里同步必要的类型定义（如果本仓惯例需要）\n3. 更新 README.md 和 README.en-US.md 的 Props 表格，新增一行\n4. 在 __tests__ 里补一条单测：showTooltip 为 false 时不渲染提示文本\n5. 不要改动其他组件，不要升级依赖",
+  "judges": [
+    { "name": "build", "type": "cmd", "cmd": "pnpm build:lib", "weight": 1, "timeout": 300 },
+    { "name": "api-naming", "type": "cmd", "cmd": "pnpm check:api-naming", "weight": 1, "timeout": 120 },
+    {
+      "name": "unit",
+      "type": "cmd",
+      "cmd": "pnpm --filter @cedar-design/ui-vue exec vitest run src/slider --reporter=dot",
+      "weight": 2,
+      "timeout": 180
+    },
+    { "name": "files-touched", "type": "diff", "min_files": 3, "weight": 1 },
+    { "name": "props-file", "type": "file", "path": "packages/ui/src/slider/props.ts", "weight": 1 }
+  ]
+}
