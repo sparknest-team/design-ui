@@ -1,5 +1,11 @@
 # @sparknest/vuepress-plugins-vue
 
+## 1.9.2
+
+### Patch Changes
+
+- [#77](https://github.com/sparknest-team/design-ui/pull/77) [`8f76d58`](https://github.com/sparknest-team/design-ui/commit/8f76d583466c01c9d40b88694299b483828f6aa1) Thanks [@sparknest-team](https://github.com/sparknest-team)! - 修复生产文档并发客户端与 SSR 构建共用插件实例时的竞态条件，避免跳过输出 `__demo-sources/*.json` 示例源码资源。
+
 ## 1.9.1
 
 ### Patch Changes
