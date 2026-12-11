@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync, realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  expandGroupedDemoMarkdown,
   hashDigest,
   parseFrontmatter,
   renderMarkdownDocument,
@@ -15,11 +16,12 @@ import {
   emitStaticRouteHtml,
   getSourcePages,
   registerSourceAsset,
+  renderStaticPageHtml,
   sourceAssetsPlugin,
   standaloneDemoSources,
 } from '../core/vite-docs.mjs'
 
-export { renderMarkdownDocument }
+export { expandGroupedDemoMarkdown, renderMarkdownDocument, renderStaticPageHtml }
 export { createStandaloneDemoSource, demoSourceModules, standaloneDemoSources }
 
 const VIRTUAL_SITE = 'virtual:docs-site'
@@ -51,6 +53,9 @@ export function vueMarkdownDocs(options = {}) {
     previewPackage = '@sparknest/ui-doc-preview-vue',
     emitIframeHtml = true,
     emitStaticHtml = true,
+    prerender = true,
+    siteTitle = '',
+    preprocessMarkdown,
     showSourceFilePath = false,
   } = options
 
@@ -125,8 +130,10 @@ export function vueMarkdownDocs(options = {}) {
       const virtualId = `${PAGE_PREFIX}${i}${PAGE_SUFFIX}`
       const sourcePath = item.filePath ?? resolve(docsRoot, `virtual-${i}.md`)
       clearPageSources(sourceStore, sourcePath)
+      const rawSource = item.content ?? readFileSync(sourcePath, 'utf8')
+      const source = preprocessMarkdown ? preprocessMarkdown(rawSource, sourcePath, item) : rawSource
       const doc = renderMarkdownDocument({
-        source: item.content ?? readFileSync(sourcePath, 'utf8'),
+        source,
         filePath: sourcePath,
         root: rootDir,
         base,
@@ -368,7 +375,7 @@ ${constDecls.join('\n')}
             this.emitFile({ type: 'asset', fileName: '-iframe.html', source: indexHtml.source })
           }
           if (emitStaticHtml) {
-            emitStaticRouteHtml(this, indexHtml.source, pages, { base })
+            emitStaticRouteHtml(this, indexHtml.source, pages, { base, prerender, siteTitle })
           }
         },
       },

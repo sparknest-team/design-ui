@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { parser as parseHtml } from 'posthtml-parser'
@@ -452,4 +452,154 @@ export function renderMarkdownDocument({
     html,
     searchText: stripMarkdownToSearchText(body),
   }
+}
+
+function discoverGroupedDemos(indexPath, language) {
+  const indexSource = readFileSync(indexPath, 'utf8')
+  const imports = new Map()
+  for (const match of indexSource.matchAll(/import\s+(\w+)\s+from\s+['"](\.\/demos\/[^'"]+\.vue)['"]/g)) {
+    imports.set(match[1], match[2])
+  }
+  if (!imports.size) return []
+
+  let messages = {}
+  const messagesRequest = indexSource.match(/import\s+messages\s+from\s+['"](.+?\.json)['"]/)?.[1]
+  if (messagesRequest) {
+    const messagesPath = resolve(dirname(indexPath), messagesRequest)
+    if (existsSync(messagesPath)) {
+      const catalog = JSON.parse(readFileSync(messagesPath, 'utf8'))
+      messages = catalog[language] ?? {}
+    }
+  }
+
+  return [...indexSource.matchAll(/<section\b[^>]*data-demo=['"]([^'"]+)['"][^>]*>[\s\S]*?<([A-Z]\w*)\b/g)]
+    .map((match) => {
+      const request = imports.get(match[2])
+      if (!request) return undefined
+      const name = request.slice(request.lastIndexOf('/') + 1, -4)
+      return {
+        request: `../example/${request.slice(2)}`,
+        title: messages[match[1]] ?? name.replaceAll('-', ' '),
+      }
+    })
+    .filter(Boolean)
+}
+
+function replaceGroupedExamples(source, demos, language) {
+  const placeholder = (index) => `DS_GROUPED_DEMO_${index}`
+  const exampleHeading = /^## (?:案例|Examples?)[ \t]*$/m
+  const headingMatch = exampleHeading.exec(source)
+  if (!headingMatch) {
+    const heading = language === 'en-US' ? '## Examples' : '## 案例'
+    const generated = demos.map((demo, index) => `### ${demo.title}\n\n${placeholder(index)}`).join('\n\n')
+    const section = `${heading}\n\n${generated}`
+    const firstSection = /^## .+$/m
+    return firstSection.test(source)
+      ? source.replace(firstSection, (existing) => `${section}\n\n${existing}`)
+      : `${source.trim()}\n\n${section}\n`
+  }
+
+  const bodyStart = headingMatch.index + headingMatch[0].length
+  const nextSectionOffset = source.slice(bodyStart).search(/^## .+$/m)
+  const bodyEnd = nextSectionOffset < 0 ? source.length : bodyStart + nextSectionOffset
+  const body = source.slice(bodyStart, bodyEnd)
+  const headings = [...body.matchAll(/^### .+$/gm)]
+
+  if (headings.length < demos.length) {
+    const generated = demos.map((demo, index) => `\n\n### ${demo.title}\n\n${placeholder(index)}`).join('')
+    return `${source.slice(0, bodyStart)}${generated}\n\n${source.slice(bodyEnd)}`
+  }
+
+  const segments = []
+  let cursor = 0
+  demos.forEach((_, index) => {
+    const start = headings[index].index
+    const end = headings[index + 1]?.index ?? body.length
+    segments.push(body.slice(cursor, start))
+    const segment = body
+      .slice(start, end)
+      .replace(/```[^\n]*\n[\s\S]*?\n```[ \t]*/g, '')
+      .trimEnd()
+    segments.push(`${segment}\n\n${placeholder(index)}\n\n`)
+    cursor = end
+  })
+  segments.push(body.slice(cursor))
+  return `${source.slice(0, bodyStart)}${segments.join('')}${source.slice(bodyEnd)}`
+}
+
+/**
+ * Expand fenced `demo` blocks, grouped `../example/index.vue` demos, and inline `.vue` import blocks
+ * into standard `<demo src="..."></demo>` tags for `vueMarkdownDocs`.
+ */
+export function expandGroupedDemoMarkdown(source, filePath) {
+  const demos = []
+  const placeholder = (index) => `DS_GROUPED_DEMO_${index}`
+  const addDemo = (request) => {
+    demos.push({ request: request.trim() })
+    return placeholder(demos.length - 1)
+  }
+
+  const offsets = [0]
+  for (const line of source.split('\n')) {
+    offsets.push(offsets[offsets.length - 1] + line.length + 1)
+  }
+  const edits = []
+  const demoTag = /<demo\b[^>]*\bsrc\s*=\s*(['"])([^'"]+)\1[^>]*(?:\/>|>\s*<\/demo>)/g
+  for (const token of new MarkdownIt({ html: true }).parse(source, {})) {
+    if (!token.map) continue
+    const start = offsets[token.map[0]]
+    const end = Math.min(offsets[token.map[1]], source.length)
+    if (token.type === 'fence' && token.info.trim() === 'demo') {
+      edits.push({ start, end, content: `${addDemo(token.content)}\n` })
+    } else if (
+      (token.type === 'html_block' || token.type === 'inline') &&
+      token.content.replace(demoTag, '').trim() === ''
+    ) {
+      const original = source.slice(start, end)
+      const content = original.replace(demoTag, (_, _quote, request) => `\n\n${addDemo(request)}\n\n`)
+      if (content !== original) edits.push({ start, end, content })
+    }
+  }
+  let expanded = source
+  for (const edit of edits.reverse()) {
+    expanded = expanded.slice(0, edit.start) + edit.content + expanded.slice(edit.end)
+  }
+
+  if (!demos.length && /\/src\/[^/]+\/docs\/[^/]+\.md$/.test(filePath.replaceAll('\\', '/'))) {
+    const exampleIndexPath = resolve(dirname(filePath), '../example/index.vue')
+    const language = filePath.endsWith('/en-US.md') ? 'en-US' : 'zh-CN'
+    if (existsSync(exampleIndexPath)) {
+      const grouped = discoverGroupedDemos(exampleIndexPath, language)
+      if (grouped.length) {
+        for (const item of grouped) demos.push(item)
+        expanded = replaceGroupedExamples(expanded, demos, language)
+      } else {
+        demos.push({ request: '../example/index.vue' })
+        const tag = placeholder(demos.length - 1)
+        const exampleHeading = /^## (?:案例|Examples?)[ \t]*$/m
+        if (exampleHeading.test(expanded)) {
+          expanded = expanded.replace(exampleHeading, (heading) => `${heading}\n\n${tag}`)
+        } else {
+          const heading = language === 'en-US' ? '## Examples' : '## 案例'
+          const firstSection = /^## .+$/m
+          expanded = firstSection.test(expanded)
+            ? expanded.replace(firstSection, (section) => `${heading}\n\n${tag}\n\n${section}`)
+            : `${expanded.trim()}\n\n${heading}\n\n${tag}\n`
+        }
+      }
+    }
+  }
+
+  const withDemos = expanded.replace(
+    /DS_GROUPED_DEMO_(\d+)/g,
+    (_, index) => `<demo src="${demos[Number(index)].request}"></demo>`,
+  )
+  return withDemos.replace(
+    /^```vue\s*\n((?:import \w+ from ['"][^'"]+\.vue['"]\s*\n)+)```/gm,
+    (_, imports) =>
+      Array.from(
+        imports.matchAll(/from ['"]([^'"]+)['"]/g),
+        (match) => `<demo inline src="${match[1]}"></demo>`,
+      ).join('\n\n'),
+  )
 }
