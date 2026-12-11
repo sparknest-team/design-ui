@@ -1,5 +1,13 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.13.0
+
+### Minor Changes
+
+- [#85](https://github.com/sparknest-team/design-ui/pull/85) [`6329a40`](https://github.com/sparknest-team/design-ui/commit/6329a40fcb0e153db33f2d38a1f65f7419d78496) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Add built-in SSG route pre-rendering and native grouped-demo Markdown expansion:
+  - Enhance `emitStaticRouteHtml` and `vueMarkdownDocs` with `prerender` (enabled by default) and `siteTitle` so every static route HTML contains real `<title>`, `<meta name="description">`, and semantic pre-rendered Markdown HTML inside `<div id="app">`.
+  - Export `renderStaticPageHtml` and `expandGroupedDemoMarkdown` from `@sparknest/ui-doc-preview-vue/vite` and add a `preprocessMarkdown` hook to `vueMarkdownDocs`, eliminating consumer-side Markdown bridge wrappers.
+
 ## 1.12.0
 
 ### Minor Changes
