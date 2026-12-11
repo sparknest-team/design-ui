@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.11.0
+
+### Minor Changes
+
+- [#81](https://github.com/sparknest-team/design-ui/pull/81) [`226ab4b`](https://github.com/sparknest-team/design-ui/commit/226ab4baa778132f6a59448512c791ab080dac10) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Refactor Vue design system packages into symmetric `src/core/` + `src/adapter/` layers, absorb the native Vite Markdown documentation engine (`@sparknest/ui-doc-preview-vue/vite`), docs CLI (`ui-docs-llms` / `ui-docs-check`), and DocsShell/MobilePreview into `@sparknest/ui-doc-preview-vue`, add `@sparknest/docs-mcp-vue`, and retire `@sparknest/vuepress-plugins-vue`.
+
 ## 1.10.0
 
 No changes in this release.
