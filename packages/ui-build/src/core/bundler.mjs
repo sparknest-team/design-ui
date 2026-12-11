@@ -14,7 +14,7 @@ export async function buildModules(config, entries, format, outDir, extension, p
     logLevel: 'warn',
     plugins,
     build: {
-      target: [...browserTargets],
+      target: config.jsTarget ?? [...browserTargets],
       cssTarget: [...browserTargets],
       copyPublicDir: false,
       emptyOutDir: false,
@@ -45,11 +45,11 @@ export async function buildBundle(config, format, outDir, fileName, plugins) {
     logLevel: 'warn',
     plugins,
     build: {
-      target: [...browserTargets],
+      target: config.jsTarget ?? [...browserTargets],
       cssTarget: [...browserTargets],
       copyPublicDir: false,
       emptyOutDir: false,
-      minify: format === 'cjs',
+      minify: format === 'cjs' || (format === 'umd' && config.minifyUmd === true),
       outDir,
       lib: {
         entry: resolve(root, config.entry),

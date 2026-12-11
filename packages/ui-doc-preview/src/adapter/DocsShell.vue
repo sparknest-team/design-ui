@@ -12,6 +12,7 @@ const props = withDefaults(
     navbar?: DocsNavbarItem[]
     sidebar?: DocsSidebarItem[]
     searchDocs?: Array<{ path: string; title: string; lang: string; excerpt: string }>
+    searchIndexUrl?: string
     hideSidebar?: boolean
     hideToc?: boolean
   }>(),
@@ -20,6 +21,7 @@ const props = withDefaults(
     navbar: () => [],
     sidebar: () => [],
     searchDocs: () => [],
+    searchIndexUrl: undefined,
     hideSidebar: false,
     hideToc: false,
   },
@@ -30,9 +32,37 @@ const { lang, headers, frontmatter } = useDocsContext()
 const sidebarOpen = ref(false)
 const searchOpen = ref(false)
 const query = ref('')
+const fetchedSearchDocs = ref<Array<{ path: string; title: string; lang: string; excerpt: string }>>([])
+const searchLoadedUrl = ref('')
+const searchLoading = ref(false)
 
 const showSidebar = computed(() => !props.hideSidebar && frontmatter.value?.sidebar !== false && props.sidebar.length > 0)
 const showToc = computed(() => !props.hideToc && frontmatter.value?.toc !== false)
+const canSearch = computed(() => props.searchDocs.length > 0 || Boolean(props.searchIndexUrl))
+const activeSearchDocs = computed(() => (props.searchDocs.length > 0 ? props.searchDocs : fetchedSearchDocs.value))
+
+async function ensureSearchIndexLoaded() {
+  const url = props.searchIndexUrl
+  if (!url || props.searchDocs.length > 0 || searchLoadedUrl.value === url || searchLoading.value) return
+  searchLoading.value = true
+  try {
+    const response = await fetch(url)
+    if (!response.ok) return
+    const data = await response.json()
+    if (Array.isArray(data)) {
+      fetchedSearchDocs.value = data
+      searchLoadedUrl.value = url
+    }
+  } catch {
+    /* ignore transient fetch failure so next open can retry */
+  } finally {
+    searchLoading.value = false
+  }
+}
+
+watch(searchOpen, (open) => {
+  if (open) void ensureSearchIndexLoaded()
+})
 
 function matchesNavbar(item: DocsNavbarItem) {
   if (item.activeMatch) {
@@ -47,14 +77,14 @@ function matchesNavbar(item: DocsNavbarItem) {
 
 const searchResults = computed(() => {
   const term = query.value.trim().toLowerCase()
-  const scoped = props.searchDocs.filter((doc) => doc.lang === lang.value)
+  const scoped = activeSearchDocs.value.filter((doc) => doc.lang === lang.value)
   if (!term) return scoped.slice(0, 12)
   return scoped
     .filter(
       (doc) =>
         doc.title.toLowerCase().includes(term) ||
         doc.path.toLowerCase().includes(term) ||
-        doc.excerpt.toLowerCase().includes(term),
+        (doc.excerpt || '').toLowerCase().includes(term),
     )
     .slice(0, 20)
 })
@@ -82,6 +112,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 <template>
   <div class="ds-shell">
+    <a href="#main-content" class="ds-skip-link">
+      {{ lang === 'en-US' ? 'Skip to main content' : '跳至主要内容' }}
+    </a>
     <header class="ds-navbar">
       <div class="ds-navbar-left">
         <button
@@ -116,7 +149,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
       <div class="ds-navbar-right">
         <button
-          v-if="searchDocs.length"
+          v-if="canSearch"
           type="button"
           class="ds-search-trigger"
           @click="searchOpen = true"
@@ -160,7 +193,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
         </div>
       </aside>
 
-      <main class="ds-main">
+      <main id="main-content" tabindex="-1" class="ds-main">
         <section v-if="frontmatter?.home" class="ds-hero">
           <img v-if="frontmatter.heroImage" :src="frontmatter.heroImage" :alt="frontmatter.heroText ?? title" class="ds-hero-image" />
           <h1 class="ds-hero-title">{{ frontmatter.heroText ?? title }}</h1>
@@ -229,7 +262,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
             <div class="ds-search-hit__title">{{ hit.title }}</div>
             <div class="ds-search-hit__excerpt">{{ hit.path }}</div>
           </router-link>
-          <p v-if="!searchResults.length" class="dsr-copy-help">
+          <p v-if="searchLoading && !searchResults.length" class="dsr-copy-help">
+            {{ lang === 'en-US' ? 'Loading search index…' : '正在加载搜索索引…' }}
+          </p>
+          <p v-else-if="!searchResults.length" class="dsr-copy-help">
             {{ lang === 'en-US' ? 'No results found.' : '未找到匹配结果。' }}
           </p>
         </div>

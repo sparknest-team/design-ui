@@ -252,6 +252,17 @@ ${constDecls.join('\n')}
 `
   }
 
+  function buildSearchIndexJson() {
+    return JSON.stringify(
+      pages.map(({ path, title, lang, searchText }) => ({
+        path,
+        title,
+        lang,
+        excerpt: searchText || '',
+      })),
+    )
+  }
+
   return [
     assetsPlugin,
     {
@@ -264,6 +275,13 @@ ${constDecls.join('\n')}
         refreshPages()
       },
       configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const url = req.url?.split('?')[0]
+          if (url !== `${base}__docs-search.json` && url !== '/__docs-search.json') return next()
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'no-cache')
+          res.end(buildSearchIndexJson())
+        })
         if (emitIframeHtml) {
           server.middlewares.use(async (req, res, next) => {
             const url = req.url?.split('?')[0]
@@ -284,18 +302,17 @@ ${constDecls.join('\n')}
       },
       load(id) {
         if (id === '\0' + VIRTUAL_SITE) {
-          const metaList = pages.map(({ path, lang, title, frontmatter, headers, searchText }) => ({
+          const metaList = pages.map(({ path, lang, title, frontmatter, headers }) => ({
             path,
             lang,
             title,
             frontmatter,
             headers,
-            searchText,
           }))
           const loaderEntries = pages.map(
             (page) => `${JSON.stringify(page.path)}: () => import(${JSON.stringify(page.virtualId)})`,
           )
-          return `export const pages = ${JSON.stringify(metaList)};\nexport const loaders = {\n${loaderEntries.join(',\n')}\n};\n`
+          return `export const pages = ${JSON.stringify(metaList)};\nexport const searchIndexUrl = ${JSON.stringify(`${base}__docs-search.json`)};\nexport const loaders = {\n${loaderEntries.join(',\n')}\n};\n`
         }
         if (id === '\0' + VIRTUAL_IFRAMES) {
           const entries = [...iframeEntries.entries()].map(
@@ -344,6 +361,7 @@ ${constDecls.join('\n')}
       generateBundle: {
         order: 'post',
         handler(_options, bundle) {
+          this.emitFile({ type: 'asset', fileName: '__docs-search.json', source: buildSearchIndexJson() })
           const indexHtml = bundle['index.html']
           if (indexHtml?.type !== 'asset' || typeof indexHtml.source !== 'string') return
           if (emitIframeHtml) {

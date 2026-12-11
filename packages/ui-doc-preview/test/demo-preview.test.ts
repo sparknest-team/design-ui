@@ -63,6 +63,8 @@ describe('DemoPreview & DemoSource (native Vite Vue)', () => {
       global: { plugins: [router] },
     })
 
+    expect(wrapper.find('.ds-skip-link').attributes('href')).toBe('#main-content')
+    expect(wrapper.find('main#main-content').exists()).toBe(true)
     expect(wrapper.find('.ds-brand').text()).toBe('Cedar Test')
     expect(wrapper.find('.ds-sidebar-link--active').text()).toBe('Button 按钮')
     expect(wrapper.find('.ds-main').text()).toContain('Button Docs')
@@ -71,5 +73,48 @@ describe('DemoPreview & DemoSource (native Vite Vue)', () => {
     expect(wrapper.find('.ds-search-modal').exists()).toBe(true)
     await wrapper.find('.ds-search-input').setValue('Button')
     expect(wrapper.find('.ds-search-hit__title').text()).toBe('Button 按钮')
+  })
+
+  it('lazily loads search index from searchIndexUrl only when search modal opens', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/zh-CN/', component: { template: '<div>Home</div>' } }],
+    })
+    await router.push('/zh-CN/')
+    await router.isReady()
+
+    let fetchCalls = 0
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = (async () => {
+      fetchCalls += 1
+      return new Response(
+        JSON.stringify([
+          { path: '/zh-CN/components/input/', title: 'Input 输入框', lang: 'zh-CN', excerpt: 'Text input field' },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      )
+    }) as typeof fetch
+
+    try {
+      const wrapper = mount(DocsShell, {
+        props: {
+          title: 'Maple Test',
+          homePath: '/zh-CN/',
+          searchIndexUrl: '/__docs-search.json',
+        },
+        slots: { default: '<router-view />' },
+        global: { plugins: [router] },
+      })
+
+      expect(fetchCalls).toBe(0)
+      expect(wrapper.find('.ds-search-trigger').exists()).toBe(true)
+      await wrapper.find('.ds-search-trigger').trigger('click')
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      expect(fetchCalls).toBe(1)
+      await wrapper.find('.ds-search-input').setValue('Input')
+      expect(wrapper.find('.ds-search-hit__title').text()).toBe('Input 输入框')
+    } finally {
+      globalThis.fetch = originalFetch
+    }
   })
 })
