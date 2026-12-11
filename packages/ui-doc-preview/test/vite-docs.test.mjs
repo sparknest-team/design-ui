@@ -65,9 +65,9 @@ test('vueMarkdownDocs builds a real Vite bundle with virtual:docs-site, demo sou
     await writeFile(
       join(root, 'main.ts'),
       `import { createApp } from 'vue'
-import { loaders, pages } from 'virtual:docs-site'
+import { loaders, pages, searchIndexUrl } from 'virtual:docs-site'
 import { iframeLoaders } from 'virtual:docs-iframes'
-console.log(pages.length, Object.keys(iframeLoaders).length)
+console.log(pages.length, Object.keys(iframeLoaders).length, searchIndexUrl)
 createApp({ template: '<div />' }).mount('#app')
 loaders['/button.html']()
 `,
@@ -96,9 +96,14 @@ loaders['/button.html']()
     const staticHtml = await readFile(join(root, 'dist', 'button.html'), 'utf8')
     const iframeHtml = await readFile(join(root, 'dist', '-iframe.html'), 'utf8')
     const demoAssets = await readdir(join(root, 'dist', '__demo-sources'))
+    const searchIndex = JSON.parse(await readFile(join(root, 'dist', '__docs-search.json'), 'utf8'))
     assert.ok(iframeHtml.includes('<div id="app"></div>'))
     assert.ok(staticHtml.includes('<div id="app"></div>'))
     assert.equal(demoAssets.length, 1)
+    assert.equal(searchIndex.length, 1)
+    assert.equal(searchIndex[0].path, '/button.html')
+    assert.equal(searchIndex[0].title, 'Button')
+    assert.match(searchIndex[0].excerpt, /Example/)
   } finally {
     await rm(root, { recursive: true, force: true })
   }
