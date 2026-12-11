@@ -1,5 +1,14 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.12.0
+
+### Minor Changes
+
+- [#83](https://github.com/sparknest-team/design-ui/pull/83) [`c1a5f36`](https://github.com/sparknest-team/design-ui/commit/c1a5f3680badc80ed47d2de63e4ad94795430765) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Align Vue tooling architecture across design-ui:
+  - Support `jsTarget` and `minifyUmd` natively in `@sparknest/ui-build-vue` (`bundler.mjs`), removing consumer pnpm patches.
+  - Extract docs search index text out of `virtual:docs-site` into lazy `/__docs-search.json` asset and add `searchIndexUrl` + accessible `#main-content` skip link to `DocsShell.vue`.
+  - Remove legacy `--vp-c-*` VuePress CSS variable fallbacks in favor of unified `--site-*` tokens.
+
 ## 1.11.0
 
 ### Minor Changes
