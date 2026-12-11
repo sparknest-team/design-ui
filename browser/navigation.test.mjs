@@ -127,6 +127,13 @@ for (const entry of ['index.html', 'mobile.html']) {
 }
 
 test('Cedar does not enable an unused remote Font Awesome library', () => {
-  const theme = readFileSync(resolve(workspace, 'cedar-design-web/packages/ui/docs/.vuepress/theme.ts'), 'utf8')
-  assert.doesNotMatch(theme, /iconAssets\s*:\s*['"]fontawesome/)
+  const viteConfig = resolve(workspace, 'cedar-design-web/packages/ui/vite.docs.config.mts')
+  if (existsSync(viteConfig)) {
+    const html = readFileSync(resolve(workspace, 'cedar-design-web/packages/ui/index.html'), 'utf8')
+    const config = readFileSync(viteConfig, 'utf8')
+    assert.doesNotMatch(html + config, /fontawesome/)
+  } else {
+    const theme = readFileSync(resolve(workspace, 'cedar-design-web/packages/ui/docs/.vuepress/theme.ts'), 'utf8')
+    assert.doesNotMatch(theme, /iconAssets\s*:\s*['"]fontawesome/)
+  }
 })

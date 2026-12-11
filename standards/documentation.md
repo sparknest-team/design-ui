@@ -11,7 +11,7 @@ API 变更必须同步中英文文档；暂未提供英文时应在组件元数�
 ## 站点与示例多语言
 
 - 统一语言标识为 `zh-CN`、`en-US`。URL 是当前语言的依据；切换保留当前组件，刷新和浏览器前进后退应保持 URL 对应语言。
-- Cedar 使用 VuePress 原生 `locales`：中文 `/`、英文 `/en/`；英文组件文档放在同目录 `README.en-US.md`，显式声明英文 permalink 和 lang。每份文档的预览与源码展示引用同一份 SFC。示例文案相同时两页共用文件，有翻译时英文页引用对应英文 SFC。
+- Cedar 使用原生 Vite 路由与本地化页面（中文 `/`、英文 `/en/`）；英文组件文档放在同目录 `README.en-US.md`，显式声明英文 permalink 和 lang。每份文档的预览与源码展示引用同一份 SFC。示例文案相同时两页共用文件，有翻译时英文页引用对应英文 SFC。
 - Maple 的组件文档使用 `/zh-CN/<component>/` 与 `/en-US/<component>/` 路由。站点入口根据路由统一更新全局 Locale。手机入口通过 `@maple-design/cli-vue/demo-language` 的只读 `demoEnglish` 选择与文档相同的示例文件。公开示例直接写对应语言的文案，参考 Section。组件的英文/中文正文仍分别放在 `docs/en-US.md`、`docs/zh-CN.md`。
 - 公开示例 SFC 可独立复制使用，直接写当前语言的界面文案和无障碍名称。站点私有词典、语言助手和路由状态仅用于文档站或手机预览入口。
 - 平铺双语示例允许 `name.vue` 搭配 `name.en-US.vue`（或显式 `name.zh-CN.vue`）。文档检查按当前语言优先选择对应后缀，再回退无后缀文件；不能要求同一语言正文同时引用两份翻译。既有 `zh-CN/`、`en-US/` 目录形式保持原有优先级。
@@ -22,12 +22,12 @@ API 变更必须同步中英文文档；暂未提供英文时应在组件元数�
 ## Demo 单一来源
 
 - 中间预览、移动端预览和“查看源码”必须引用同一份组件目录内 `.vue` 文件，不允许把可执行示例再复制进 Markdown。
-- Cedar、Maple 的站点适配器应共同使用 `@sparknest/ui-doc-preview-vue` 的展示外壳，但分别解析本端的 VuePress/Markdown 语法。Maple 已接入；Cedar 现有展示行为保持不变，后续只替换展示外壳，不迁移 Demo 文件。
+- Cedar、Maple 的站点适配器共同使用 `@sparknest/ui-doc-preview-vue` 的 Vite 文档引擎与展示外壳，解析 `<demo>` / Markdown 语法并保持同一预览体验，不迁移 Demo 文件。
 - Maple 使用 `demo` 文件引用块作为正式格式。尚未拆分的历史页面由适配器读取 `example/index.vue` 生成页面级预览；这是迁移兼容状态，不能等同于逐案例已经单一来源。
 - Maple 右侧集合页按 `section[data-demo]` 排列场景，并导入 `example/demos/*.vue`；中间文档按同一顺序渲染一个场景一张卡片。集合页、消息目录和子 Demo 文件都必须加入 Vite watch graph。
 - 修改 Demo 文件后，开发服务器必须同时刷新运行预览和源码面板；生产构建必须把引用文件纳入依赖图。
 
-依据：[VuePress I18n](https://vuepress.vuejs.org/guide/i18n.html)、[Hope 主题语言配置](https://theme-hope.vuejs.press/config/theme/i18n.html)。
+依据：统一在 `design-ui/packages/ui-doc-preview` 维护 `src/core/` 与 `src/adapter/`，与 VuePress 完全解耦。
 
 ## 完整的组件英文 API
 

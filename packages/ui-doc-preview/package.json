@@ -1,7 +1,7 @@
 {
   "name": "@sparknest/ui-doc-preview-vue",
   "version": "1.10.0",
-  "description": "Shared Vue documentation demo preview for Cedar and Maple",
+  "description": "Shared Vue documentation demo preview and Vite docs engine for Cedar and Maple",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sparknest-team/design-ui.git",
@@ -10,13 +10,41 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./style.css": "./src/style.css",
+    "./vite": {
+      "types": "./vite.d.mts",
+      "import": "./vite.mjs"
+    },
+    "./docs-build": "./bin/llms-docs.mjs",
+    "./scroll-hash": "./src/scroll-hash.ts",
+    "./demo-groups.json": "./dist/demo-groups.json",
+    "./quality/*": "./quality/*",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "ui-docs-llms": "./bin/llms-docs.mjs",
+    "ui-docs-check": "./bin/ui-docs-check.mjs"
   },
   "files": [
-    "src"
+    "src",
+    "bin",
+    "dist",
+    "quality",
+    "vite.mjs",
+    "vite.d.mts"
   ],
+  "dependencies": {
+    "markdown-it": "^15.0.3",
+    "posthtml-parser": "^0.13.0",
+    "posthtml-render": "^3.0.0",
+    "prismjs": "^1.30.0",
+    "sucrase": "3.35.0",
+    "yaml": "^2.9.1"
+  },
   "peerDependencies": {
-    "vue": ">=3.2"
+    "vue": ">=3.2",
+    "vue-router": ">=4.0"
   },
   "publishConfig": {
     "access": "public",
@@ -25,12 +53,16 @@
   "devDependencies": {
     "typescript": "7.1.0-beta",
     "vue": "^3.5.46",
+    "vue-router": "^5.5.1",
+    "vite": "^8.3.8",
     "@vue/test-utils": "2.6.0",
     "@vitejs/plugin-vue": "6.0.11",
     "vitest": "5.1.2",
     "jsdom": "31.0.1"
   },
   "scripts": {
+    "build": "node --input-type=module -e \"import { copyFileSync, mkdirSync } from 'node:fs'; mkdirSync('dist', { recursive: true }); copyFileSync('../../configs/demo-groups.json', 'dist/demo-groups.json')\"",
+    "prepack": "pnpm run build && node ../../scripts/pack-quality.mjs ui-doc-preview",
     "test": "vitest run"
   }
 }

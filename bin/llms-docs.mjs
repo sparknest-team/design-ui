@@ -1,5 +1,5 @@
-export * from '../packages/vuepress-plugins/bin/llms-docs.mjs'
-import { prepareDocsBuild } from '../packages/vuepress-plugins/bin/llms-docs.mjs'
+export * from '../packages/ui-doc-preview/bin/llms-docs.mjs'
+import { prepareDocsBuild } from '../packages/ui-doc-preview/bin/llms-docs.mjs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 

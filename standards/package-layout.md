@@ -67,7 +67,7 @@ Vue 和 React 独立维护源码、CSS、token、hooks、工具函数、构建�
 | design-ui                 | `packages/ui-build`           | `@sparknest/ui-build-vue`              | 否   |
 | design-ui                 | `packages/ui-doc-preview`     | `@sparknest/ui-doc-preview-vue`        | 否   |
 | design-ui                 | `packages/ui-icons`           | `@sparknest/ui-icons-vue`              | 否   |
-| design-ui                 | `packages/vuepress-plugins`   | `@sparknest/vuepress-plugins-vue`     | 否   |
+| design-ui                 | `packages/docs-mcp`           | `@sparknest/docs-mcp-vue`            | 是   |
 | design-ui-react           | `.`                           | `@sparknest/design-system-react`       | 是   |
 | design-ui-react           | `packages/theme-contract`     | `@sparknest/theme-contract-react`      | 否   |
 | design-ui-react           | `packages/ui-build`           | `@sparknest/ui-build-react`            | 否   |
@@ -82,7 +82,7 @@ Maple 另有 `maple-library-template-vue`（CLI 生成模板）和 `maple-playgr
 
 这些新包名尚未由本次迁移发布到 npm。两个 Vue 仓库通过 pnpm overrides 链接同级 design-ui 的 Vue 工具，发布包仍保留 semver 依赖。发布时需要先发布 design-ui 工具，再发布 shared/use/icons/preset/resolver/cli，最后发布 UI；不能依赖旧名字在 registry 上的版本。VS Code 扩展的新标识也需要单独发布。
 
-Cedar、Maple 和新生成的 Maple 项目从 `@sparknest/vuepress-plugins-vue` 加载 VuePress 示例插件。源码、测试和上游许可集中在 `design-ui/packages/vuepress-plugins`。
+Cedar、Maple 和新生成的 Maple 项目从 `@sparknest/ui-doc-preview-vue`（`@sparknest/ui-doc-preview-vue/vite`）加载 Vite Markdown 示例插件与统一文档壳层。源码、核心实现与测试集中在 `design-ui/packages/ui-doc-preview`。
 
 React 本地安装顺序：先在同级 design-ui-react 运行 pnpm install，再在两个 React 组件库运行 pnpm install。公开包发布顺序为 React 支持工具先于 React UI。CI 跨私有仓库读取使用 DESIGN_UI_TOKEN，需要包含 design-ui-react 的 contents:read 权限。
 

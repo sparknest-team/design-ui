@@ -123,8 +123,8 @@ export function productionFingerprint(root, library) {
     }
   }
   for (const directory of library === 'cedar'
-    ? ['packages/ui/docs', 'packages/ui/docs/.vuepress', 'packages/resolver/src']
-    : ['packages/cli/src', 'packages/cli/site', 'packages/ui/docs', 'packages/ui/docs/.vuepress', 'packages/resolver/src'])
+    ? ['packages/ui/docs', 'packages/resolver/src']
+    : ['packages/cli/src', 'packages/cli/site', 'packages/ui/docs', 'packages/resolver/src'])
     walk(resolve(root, directory))
   // The consumer lockfile below identifies the exact published toolchain.
   for (const name of [
@@ -132,11 +132,13 @@ export function productionFingerprint(root, library) {
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     `packages/ui/package.json`,
+    'packages/ui/index.html',
+    'packages/ui/vite.docs.config.mts',
     `packages/ui/maple.config.js`,
     `packages/ui/maple.config.ts`,
     `packages/ui/maple.config.mjs`,
     'packages/cli/package.json',
-    'packages/ui/docs/.vuepress/public/logo.svg',
+    'packages/ui/docs/site/public/logo.svg',
   ]) {
     const file = resolve(root, name)
     if (existsSync(file)) hash.update(name).update('\0').update(readFileSync(file)).update('\0')

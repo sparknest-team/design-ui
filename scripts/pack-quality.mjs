@@ -25,7 +25,7 @@ const packages = {
     ],
     configs: ['api-naming'],
   },
-  'vuepress-plugins': {
+  'ui-doc-preview': {
     bin: [
       'api-document-structure',
       'clean-public-component-docs',

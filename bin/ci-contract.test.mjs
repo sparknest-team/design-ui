@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -99,10 +99,18 @@ for (const repo of repositories) {
       assert.ok(scripts.quality.indexOf('pnpm build:lib') < scripts.quality.indexOf('pnpm test &&'))
       assert.ok(scripts['build:lib'].includes('pnpm build:presets &&'))
       const ui = JSON.parse(readFileSync(resolve(root, 'packages/ui/package.json'), 'utf8'))
-      assert.match(ui.scripts['build:doc'], /node --max-old-space-size=6144 .*vuepress.* build docs --dest dist/)
-      const docsConfig = readFileSync(resolve(root, 'packages/ui/docs/.vuepress/config.ts'), 'utf8')
-      assert.match(docsConfig, /preprocessorMaxWorkers:\s*2\s*,/)
-      assert.match(docsConfig, /api:\s*'modern-compiler'/)
+      const viteConfig = resolve(root, 'packages/ui/vite.docs.config.mts')
+      if (existsSync(viteConfig)) {
+        assert.match(ui.scripts['build:doc'], /node --max-old-space-size=6144 .*vite\.js build --config vite\.docs\.config\.mts/)
+        const docsConfig = readFileSync(viteConfig, 'utf8')
+        assert.match(docsConfig, /preprocessorMaxWorkers:\s*0\s*,/)
+        assert.match(docsConfig, /api:\s*'modern-compiler'/)
+      } else {
+        assert.match(ui.scripts['build:doc'], /node --max-old-space-size=6144 .*vuepress.* build docs --dest dist/)
+        const docsConfig = readFileSync(resolve(root, 'packages/ui/docs/.vuepress/config.ts'), 'utf8')
+        assert.match(docsConfig, /preprocessorMaxWorkers:\s*2\s*,/)
+        assert.match(docsConfig, /api:\s*'modern-compiler'/)
+      }
     } else {
       for (const gate of [
         'build:lib',

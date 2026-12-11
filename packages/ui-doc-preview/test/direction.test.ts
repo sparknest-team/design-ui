@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, expect, test, vi } from 'vitest'
-import DirectionToggle from '../src/DirectionToggle.vue'
-import { docsDirectionStorageKey } from '../src/docs-direction'
+import DirectionToggle from '../src/adapter/DirectionToggle.vue'
+import { docsDirectionStorageKey } from '../src/adapter/docs-direction'
 
 const wrappers: ReturnType<typeof mount>[] = []
 const frames: HTMLIFrameElement[] = []

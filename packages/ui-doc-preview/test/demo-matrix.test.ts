@@ -11,8 +11,8 @@ import CLoading from '../../../../cedar-design-web/packages/ui/src/loading'
 import * as MapleIcons from '../../../../maple-design-mobile/packages/icons/src/index'
 import { ImagePreviewAction as MpImagePreviewAction } from '../../../../maple-design-mobile/packages/ui/src/image'
 import Maple from '../../../../maple-design-mobile/packages/ui/src/maple-vue'
-import { initialReviewValue, parseReviewValue } from '../src/review-state'
-import ReviewPanel from '../src/ReviewPanel.vue'
+import { initialReviewValue, parseReviewValue } from '../src/core/review-state'
+import ReviewPanel from '../src/adapter/ReviewPanel.vue'
 
 const demos = import.meta.glob(
   '../../../../{cedar-design-web/packages/ui,maple-design-mobile/packages/ui}/src/**/api-review*.vue',

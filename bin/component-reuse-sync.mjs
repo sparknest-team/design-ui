@@ -48,7 +48,7 @@ const maps = Object.fromEntries(
   ]),
 )
 write(
-  'cedar-design-web/packages/ui/docs/.vuepress/configs/sidebar/component-reuse.json',
+  'cedar-design-web/packages/ui/docs/site/configs/sidebar/component-reuse.json',
   JSON.stringify(maps.cedar, null, 2) + '\n',
 )
 write('maple-design-mobile/packages/ui/component-reuse.json', JSON.stringify(maps.maple, null, 2) + '\n')

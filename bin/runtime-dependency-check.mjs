@@ -81,6 +81,7 @@ export function auditRuntimeDependencies(repositoryRoot, library) {
   }
   const result = runtimeGraph(sourceDir, config.packageName, roots, { workspacePackages })
   const tooling = [
+    ...toolingFiles(resolve(repositoryRoot, 'packages', config.directory, 'docs/site')),
     ...toolingFiles(resolve(repositoryRoot, 'packages', config.directory, 'docs/.vuepress')),
     ...toolingFiles(resolve(repositoryRoot, 'packages', 'cli', 'src')),
     ...toolingFiles(resolve(repositoryRoot, 'packages', 'vite-plugins', 'src')),

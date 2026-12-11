@@ -1,1 +1,1 @@
-export declare const browserTargets: readonly string[]
+export * from './core/browser-targets.mjs'

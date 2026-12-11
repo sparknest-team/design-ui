@@ -32,7 +32,7 @@ test('audits normal workspaces without requiring sibling repositories', (t) => {
 })
 test('rejects a package.json hidden inside an internal source module', (t) => {
   const { root, put } = fixture(t)
-  put('packages/ui/docs/.vuepress/plugin/package.json', { name: `internal-plugin-${framework}`, private: true })
+  put('packages/ui/docs/site/plugin/package.json', { name: `internal-plugin-${framework}`, private: true })
   assert.throws(() => auditPackages(root), /Unclassified package.json/)
 })
 test('rejects duplicate workspace names and direct self dependencies', (t) => {
@@ -79,7 +79,7 @@ test('rejects relative cross-framework tools and missing executable files', (t) 
 test('does not treat generated files and captured historical manifests as source packages', (t) => {
   const { root, put } = fixture(t)
   for (const folder of [
-    'packages/ui/docs/.vuepress/.temp-build',
+    'packages/ui/docs/site/.temp-build',
     'packages/ui/site',
     'audits/evidence/capture',
     'release/capture',

@@ -102,6 +102,7 @@ export function auditCasePaths(root) {
   walk(join(root, 'packages/cli/site'))
   walk(join(root, 'scripts'))
   walk(join(root, 'checks'))
+  walk(join(root, 'packages', pkg, 'docs/site'))
   walk(join(root, 'packages', pkg, 'docs/.vuepress'))
   const api = new API()
   try {
