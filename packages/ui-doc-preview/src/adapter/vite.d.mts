@@ -27,8 +27,17 @@ export interface VueMarkdownDocsOptions {
   previewPackage?: string
   emitIframeHtml?: boolean
   emitStaticHtml?: boolean
+  prerender?: boolean | ((page: { path: string; title: string; lang: string; frontmatter: Record<string, any>; html: string; searchText: string }) => string | { title?: string; description?: string; body?: string })
+  siteTitle?: string
+  preprocessMarkdown?: (source: string, filePath: string, page: VueMarkdownDocsPageSpec) => string
   showSourceFilePath?: boolean
 }
+
+export function expandGroupedDemoMarkdown(source: string, filePath: string): string
+export function renderStaticPageHtml(
+  page: { title?: string; frontmatter?: Record<string, any>; html?: string; searchText?: string },
+  options?: { siteTitle?: string },
+): { title: string; description: string; body: string }
 
 export function renderMarkdownDocument(options: {
   source: string

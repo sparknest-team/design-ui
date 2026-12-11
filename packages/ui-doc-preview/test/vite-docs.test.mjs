@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { build } from 'vite'
 import { renderMarkdownDocument } from '../src/core/markdown.mjs'
-import { vueMarkdownDocs } from '../vite.mjs'
+import { expandGroupedDemoMarkdown, vueMarkdownDocs } from '../vite.mjs'
 
 test('renderMarkdownDocument extracts headings, demos, and ignores literal fenced demos', () => {
   const workDir = join(tmpdir(), 'ds-md-fixture-' + process.pid)
@@ -87,6 +87,7 @@ loaders['/button.html']()
         vue(),
         vueMarkdownDocs({
           docsDir: 'docs',
+          siteTitle: 'Test Docs',
           previewPackage: '@sparknest/ui-doc-preview-vue',
         }),
       ],
@@ -98,12 +99,44 @@ loaders['/button.html']()
     const demoAssets = await readdir(join(root, 'dist', '__demo-sources'))
     const searchIndex = JSON.parse(await readFile(join(root, 'dist', '__docs-search.json'), 'utf8'))
     assert.ok(iframeHtml.includes('<div id="app"></div>'))
-    assert.ok(staticHtml.includes('<div id="app"></div>'))
+    assert.match(staticHtml, /<title>Button \| Test Docs<\/title>/)
+    assert.match(staticHtml, /<meta name="description" content="[^"]*Button/)
+    assert.match(staticHtml, /<div id="app"><main id="main-content" class="ds-main ds-ssr-content"><article class="ds-md-doc">/)
+    assert.match(staticHtml, /<h1[^>]*>.*Button/)
+    assert.match(staticHtml, /<div class="ds-ssr-demo"/)
+    assert.ok(!staticHtml.includes('<DemoPreview'))
     assert.equal(demoAssets.length, 1)
     assert.equal(searchIndex.length, 1)
     assert.equal(searchIndex[0].path, '/button.html')
     assert.equal(searchIndex[0].title, 'Button')
     assert.match(searchIndex[0].excerpt, /Example/)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('expandGroupedDemoMarkdown expands fenced demos, grouped example/index.vue demos, and inline vue imports', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'ds-grouped-demo-'))
+  try {
+    await mkdir(join(root, 'src', 'button', 'docs'), { recursive: true })
+    await mkdir(join(root, 'src', 'button', 'example', 'demos'), { recursive: true })
+    await writeFile(join(root, 'src', 'button', 'example', 'demos', 'basic.vue'), '<template><button /></template>\n')
+    await writeFile(
+      join(root, 'src', 'button', 'example', 'messages.json'),
+      JSON.stringify({ 'zh-CN': { basic: '基础按钮' }, 'en-US': { basic: 'Basic Button' } }),
+    )
+    await writeFile(
+      join(root, 'src', 'button', 'example', 'index.vue'),
+      `<script setup>\nimport BasicDemo from './demos/basic.vue'\nimport messages from './messages.json'\n</script>\n<template><section data-demo="basic"><BasicDemo /></section></template>\n`,
+    )
+    const zhDoc = join(root, 'src', 'button', 'docs', 'zh-CN.md')
+    const expanded = expandGroupedDemoMarkdown('# Button\n\n## API\n', zhDoc)
+    assert.match(expanded, /### 基础按钮/)
+    assert.match(expanded, /<demo src="\.\.\/example\/demos\/basic\.vue"><\/demo>/)
+
+    const fenced = expandGroupedDemoMarkdown('```demo\n./demos/a.vue\n```\n\n```vue\nimport A from "./demos/b.vue"\n```\n', zhDoc)
+    assert.match(fenced, /<demo src="\.\/demos\/a\.vue"><\/demo>/)
+    assert.match(fenced, /<demo inline src="\.\/demos\/b\.vue"><\/demo>/)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

@@ -232,7 +232,70 @@ export function demoSourceModules(
   }
 }
 
-export function emitStaticRouteHtml(ctx, entryHtml, routes, { localize, base = '/' } = {}) {
+function escapeHtmlAttr(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
+
+/** Build static SEO metadata and semantic pre-rendered body HTML from a rendered Markdown page. */
+export function renderStaticPageHtml(route, { siteTitle = '' } = {}) {
+  const fm = route.frontmatter ?? {}
+  const pageTitle = typeof route.title === 'string' && route.title.trim() ? route.title.trim() : ''
+  const title =
+    pageTitle && siteTitle && pageTitle !== siteTitle
+      ? `${pageTitle} | ${siteTitle}`
+      : pageTitle || siteTitle || ''
+  const rawDescription =
+    (typeof fm.description === 'string' && fm.description.trim()) ||
+    (typeof fm.tagline === 'string' && fm.tagline.trim()) ||
+    (typeof route.searchText === 'string' ? route.searchText.trim().slice(0, 160) : '')
+  const description = rawDescription.replace(/\s+/g, ' ').trim()
+
+  const parts = []
+  if (fm.home) {
+    const heroTitle = escapeHtmlAttr(fm.heroText || pageTitle || siteTitle)
+    const tagline = fm.tagline ? `<p class="ds-hero-tagline">${escapeHtmlAttr(fm.tagline)}</p>` : ''
+    const features = Array.isArray(fm.features)
+      ? `<div class="ds-hero-features">${fm.features
+          .map(
+            (feat) =>
+              `<div class="ds-hero-feature"><h3>${escapeHtmlAttr(feat?.title)}</h3><p>${escapeHtmlAttr(feat?.details)}</p></div>`,
+          )
+          .join('')}</div>`
+      : ''
+    parts.push(`<section class="ds-hero"><h1 class="ds-hero-title">${heroTitle}</h1>${tagline}${features}</section>`)
+  }
+
+  if (typeof route.html === 'string' && route.html.trim()) {
+    const staticDoc = route.html
+      .replace(/<DemoPreview\b[^>]*\btitle="([^"]*)"[^>]*>[\s\S]*?<\/DemoPreview>/g, '<div class="ds-ssr-demo" data-demo-title="$1"></div>')
+      .replace(/<DemoPreview\b[^>]*>[\s\S]*?<\/DemoPreview>/g, '<div class="ds-ssr-demo"></div>')
+      .replace(/<(?:DocsBadge|Badge)\b([^>]*)>/g, '<span class="ds-badge"$1>')
+      .replace(/<\/(?:DocsBadge|Badge)>/g, '</span>')
+      .replace(/<(?:DocsCard|VPCard)\b([^>]*)>/g, '<div class="ds-card"$1>')
+      .replace(/<\/(?:DocsCard|VPCard)>/g, '</div>')
+      .replace(/<\/?ClientOnly\b[^>]*>/g, '')
+      .replace(/<[A-Z][A-Za-z0-9]*\b[^>]*\/>/g, '<div class="ds-ssr-widget"></div>')
+    parts.push(`<article class="ds-md-doc">${staticDoc}</article>`)
+  }
+
+  const body = parts.length
+    ? `<main id="main-content" class="ds-main ds-ssr-content">${parts.join('')}</main>`
+    : ''
+
+  return { title, description, body }
+}
+
+export function emitStaticRouteHtml(
+  ctx,
+  entryHtml,
+  routes,
+  { localize, base = '/', prerender = false, siteTitle = '', mountId = 'app' } = {},
+) {
+  const mountPattern = new RegExp(`(<div\\b[^>]*\\bid=["']${mountId}["'][^>]*>)\\s*(</div>)`, 'i')
   for (const route of routes) {
     const normalized = route.path.replace(/^\/+|\/+$/g, '')
     if (!normalized) continue
@@ -245,6 +308,26 @@ export function emitStaticRouteHtml(ctx, entryHtml, routes, { localize, base = '
       const depth = fileName.includes('/') ? fileName.split('/').length - 1 : 0
       const prefix = depth ? '../'.repeat(depth) : './'
       html = html.replace(/((?:src|href)=["'])\.\//g, `$1${prefix}`)
+    }
+    if (prerender) {
+      const rendered =
+        typeof prerender === 'function' ? prerender(route) : renderStaticPageHtml(route, { siteTitle })
+      const meta = typeof rendered === 'string' ? { body: rendered } : (rendered ?? {})
+      if (meta.title) {
+        const titleTag = `<title>${escapeHtmlAttr(meta.title)}</title>`
+        html = /<title>[\s\S]*?<\/title>/i.test(html)
+          ? html.replace(/<title>[\s\S]*?<\/title>/i, () => titleTag)
+          : html.replace(/<\/head>/i, () => `  ${titleTag}\n</head>`)
+      }
+      if (meta.description) {
+        const descTag = `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`
+        html = /<meta\s+name=["']description["'][^>]*>/i.test(html)
+          ? html.replace(/<meta\s+name=["']description["'][^>]*>/i, () => descTag)
+          : html.replace(/<\/head>/i, () => `  ${descTag}\n</head>`)
+      }
+      if (meta.body) {
+        html = html.replace(mountPattern, (_match, open, close) => `${open}${meta.body}${close}`)
+      }
     }
     if (localize) html = localize(html, route)
     ctx.emitFile({ type: 'asset', fileName, source: html })
