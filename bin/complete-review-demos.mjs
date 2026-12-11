@@ -519,7 +519,7 @@ export async function complete() {
               root,
               library,
               platform === 'cedar'
-                ? 'docs/.vuepress/components/ApiReviewPanel.vue'
+                ? 'docs/site/components/ApiReviewPanel.vue'
                 : 'docs/components/ApiReviewPanel.vue',
             ),
           )
@@ -563,7 +563,7 @@ export async function complete() {
             root,
             library,
             platform === 'cedar'
-              ? 'docs/.vuepress/components/ApiReviewSuite.vue'
+              ? 'docs/site/components/ApiReviewSuite.vue'
               : 'docs/components/ApiReviewSuite.vue',
           ),
         )

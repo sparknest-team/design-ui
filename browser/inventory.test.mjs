@@ -67,7 +67,7 @@ test('production acceptance detects compiler, theme client and lockfile edits, e
   const directory = mkdtempSync(resolve(tmpdir(), 'docs-production-inventory-'))
   try {
     mkdirSync(resolve(directory, 'packages/ui/src'), { recursive: true })
-    const docs = resolve(directory, 'packages/ui/docs/.vuepress')
+    const docs = resolve(directory, 'packages/ui/docs/site')
     mkdirSync(docs, { recursive: true })
     writeFileSync(resolve(docs, 'client.ts'), 'export const theme = "light"')
     const initial = productionFingerprint(directory, 'cedar')

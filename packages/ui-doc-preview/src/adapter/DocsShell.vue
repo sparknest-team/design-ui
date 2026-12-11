@@ -1,0 +1,239 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useDocsContext } from './docs-context'
+import type { DocsNavbarItem, DocsSidebarItem } from './types'
+
+const props = withDefaults(
+  defineProps<{
+    title: string
+    logo?: string
+    homePath?: string
+    navbar?: DocsNavbarItem[]
+    sidebar?: DocsSidebarItem[]
+    searchDocs?: Array<{ path: string; title: string; lang: string; excerpt: string }>
+    hideSidebar?: boolean
+    hideToc?: boolean
+  }>(),
+  {
+    homePath: '/',
+    navbar: () => [],
+    sidebar: () => [],
+    searchDocs: () => [],
+    hideSidebar: false,
+    hideToc: false,
+  },
+)
+
+const route = useRoute()
+const { lang, headers, frontmatter } = useDocsContext()
+const sidebarOpen = ref(false)
+const searchOpen = ref(false)
+const query = ref('')
+
+const showSidebar = computed(() => !props.hideSidebar && frontmatter.value?.sidebar !== false && props.sidebar.length > 0)
+const showToc = computed(() => !props.hideToc && frontmatter.value?.toc !== false)
+
+function matchesNavbar(item: DocsNavbarItem) {
+  if (item.activeMatch) {
+    try {
+      return new RegExp(item.activeMatch).test(route.path)
+    } catch {
+      /* ignore invalid regex */
+    }
+  }
+  return route.path === item.link || route.path.startsWith(item.link)
+}
+
+const searchResults = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  const scoped = props.searchDocs.filter((doc) => doc.lang === lang.value)
+  if (!term) return scoped.slice(0, 12)
+  return scoped
+    .filter(
+      (doc) =>
+        doc.title.toLowerCase().includes(term) ||
+        doc.path.toLowerCase().includes(term) ||
+        doc.excerpt.toLowerCase().includes(term),
+    )
+    .slice(0, 20)
+})
+
+function onKeydown(event: KeyboardEvent) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    searchOpen.value = !searchOpen.value
+  } else if (event.key === 'Escape' && searchOpen.value) {
+    searchOpen.value = false
+  }
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    sidebarOpen.value = false
+    searchOpen.value = false
+  },
+)
+
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+</script>
+
+<template>
+  <div class="ds-shell">
+    <header class="ds-navbar">
+      <div class="ds-navbar-left">
+        <button
+          v-if="showSidebar || navbar.length"
+          type="button"
+          class="ds-menu-toggle"
+          :aria-expanded="sidebarOpen"
+          :aria-label="lang === 'en-US' ? 'Toggle navigation' : '展开导航'"
+          @click="sidebarOpen = !sidebarOpen"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 5h16M2 10h16M2 15h16" />
+          </svg>
+        </button>
+        <router-link :to="homePath" class="ds-brand">
+          <img v-if="logo" :src="logo" :alt="title" />
+          <span>{{ title }}</span>
+        </router-link>
+      </div>
+
+      <nav v-if="navbar.length" class="ds-navbar-center ds-nav-links" aria-label="Primary">
+        <router-link
+          v-for="item in navbar"
+          :key="item.link"
+          :to="item.link"
+          class="ds-nav-link"
+          :class="{ 'ds-nav-link--active': matchesNavbar(item) }"
+        >
+          {{ item.text }}
+        </router-link>
+      </nav>
+
+      <div class="ds-navbar-right">
+        <button
+          v-if="searchDocs.length"
+          type="button"
+          class="ds-search-trigger"
+          @click="searchOpen = true"
+        >
+          <span>{{ lang === 'en-US' ? 'Search' : '搜索' }}</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <slot name="navbar-end" />
+      </div>
+    </header>
+
+    <div
+      class="ds-body"
+      :class="{
+        'ds-body--no-sidebar': !showSidebar,
+        'ds-body--no-toc': showSidebar && !showToc && !$slots.aside,
+      }"
+    >
+      <aside v-if="showSidebar" class="ds-sidebar" :class="{ 'ds-sidebar--open': sidebarOpen }">
+        <div v-for="group in sidebar" :key="group.text" class="ds-sidebar-group">
+          <router-link
+            v-if="group.link && !group.children?.length"
+            :to="group.link"
+            class="ds-sidebar-link"
+            :class="{ 'ds-sidebar-link--active': route.path === group.link }"
+          >
+            {{ group.text }}
+          </router-link>
+          <template v-else>
+            <p class="ds-sidebar-heading">{{ group.text }}</p>
+            <router-link
+              v-for="child in group.children ?? []"
+              :key="child.link ?? child.text"
+              :to="child.link ?? '#'"
+              class="ds-sidebar-link"
+              :class="{ 'ds-sidebar-link--active': route.path === child.link }"
+            >
+              {{ child.text }}
+            </router-link>
+          </template>
+        </div>
+      </aside>
+
+      <main class="ds-main">
+        <section v-if="frontmatter?.home" class="ds-hero">
+          <img v-if="frontmatter.heroImage" :src="frontmatter.heroImage" :alt="frontmatter.heroText ?? title" class="ds-hero-image" />
+          <h1 class="ds-hero-title">{{ frontmatter.heroText ?? title }}</h1>
+          <p v-if="frontmatter.tagline" class="ds-hero-tagline">{{ frontmatter.tagline }}</p>
+          <div v-if="Array.isArray(frontmatter.actions)" class="ds-hero-actions">
+            <template v-for="action in frontmatter.actions" :key="action.link">
+              <a
+                v-if="/^https?:\/\//.test(action.link)"
+                :href="action.link"
+                target="_blank"
+                rel="noopener"
+                class="ds-hero-action"
+                :class="action.type === 'primary' ? 'ds-hero-action--primary' : ''"
+              >{{ action.text }}</a>
+              <router-link
+                v-else
+                :to="action.link"
+                class="ds-hero-action"
+                :class="action.type === 'primary' ? 'ds-hero-action--primary' : ''"
+              >{{ action.text }}</router-link>
+            </template>
+          </div>
+          <div v-if="Array.isArray(frontmatter.features)" class="ds-hero-features">
+            <div v-for="feat in frontmatter.features" :key="feat.title" class="ds-hero-feature">
+              <h3>{{ feat.title }}</h3>
+              <p>{{ feat.details }}</p>
+            </div>
+          </div>
+        </section>
+        <slot />
+      </main>
+
+      <slot v-if="showToc || $slots.aside" name="aside" :headers="headers">
+        <aside v-if="headers.length" class="ds-toc">
+          <p class="ds-toc-title">{{ lang === 'en-US' ? 'On this page' : '本页目录' }}</p>
+          <a
+            v-for="header in headers"
+            :key="header.slug"
+            :href="`#${header.slug}`"
+            class="ds-toc-link"
+            :class="{ 'ds-toc-link--h3': header.level === 3 }"
+          >
+            {{ header.title }}
+          </a>
+        </aside>
+      </slot>
+    </div>
+
+    <div v-if="searchOpen" class="ds-search-backdrop" @click.self="searchOpen = false">
+      <div class="ds-search-modal" role="dialog" aria-modal="true">
+        <input
+          v-model="query"
+          type="search"
+          autofocus
+          class="ds-search-input"
+          :placeholder="lang === 'en-US' ? 'Search documentation…' : '搜索文档…'"
+        />
+        <div class="ds-search-results">
+          <router-link
+            v-for="hit in searchResults"
+            :key="hit.path"
+            :to="hit.path"
+            class="ds-search-hit"
+            @click="searchOpen = false"
+          >
+            <div class="ds-search-hit__title">{{ hit.title }}</div>
+            <div class="ds-search-hit__excerpt">{{ hit.path }}</div>
+          </router-link>
+          <p v-if="!searchResults.length" class="dsr-copy-help">
+            {{ lang === 'en-US' ? 'No results found.' : '未找到匹配结果。' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
