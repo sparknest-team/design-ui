@@ -1,0 +1,359 @@
+import { existsSync, globSync, readFileSync, realpathSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  hashDigest,
+  parseFrontmatter,
+  renderMarkdownDocument,
+} from '../core/markdown.mjs'
+import { escapeHtml } from '../core/highlight.mjs'
+import {
+  clearPageSources,
+  createSourceAssetsStore,
+  createStandaloneDemoSource,
+  demoSourceModules,
+  emitStaticRouteHtml,
+  getSourcePages,
+  registerSourceAsset,
+  sourceAssetsPlugin,
+  standaloneDemoSources,
+} from '../core/vite-docs.mjs'
+
+export { renderMarkdownDocument }
+export { createStandaloneDemoSource, demoSourceModules, standaloneDemoSources }
+
+const VIRTUAL_SITE = 'virtual:docs-site'
+const VIRTUAL_IFRAMES = 'virtual:docs-iframes'
+const PAGE_PREFIX = '/@ds-page/'
+const PAGE_SUFFIX = '.vue'
+
+function canonical(filePath) {
+  try {
+    return realpathSync(filePath)
+  } catch {
+    return resolve(filePath)
+  }
+}
+
+export function vueMarkdownDocs(options = {}) {
+  const {
+    docsDir = 'docs',
+    pagePatterns = ['**/*.md'],
+    ignorePatterns = [],
+    base = '/',
+    demoTag = 'demo',
+    demoConfig = {},
+    resolvePage,
+    extraPages,
+    normalizeLink,
+    transformRawCode,
+    components = {},
+    previewPackage = '@sparknest/ui-doc-preview-vue',
+    emitIframeHtml = true,
+    emitStaticHtml = true,
+    showSourceFilePath = false,
+  } = options
+
+  const sourceStore = createSourceAssetsStore()
+  const assetsPlugin = sourceAssetsPlugin(sourceStore, { base })
+
+  let rootDir = process.cwd()
+  let docsRoot = resolve(rootDir, docsDir)
+  let isBuild = false
+  let pages = []
+  let pageByVirtualId = new Map()
+  let virtualIdByFile = new Map()
+  let iframeEntries = new Map()
+
+  function refreshPages() {
+    const discovered = []
+    const files = new Set()
+    const ignoredPrefixes = ['site/', '.vuepress/', 'node_modules/', 'public/llms/']
+    for (const item of ignorePatterns) {
+      const clean = String(item).replace(/^\*\*\//, '').replace(/\*+$/, '')
+      if (clean) ignoredPrefixes.push(clean)
+    }
+    const isIgnoredRel = (rel) => {
+      const norm = rel.replaceAll('\\', '/').replace(/^\.\//, '')
+      return (
+        norm.includes('/.vuepress/') ||
+        norm.includes('/node_modules/') ||
+        norm.includes('/public/llms/') ||
+        ignoredPrefixes.some((prefix) => norm === prefix.replace(/\/$/, '') || norm.startsWith(prefix))
+      )
+    }
+    for (const pattern of pagePatterns) {
+      for (const rel of globSync(pattern, { cwd: docsRoot })) {
+        if (!isIgnoredRel(rel)) files.add(resolve(docsRoot, rel))
+      }
+    }
+
+    for (const filePath of [...files].sort()) {
+      const raw = readFileSync(filePath, 'utf8')
+      const parsed = parseFrontmatter(raw)
+      const resolved = resolvePage ? resolvePage(filePath, raw, parsed) : undefined
+      if (resolved === null) continue
+      const pagePath = resolved?.path ?? ('/' + filePath.slice(docsRoot.length + 1).replace(/\\/g, '/').replace(/\.md$/, '.html'))
+      const lang = resolved?.lang ?? parsed.frontmatter.lang ?? (/^\/en(?:-US)?\//.test(pagePath) ? 'en-US' : 'zh-CN')
+      discovered.push({
+        filePath,
+        path: pagePath,
+        lang,
+        content: resolved?.content ?? raw,
+        frontmatter: resolved?.frontmatter ?? parsed.frontmatter,
+      })
+    }
+
+    if (extraPages) {
+      const extras = extraPages(discovered)
+      if (Array.isArray(extras)) {
+        for (const extra of extras) {
+          if (extra && !discovered.some((p) => p.path === extra.path)) {
+            discovered.push(extra)
+          }
+        }
+      }
+    }
+
+    const nextById = new Map()
+    const nextByFile = new Map()
+    const nextIframes = new Map()
+    const rendered = []
+
+    for (let i = 0; i < discovered.length; i++) {
+      const item = discovered[i]
+      const virtualId = `${PAGE_PREFIX}${i}${PAGE_SUFFIX}`
+      const sourcePath = item.filePath ?? resolve(docsRoot, `virtual-${i}.md`)
+      clearPageSources(sourceStore, sourcePath)
+      const doc = renderMarkdownDocument({
+        source: item.content ?? readFileSync(sourcePath, 'utf8'),
+        filePath: sourcePath,
+        root: rootDir,
+        base,
+        isBuild,
+        isDev: !isBuild,
+        demoTag,
+        demoConfig,
+        transformRawCode,
+        normalizeLink,
+        onRegisterSource: (key, source, meta) =>
+          registerSourceAsset(sourceStore, key, source, { ...meta, base }),
+        renderPreviewNode: ({ dep, props, iframeSrc, titleHtml, descHtml, sources }) => {
+          const idx = dep._sourceIdx = nextIframes.size
+          if (dep.isGenerateIframe) {
+            nextIframes.set(dep.compHash, dep.compPath)
+          }
+          const srcPropName = `demoSources_${dep.compHash}_${idx}`
+          const descConstName = descHtml ? `demoDesc_${dep.compHash}_${idx}` : ''
+          dep._srcConst = srcPropName
+          dep._sources = sources
+          dep._descConst = descConstName
+          dep._descHtml = descHtml
+          const titleSlugAttr = titleHtml?.match(/id="([^"]+)"/)?.[1] ?? (props.title ? hashDigest(props.title) : '')
+          const attrString = [
+            `id="${escapeHtml(dep.compHash)}"`,
+            props.direction ? `direction="${escapeHtml(props.direction)}"` : '',
+            props.iframe !== undefined ? `:iframe="${escapeHtml(JSON.stringify(props.iframe))}"` : '',
+            `iframe-src="${escapeHtml(iframeSrc)}"`,
+            props.transform ? 'transform' : '',
+            (props.debug || props['data-debug']) ? 'debug' : '',
+            props.title ? `title="${escapeHtml(props.title)}"` : '',
+            titleSlugAttr ? `title-slug="${escapeHtml(titleSlugAttr)}"` : '',
+            descConstName ? `:desc-html="${descConstName}"` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+          const hideActionsValue = typeof props.hideActions === 'string' ? props.hideActions : JSON.stringify(props.hideActions)
+          const sourceAttrs = [
+            `id="${escapeHtml(dep.compHash)}"`,
+            props.iframe !== undefined ? `:iframe="${escapeHtml(JSON.stringify(props.iframe))}"` : '',
+            `iframe-src="${escapeHtml(iframeSrc)}"`,
+            props.defaultShowCode ? 'default-show-code' : '',
+            props.hideActions ? `hide-actions="${escapeHtml(hideActionsValue)}"` : '',
+            !isBuild && showSourceFilePath ? `file-path="${escapeHtml(dep.compPath)}"` : '',
+            props.hideAllActions ? 'hide-all-actions' : '',
+            `:sources="${srcPropName}"`,
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return `<DemoPreview ${attrString}><template #demo><${dep.compName} /></template><DemoSource ${sourceAttrs} /></DemoPreview>`
+        },
+      })
+
+      const pageMeta = {
+        virtualId,
+        filePath: item.filePath,
+        path: item.path,
+        lang: item.lang,
+        title: doc.title,
+        frontmatter: { ...doc.frontmatter, ...(item.frontmatter ?? {}) },
+        headers: doc.headers,
+        searchText: doc.searchText,
+        deps: doc.deps,
+        html: doc.html,
+      }
+      rendered.push(pageMeta)
+      nextById.set(virtualId, pageMeta)
+      if (item.filePath) {
+        const canon = canonical(item.filePath)
+        const list = nextByFile.get(canon) ?? []
+        list.push(virtualId)
+        nextByFile.set(canon, list)
+      }
+    }
+
+    pages = rendered
+    pageByVirtualId = nextById
+    virtualIdByFile = nextByFile
+    iframeEntries = nextIframes
+  }
+
+  function buildPageSfc(page) {
+    const safeHtml = page.html
+      .replace(/<(pre|code)(?=[\s>])/g, '<$1 v-pre')
+      .replace(/<Badge\b/g, '<DocsBadge')
+      .replace(/<\/Badge>/g, '</DocsBadge>')
+      .replace(/<VPCard\b/g, '<DocsCard')
+      .replace(/<\/VPCard>/g, '</DocsCard>')
+      .replace(/<\/?ClientOnly\b[^>]*>/g, '')
+
+    const imports = [
+      `import { DemoPreview, DemoSource, DocsBadge, DocsCard } from ${JSON.stringify(previewPackage)}`,
+    ]
+    for (const [name, sourcePath] of Object.entries(components)) {
+      if (new RegExp(`<${name}(?:\\b|/)`).test(safeHtml)) {
+        imports.push(`import ${name} from ${JSON.stringify(sourcePath)}`)
+      }
+    }
+    const seenComponents = new Set()
+    const constDecls = []
+    const safeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
+    for (const dep of page.deps) {
+      if (!seenComponents.has(dep.compName)) {
+        seenComponents.add(dep.compName)
+        imports.push(`import ${dep.compName} from ${JSON.stringify(dep.compPath)}`)
+      }
+      if (dep._srcConst && dep._sources) {
+        constDecls.push(`const ${dep._srcConst} = ${safeJson(dep._sources)}`)
+      }
+      if (dep._descConst && dep._descHtml) {
+        constDecls.push(`const ${dep._descConst} = ${safeJson(dep._descHtml)}`)
+      }
+    }
+
+    return `<template>
+  <div class="ds-md-doc">${safeHtml}</div>
+</template>
+
+<script setup lang="ts">
+${imports.join('\n')}
+${constDecls.join('\n')}
+</script>
+`
+  }
+
+  return [
+    assetsPlugin,
+    {
+      name: 'ds-vue-markdown-docs',
+      enforce: 'pre',
+      configResolved(config) {
+        rootDir = config.root
+        docsRoot = resolve(rootDir, docsDir)
+        isBuild = config.command === 'build'
+        refreshPages()
+      },
+      configureServer(server) {
+        if (emitIframeHtml) {
+          server.middlewares.use(async (req, res, next) => {
+            const url = req.url?.split('?')[0]
+            if (url !== `${base}-iframe.html` && url !== '/-iframe.html') return next()
+            const indexPath = resolve(rootDir, 'index.html')
+            if (!existsSync(indexPath)) return next()
+            const rawHtml = readFileSync(indexPath, 'utf8')
+            const transformed = await server.transformIndexHtml(req.url, rawHtml)
+            res.setHeader('Content-Type', 'text/html; charset=utf-8')
+            res.end(transformed)
+          })
+        }
+      },
+      resolveId(id) {
+        if (id === VIRTUAL_SITE) return '\0' + VIRTUAL_SITE
+        if (id === VIRTUAL_IFRAMES) return '\0' + VIRTUAL_IFRAMES
+        if (id.startsWith(PAGE_PREFIX)) return id
+      },
+      load(id) {
+        if (id === '\0' + VIRTUAL_SITE) {
+          const metaList = pages.map(({ path, lang, title, frontmatter, headers, searchText }) => ({
+            path,
+            lang,
+            title,
+            frontmatter,
+            headers,
+            searchText,
+          }))
+          const loaderEntries = pages.map(
+            (page) => `${JSON.stringify(page.path)}: () => import(${JSON.stringify(page.virtualId)})`,
+          )
+          return `export const pages = ${JSON.stringify(metaList)};\nexport const loaders = {\n${loaderEntries.join(',\n')}\n};\n`
+        }
+        if (id === '\0' + VIRTUAL_IFRAMES) {
+          const entries = [...iframeEntries.entries()].map(
+            ([compHash, compPath]) => `${JSON.stringify(compHash)}: () => import(${JSON.stringify(compPath)})`,
+          )
+          return `export const iframeLoaders = {\n${entries.join(',\n')}\n};\n`
+        }
+        if (id.startsWith(PAGE_PREFIX)) {
+          const page = pageByVirtualId.get(id)
+          if (!page) return
+          if (page.filePath) this.addWatchFile(page.filePath)
+          for (const dep of page.deps) this.addWatchFile(dep.compPath)
+          return buildPageSfc(page)
+        }
+      },
+      handleHotUpdate(ctx) {
+        const canon = canonical(ctx.file)
+        const affectedPageIds = new Set(virtualIdByFile.get(canon) ?? [])
+        for (const page of pages) {
+          if (page.deps.some((d) => canonical(d.compPath) === canon)) {
+            affectedPageIds.add(page.virtualId)
+          }
+        }
+        for (const pagePath of getSourcePages(sourceStore, ctx.file)) {
+          for (const id of virtualIdByFile.get(canonical(pagePath)) ?? []) affectedPageIds.add(id)
+        }
+        if (!affectedPageIds.size && !ctx.file.endsWith('.md')) return
+        refreshPages()
+        const modules = [...ctx.modules]
+        for (const virtualId of affectedPageIds) {
+          const mod = ctx.server.moduleGraph.getModuleById(virtualId)
+          if (mod) {
+            ctx.server.moduleGraph.invalidateModule(mod)
+            modules.push(mod)
+          }
+        }
+        for (const id of ['\0' + VIRTUAL_SITE, '\0' + VIRTUAL_IFRAMES]) {
+          const mod = ctx.server.moduleGraph.getModuleById(id)
+          if (mod) {
+            ctx.server.moduleGraph.invalidateModule(mod)
+            modules.push(mod)
+          }
+        }
+        return modules
+      },
+      generateBundle: {
+        order: 'post',
+        handler(_options, bundle) {
+          const indexHtml = bundle['index.html']
+          if (indexHtml?.type !== 'asset' || typeof indexHtml.source !== 'string') return
+          if (emitIframeHtml) {
+            this.emitFile({ type: 'asset', fileName: '-iframe.html', source: indexHtml.source })
+          }
+          if (emitStaticHtml) {
+            emitStaticRouteHtml(this, indexHtml.source, pages, { base })
+          }
+        },
+      },
+    },
+  ]
+}

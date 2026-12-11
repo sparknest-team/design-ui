@@ -335,7 +335,7 @@ function reviewPanelImport(filename) {
   if (path.basename(filename) === 'review-fixture.vue' && path.basename(path.dirname(filename)) === 'example')
     filename = path.join(path.dirname(filename), 'demos/api-review.vue')
   const wrapper = filename.startsWith(path.join(root, 'cedar-design-web'))
-    ? path.join(root, 'cedar-design-web/packages/ui/docs/.vuepress/components/ApiReviewPanel.vue')
+    ? path.join(root, 'cedar-design-web/packages/ui/docs/site/components/ApiReviewPanel.vue')
     : path.join(root, 'maple-design-mobile/packages/ui/docs/components/ApiReviewPanel.vue')
   return `import DemoApiReviewPanel from '${path.relative(path.dirname(filename), wrapper).split(path.sep).join('/')}'`
 }

@@ -1,0 +1,455 @@
+import { createHash } from 'node:crypto'
+import { readFileSync, statSync } from 'node:fs'
+import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
+import MarkdownIt from 'markdown-it'
+import { parser as parseHtml } from 'posthtml-parser'
+import { render as renderHtml } from 'posthtml-render'
+import { parse as parseYaml } from 'yaml'
+import { escapeHtml, highlightCode, renderInlineMarkdown } from './highlight.mjs'
+
+const codeExtensions = ['.js', '.ts', '.jsx', '.tsx', '.json', '.vue']
+
+export function slugifyHeading(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\u3000]+/g, '-')
+    .replace(/[^\p{L}\p{N}_-]+/gu, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '') || 'section'
+}
+
+export function hashDigest(value) {
+  return createHash('sha256').update(String(value)).digest('hex').slice(0, 12)
+}
+
+export function parseFrontmatter(raw) {
+  const normalized = raw.replace(/\r\n/g, '\n')
+  const match = /^---\n([\s\S]*?)\n---\n*/.exec(normalized)
+  if (!match) return { frontmatter: {}, body: normalized }
+  let frontmatter = {}
+  try {
+    const parsed = parseYaml(match[1])
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) frontmatter = parsed
+  } catch {
+    frontmatter = {}
+  }
+  return { frontmatter, body: normalized.slice(match[0].length) }
+}
+
+function tryStat(file, wantDir) {
+  try {
+    const stat = statSync(file)
+    return wantDir ? stat.isDirectory() : stat.isFile()
+  } catch {
+    return false
+  }
+}
+
+export function resolveDemoFile(...paths) {
+  const filepath = resolve(...paths)
+  if (tryStat(filepath, false)) return filepath
+  if (tryStat(filepath, true)) {
+    for (const ext of codeExtensions) {
+      const candidate = filepath + '/index' + ext
+      if (tryStat(candidate, false)) return candidate
+    }
+  } else {
+    for (const ext of codeExtensions) {
+      const candidate = filepath + ext
+      if (tryStat(candidate, false)) return candidate
+    }
+  }
+  return null
+}
+
+function isEscaped(str, fromIndex) {
+  let i = fromIndex
+  let count = 0
+  while (i && str.charCodeAt(--i) === 92) count++
+  return count % 2 === 1
+}
+
+export function scanImports(code) {
+  const imports = []
+  const lexer =
+    /(\/\/.*$)|(\/\*)|(?:^[ \t]*import(?: [^\n]+? from)?[ ]+["'`]([^"'`]+)["'`])|(?:(?<=[^\w.$])(?:require|import)\(\s*["'`]([^"'`]+)["'`]\s*\))/gm
+  while (true) {
+    const match = lexer.exec(code)
+    if (!match) return imports
+    if (match[1]) continue
+    if (match[2]) {
+      let start = match.index + 2
+      while (true) {
+        const end = code.indexOf('*/', start)
+        if (end < 0) return imports
+        if (isEscaped(code, end)) {
+          start = end + 1
+          continue
+        }
+        lexer.lastIndex = end + 2
+        break
+      }
+    } else {
+      const target = match[3] || match[4]
+      if (target && !imports.includes(target)) imports.push(target)
+    }
+  }
+}
+
+export function readDemoSources(
+  filePath,
+  { scanImport = true, deferHighlight = false, transformRawCode, onReadFile } = {},
+) {
+  const sources = []
+  const seen = new Set()
+
+  function readSingle(targetPath, allowStandaloneTransform) {
+    let rawCode = ''
+    try {
+      rawCode = readFileSync(targetPath, 'utf-8')
+      onReadFile?.(targetPath)
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+    const finalCode = allowStandaloneTransform && transformRawCode ? transformRawCode(rawCode, targetPath) : rawCode
+    const name = basename(targetPath)
+    return {
+      name,
+      filePath: targetPath,
+      rawCode: finalCode,
+      highlightCode: deferHighlight ? '' : highlightCode(finalCode, extname(name).slice(1)),
+    }
+  }
+
+  function walkImports(rawCode, dirPath) {
+    for (const mod of scanImports(rawCode)) {
+      if (!mod.startsWith('.')) continue
+      const resolved = resolveDemoFile(dirPath, mod)
+      if (!resolved || seen.has(resolved)) continue
+      seen.add(resolved)
+      const entry = readSingle(resolved, false)
+      sources.push(entry)
+      if (resolved.split(sep).some((part) => part === '__demos__' || part === 'example')) {
+        walkImports(entry.rawCode, dirname(resolved))
+      }
+    }
+  }
+
+  seen.add(filePath)
+  const primary = readSingle(filePath, true)
+  sources.push(primary)
+  if (scanImport) walkImports(primary.rawCode, dirname(filePath))
+  return sources
+}
+
+export function parseNodeAttrs(defaults = {}, attrs = {}) {
+  const merged = { ...attrs }
+  for (const key of Object.keys(defaults)) {
+    if (merged[key] !== undefined) continue
+    merged[key] = typeof defaults[key] === 'string' ? defaults[key] : JSON.stringify(defaults[key])
+  }
+  for (const key of Object.keys(merged)) {
+    if (key.startsWith('demoUrl') && typeof merged[key] === 'string' && !merged[key].startsWith('http') && defaults.baseDemoUrl) {
+      merged[key] = defaults.baseDemoUrl + merged[key]
+    }
+    if (merged[key] === 'true') merged[key] = true
+    if (merged[key] === 'false') delete merged[key]
+  }
+  return merged
+}
+
+function addContainerSupport(md) {
+  const kinds = new Set(['tip', 'warning', 'danger', 'info', 'note', 'details'])
+  md.core.ruler.before('block', 'ds_container_preprocess', (state) => {
+    const lines = state.src.split('\n')
+    let inFence = false
+    let fenceMarker = ''
+    const out = []
+    let openContainers = 0
+
+    for (const line of lines) {
+      const trimmed = line.trim()
+      const fenceMatch = /^(`{3,}|~{3,})/.exec(trimmed)
+      if (fenceMatch) {
+        const marker = fenceMatch[1][0]
+        if (!inFence) {
+          inFence = true
+          fenceMarker = marker
+        } else if (trimmed.startsWith(marker.repeat(3))) {
+          inFence = false
+          fenceMarker = ''
+        }
+        out.push(line)
+        continue
+      }
+      if (inFence) {
+        out.push(line)
+        continue
+      }
+      const openMatch = /^:::\s*(tip|warning|danger|info|note|details)(?:\s+(.*))?$/i.exec(trimmed)
+      if (openMatch && kinds.has(openMatch[1].toLowerCase())) {
+        const kind = openMatch[1].toLowerCase()
+        const title = openMatch[2]?.trim() || kind.toUpperCase()
+        openContainers++
+        if (kind === 'details') {
+          out.push(`<details class="ds-container ds-container--details"><summary>${escapeHtml(title)}</summary>\n`)
+        } else {
+          out.push(
+            `<div class="ds-container ds-container--${kind}"><p class="ds-container__title">${escapeHtml(title)}</p>\n`,
+          )
+        }
+        continue
+      }
+      if (trimmed === ':::' && openContainers > 0) {
+        openContainers--
+        // Match generic closing block; HTML parsers balance details/div cleanly when non-nested
+        out.push('\n</div>\n')
+        continue
+      }
+      out.push(line)
+    }
+    state.src = out.join('\n')
+  })
+}
+
+export function stripMarkdownToSearchText(markdown) {
+  const { body } = parseFrontmatter(markdown)
+  return body
+    .replace(/^(`{3,}|~{3,})[\s\S]*?^\1[ \t]*$/gm, ' ')
+    .replace(/<demo\b[^>]*?(?:\/>|>\s*<\/demo>)/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_`~|-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function renderMarkdownDocument({
+  source,
+  filePath,
+  root,
+  base = '/',
+  isBuild = false,
+  isDev = !isBuild,
+  demoTag = 'demo',
+  demoConfig = {},
+  codeExtensionsPattern = /\.(vue|jsx|tsx)$/,
+  transformRawCode,
+  onRegisterSource,
+  onReadFile,
+  normalizeLink,
+  renderPreviewNode,
+}) {
+  const { frontmatter, body } = parseFrontmatter(source)
+  const deps = []
+  const headers = []
+  const seenSlugs = new Map()
+  const dirName = dirname(filePath)
+  const md = new MarkdownIt({
+    html: true,
+    linkify: true,
+    highlight: (code, lang) => highlightCode(code, lang),
+  })
+  addContainerSupport(md)
+
+  if (normalizeLink) {
+    const prev = md.normalizeLink.bind(md)
+    md.normalizeLink = (href) => prev(normalizeLink(href))
+  }
+
+  // Track unique heading slugs and inject clickable header anchors.
+  md.core.ruler.after('inline', 'ds_headings', (state) => {
+    const tokens = state.tokens
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].type !== 'heading_open') continue
+      const level = Number(tokens[i].tag.slice(1))
+      const inlineToken = tokens[i + 1]
+      const text = inlineToken?.children
+        ? inlineToken.children.filter((c) => c.type === 'text' || c.type === 'code_inline').map((c) => c.content).join('')
+        : (inlineToken?.content ?? '')
+      const baseSlug = slugifyHeading(text)
+      const count = seenSlugs.get(baseSlug) ?? 0
+      seenSlugs.set(baseSlug, count + 1)
+      const slug = count === 0 ? baseSlug : `${baseSlug}-${count}`
+      tokens[i].attrSet('id', slug)
+      if (level === 2 || level === 3) {
+        headers.push({ level, title: text, slug })
+      }
+      if (inlineToken?.children) {
+        const anchorOpen = new state.Token('link_open', 'a', 1)
+        anchorOpen.attrSet('class', 'header-anchor')
+        anchorOpen.attrSet('href', `#${slug}`)
+        anchorOpen.attrSet('aria-hidden', 'true')
+        const anchorText = new state.Token('text', '', 0)
+        anchorText.content = '#'
+        const anchorClose = new state.Token('link_close', 'a', -1)
+        inlineToken.children.unshift(anchorOpen, anchorText, anchorClose)
+      }
+    }
+  })
+
+  function compileDemoHtml(fragment) {
+    const nodes = parseHtml(fragment)
+    const out = []
+    for (const node of nodes) {
+      if (typeof node !== 'object' || node.tag !== demoTag || typeof node.attrs?.src !== 'string') {
+        out.push(node)
+        continue
+      }
+      const props = parseNodeAttrs(demoConfig, { ...node.attrs })
+      const isRaw = Reflect.has(props, 'raw')
+      const isInline = Reflect.has(props, 'inline')
+      const isDebug = Reflect.has(props, 'debug') || Reflect.has(props, 'data-debug')
+      const isExternalIframe = Reflect.has(props, 'demoUrl')
+      const compPath = resolve(dirName, props.src)
+      const compHash = hashDigest(compPath)
+      const compName = `VmiV${compHash}`
+      const isComponentCode = codeExtensionsPattern.test(extname(props.src))
+
+      props.id = compHash
+      props.src = compPath
+
+      if (isDebug && isBuild) continue
+
+      const dep = {
+        pagePath: filePath,
+        compPath,
+        compHash,
+        compName,
+        compAttrs: props,
+        isGenerateIframe: !isRaw && !isInline && isComponentCode && !isExternalIframe,
+      }
+
+      if (isInline && isComponentCode) {
+        deps.push(dep)
+        out.push(`<${compName} />`)
+        continue
+      }
+
+      if (!isRaw && isComponentCode) {
+        const sources = readDemoSources(compPath, {
+          scanImport: true,
+          deferHighlight: isDev,
+          transformRawCode,
+          onReadFile,
+        })
+        let projectRoot = root || dirName
+        for (const srcItem of sources) {
+          while (relative(projectRoot, srcItem.filePath).startsWith('..' + sep)) {
+            const parent = dirname(projectRoot)
+            if (parent === projectRoot) break
+            projectRoot = parent
+          }
+        }
+        const registeredSources = sources.map((srcItem, idx) => {
+          const key = `${compHash}:${srcItem.filePath}`
+          const sourceUrl = onRegisterSource
+            ? onRegisterSource(key, srcItem, {
+                filePath: srcItem.filePath,
+                pagePath: filePath,
+                highlight: isDev
+                  ? () => highlightCode(srcItem.rawCode, extname(srcItem.name).slice(1))
+                  : undefined,
+              })
+            : ''
+          return {
+            index: idx,
+            name: srcItem.name,
+            projectPath: `demo/${relative(projectRoot, srcItem.filePath).split(sep).join('/')}`,
+            sourceUrl,
+          }
+        })
+        deps.push(dep)
+        const iframeSrc = props.demoUrl ? props.demoUrl : `${base}-iframe.html#/${compHash}`
+        const titleHtml = props.title
+          ? `<div id="${slugifyHeading(props.title)}" class="vmi-previewer-title"><a href="#${slugifyHeading(props.title)}" class="header-anchor">${escapeHtml(props.title)}</a></div>`
+          : ''
+        const descHtml = props.desc ? `<div class="vmi-previewer-desc">${renderInlineMarkdown(props.desc)}</div>` : ''
+        if (renderPreviewNode) {
+          out.push(
+            renderPreviewNode({
+              dep,
+              props,
+              iframeSrc,
+              titleHtml,
+              descHtml,
+              sources: registeredSources,
+              isDev,
+            }),
+          )
+        } else {
+          out.push(`<div class="ds-demo"><${compName} /></div>`)
+        }
+        continue
+      }
+
+      // Raw source block
+      const rawSources = readDemoSources(compPath, { scanImport: false, deferHighlight: false, onReadFile })
+      out.push(rawSources.map((s) => s.highlightCode).join('\n'))
+    }
+    return renderHtml(out)
+  }
+
+  // Expand both ```demo path fences and <demo ...> HTML tokens cleanly
+  const defaultFence = md.renderer.rules.fence
+  md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+    const token = tokens[idx]
+    if (token.info.trim() === demoTag) {
+      const src = token.content.trim().split('\n')[0]?.trim()
+      if (src) return compileDemoHtml(`<${demoTag} src="${escapeHtml(src)}"></${demoTag}>`)
+    }
+    return defaultFence
+      ? defaultFence(tokens, idx, options, env, self)
+      : `<pre><code>${escapeHtml(token.content)}</code></pre>`
+  }
+
+  const defaultHtmlBlock = md.renderer.rules.html_block
+  md.renderer.rules.html_block = (tokens, idx, options, env, self) => {
+    const content = tokens[idx].content
+    if (content.includes(`<${demoTag}`)) return compileDemoHtml(content)
+    return defaultHtmlBlock ? defaultHtmlBlock(tokens, idx, options, env, self) : content
+  }
+
+  const defaultHtmlInline = md.renderer.rules.html_inline
+  let openDemoDepth = 0
+  md.renderer.rules.html_inline = (tokens, idx, options, env, self) => {
+    const content = tokens[idx].content
+    const closeTag = new RegExp(`^<\\/${demoTag}\\s*>$`, 'i')
+    if (openDemoDepth > 0 && closeTag.test(content.trim())) {
+      openDemoDepth--
+      return ''
+    }
+    if (content.startsWith(`<${demoTag}`)) {
+      if (!/\/>$/.test(content.trim()) && !new RegExp(`<\\/${demoTag}\\s*>$`, 'i').test(content.trim())) {
+        openDemoDepth++
+      }
+      return compileDemoHtml(content)
+    }
+    return defaultHtmlInline ? defaultHtmlInline(tokens, idx, options, env, self) : content
+  }
+
+  // Unwrap standalone <DemoPreview> blocks from wrapping <p> tags without crossing paragraph boundaries.
+  const renderedHtml = md.render(body, { filePath })
+  const singleDemoPattern = /<p>\s*(<DemoPreview\b(?:(?!<\/?(?:p|DemoPreview)\b)[\s\S])*?<\/DemoPreview>)\s*<\/p>/g
+  const leadingDemoPattern = /<p>\s*(<DemoPreview\b(?:(?!<\/?(?:p|DemoPreview)\b)[\s\S])*?<\/DemoPreview>)\s*/g
+  const html = renderedHtml
+    .replace(singleDemoPattern, '$1')
+    .replace(leadingDemoPattern, '$1\n<p>')
+  const title =
+    typeof frontmatter.title === 'string' && frontmatter.title.trim()
+      ? frontmatter.title.trim()
+      : (headers.find((h) => h.level === 1)?.title ??
+          body.match(/^#\s+(.+)$/m)?.[1]?.trim() ??
+          basename(filePath, '.md'))
+
+  return {
+    frontmatter,
+    title,
+    headers,
+    deps,
+    html,
+    searchText: stripMarkdownToSearchText(body),
+  }
+}

@@ -9,7 +9,7 @@ const legacyName = /dropdown[-_]?menu/i
 const skipped = new Set(['node_modules', '.git', '.cache', '.temp', '.maple', 'dist', 'coverage'])
 const failures = []
 const comparisonCatalogs = new Set([
-  'cedar-design-web/packages/ui/docs/.vuepress/configs/component-catalog.json',
+  'cedar-design-web/packages/ui/docs/site/configs/component-catalog.json',
   'maple-design-mobile/packages/ui/docs/components/component-catalog.json',
 ])
 let checked = 0

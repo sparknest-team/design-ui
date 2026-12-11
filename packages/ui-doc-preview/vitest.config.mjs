@@ -3,5 +3,16 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [vue()],
-  test: { include: ['test/direction.test.ts'], environment: 'jsdom' },
+  resolve: { alias: {} },
+  test: {
+    include: [
+      'test/direction.test.ts',
+      'test/demo-preview.test.ts',
+      'test/highlight.test.ts',
+      'test/playground.test.ts',
+      'test/scroll-hash.test.ts',
+      'test/source-item.test.ts',
+    ],
+    environment: 'jsdom',
+  },
 })

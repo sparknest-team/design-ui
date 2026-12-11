@@ -499,7 +499,7 @@ export function improvementsFor(platform) {
     }))
 }
 export function buildCedarCatalog() {
-  const sidebarFile = path.join(ui, 'docs/.vuepress/configs/sidebar/zh.ts')
+  const sidebarFile = path.join(ui, 'docs/site/configs/sidebar/zh.ts')
   const sidebar = read(sidebarFile)
   const names = new Map(
     [...sidebar.matchAll(/text:\s*"([^"]+)"\s*,\s*link:\s*"(\/components\/[^\"]+\/)"/g)].map((m) => [m[2], m[1]]),
@@ -578,7 +578,7 @@ export function buildCedarCatalog() {
       })
     }
   }
-  save(path.join(ui, 'docs/.vuepress/configs/component-catalog.json'), catalog)
+  save(path.join(ui, 'docs/site/configs/component-catalog.json'), catalog)
   const navigationIds = navigation.groups.flatMap((group) => group.components)
   const navigationComponents = new Map(catalog.components.map((component) => [component.id, component]))
   if (
@@ -588,7 +588,7 @@ export function buildCedarCatalog() {
   ) {
     throw new Error('Component navigation must contain every catalog component exactly once')
   }
-  save(path.join(ui, 'docs/.vuepress/configs/component-navigation.json'), {
+  save(path.join(ui, 'docs/site/configs/component-navigation.json'), {
     groups: navigation.groups.map(({ id, label, en }) => ({ id, label, en })),
     components: navigation.groups.flatMap((group) =>
       group.components.map((id) => {

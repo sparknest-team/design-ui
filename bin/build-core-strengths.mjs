@@ -27,7 +27,7 @@ for (const platform of ['cedar', 'maple']) {
       path.join(
         base,
         platform === 'cedar'
-          ? 'docs/.vuepress/configs/component-catalog.json'
+          ? 'docs/site/configs/component-catalog.json'
           : 'docs/components/component-catalog.json',
       ),
       'utf8',

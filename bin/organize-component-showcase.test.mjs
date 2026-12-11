@@ -48,7 +48,7 @@ test('shared platform order overrides filename heuristics without losing API', (
 
 test('catalog covers every category exactly once and all demo and reference targets exist', () => {
   const ui = path.join(root, 'cedar-design-web/packages/ui')
-  const catalog = JSON.parse(fs.readFileSync(path.join(ui, 'docs/.vuepress/configs/component-catalog.json'), 'utf8'))
+  const catalog = JSON.parse(fs.readFileSync(path.join(ui, 'docs/site/configs/component-catalog.json'), 'utf8'))
   const unique = new Set(catalog.components.map((item) => item.id))
   assert.equal(unique.size, catalog.components.length)
   const groups = new Set(catalog.groups.map((item) => item.id))
@@ -82,7 +82,7 @@ test('public component documentation and mobile entries contain no review module
 test('every registered runtime component or directive is represented by a catalog family', () => {
   const ui = path.join(root, 'cedar-design-web/packages/ui')
   const entry = fs.readFileSync(path.join(ui, 'src/cedar-vue.ts'), 'utf8')
-  const catalog = JSON.parse(fs.readFileSync(path.join(ui, 'docs/.vuepress/configs/component-catalog.json'), 'utf8'))
+  const catalog = JSON.parse(fs.readFileSync(path.join(ui, 'docs/site/configs/component-catalog.json'), 'utf8'))
   const registered = new Set([
     ...[...entry.matchAll(/^  ([A-Z]\w+): \w+ as Plugin/gm)].map((match) => match[1]),
     ...[...entry.matchAll(/^  ([A-Z]\w+),$/gm)].map((match) => match[1]),

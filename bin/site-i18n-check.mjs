@@ -37,7 +37,7 @@ assert.equal(messages.t('fallback'), '回退')
 assert.equal(messages.t('missing'), 'missing')
 messages.use('unknown')
 assert.equal(messages.t('title'), '标题')
-const nav = evaluate('cedar-design-web/packages/ui/docs/.vuepress/i18n/navigation.ts')
+const nav = evaluate('cedar-design-web/packages/ui/docs/site/i18n/navigation.ts')
 const source = [
   {
     text: 'Button 按钮 [已同源]',
@@ -83,7 +83,7 @@ console.log(
   `PASS site language normalization, SSR fallback, reactive demo messages, navigation mapping and ${Object.keys(cases).length} native English component pages`,
 )
 const changes = []
-const localeBridge = evaluate('cedar-design-web/packages/ui/docs/.vuepress/i18n/client.ts', {
+const localeBridge = evaluate('cedar-design-web/packages/ui/docs/site/i18n/client.ts', {
   '../../../src/locale': {
     addI18nMessages: (packs) => assert.deepEqual(Object.keys(packs), ['zh-CN', 'en-US']),
     useLocale: (lang) => changes.push(lang),

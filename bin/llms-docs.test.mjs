@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { acquireDocsBuild } from '../packages/vuepress-plugins/bin/docs-build-lock.mjs'
+import { acquireDocsBuild } from '../packages/ui-doc-preview/bin/docs-build-lock.mjs'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -193,7 +193,7 @@ test('project and destination locks exclude competing writers and recover on pro
   const { root } = fixture(t)
   const output = path.join(root, 'site')
   const other = path.join(root, 'other')
-  const moduleURL = new URL('../packages/vuepress-plugins/bin/docs-build-lock.mjs', import.meta.url)
+  const moduleURL = new URL('../packages/ui-doc-preview/bin/docs-build-lock.mjs', import.meta.url)
   function acquireInChild(project, dest, crash = false) {
     const code = `import { acquireDocsBuild } from ${JSON.stringify(moduleURL.href)};
       acquireDocsBuild(process.argv[1], process.argv[2]);

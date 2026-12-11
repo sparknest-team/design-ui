@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue'
+import { build } from 'vite'
+import { renderMarkdownDocument } from '../src/core/markdown.mjs'
+import { vueMarkdownDocs } from '../vite.mjs'
+
+test('renderMarkdownDocument extracts headings, demos, and ignores literal fenced demos', () => {
+  const workDir = join(tmpdir(), 'ds-md-fixture-' + process.pid)
+  return (async () => {
+    await mkdir(join(workDir, '__demos__'), { recursive: true })
+    await writeFile(join(workDir, '__demos__', 'basic.vue'), '<template><button>Hi</button></template>\n')
+    const md = `---
+permalink: /zh-CN/components/button/
+---
+
+# Button
+
+## 基础示例
+
+\`\`\`html
+<demo src="./__demos__/ignored.vue"></demo>
+\`\`\`
+
+<demo src="./__demos__/basic.vue" title="基本用法"></demo>
+`
+    const rendered = renderMarkdownDocument({
+      source: md,
+      filePath: join(workDir, 'README.md'),
+      root: workDir,
+      isBuild: true,
+      renderPreviewNode: ({ dep, sources }) => `<DEMO name="${dep.compName}" count="${sources.length}" />`,
+    })
+    assert.equal(rendered.title, 'Button')
+    assert.deepEqual(rendered.headers, [{ level: 2, title: '基础示例', slug: '基础示例' }])
+    assert.equal(rendered.deps.length, 1)
+    assert.match(rendered.html, /<DEMO name="VmiV/)
+    assert.match(rendered.html, /ignored\.vue/)
+    assert.ok(!rendered.html.includes('</demo>'))
+  })().finally(() => rm(workDir, { recursive: true, force: true }))
+})
+
+test('vueMarkdownDocs builds a real Vite bundle with virtual:docs-site, demo source assets, and iframe html', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'ds-vite-docs-'))
+  const previewRoot = fileURLToPath(new URL('..', import.meta.url))
+  try {
+    await mkdir(join(root, 'docs', 'demos'), { recursive: true })
+    await writeFile(
+      join(root, 'docs', 'demos', 'hello.vue'),
+      '<template><button type="button">Hello Demo</button></template>\n',
+    )
+    await writeFile(
+      join(root, 'docs', 'button.md'),
+      '# Button\n\n## Example\n\n<demo src="./demos/hello.vue"></demo>\n',
+    )
+    await writeFile(
+      join(root, 'index.html'),
+      '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"></head><body><div id="app"></div><script type="module" src="/main.ts"></script></body></html>',
+    )
+    await writeFile(
+      join(root, 'main.ts'),
+      `import { createApp } from 'vue'
+import { loaders, pages } from 'virtual:docs-site'
+import { iframeLoaders } from 'virtual:docs-iframes'
+console.log(pages.length, Object.keys(iframeLoaders).length)
+createApp({ template: '<div />' }).mount('#app')
+loaders['/button.html']()
+`,
+    )
+    await build({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      resolve: {
+        alias: {
+          '@sparknest/ui-doc-preview-vue': join(previewRoot, 'src/index.ts'),
+          vue: createRequire(join(previewRoot, 'package.json')).resolve('vue'),
+          'vue-router': createRequire(join(previewRoot, 'package.json')).resolve('vue-router'),
+        },
+      },
+      plugins: [
+        vue(),
+        vueMarkdownDocs({
+          docsDir: 'docs',
+          previewPackage: '@sparknest/ui-doc-preview-vue',
+        }),
+      ],
+      build: { outDir: 'dist' },
+    })
+
+    const staticHtml = await readFile(join(root, 'dist', 'button.html'), 'utf8')
+    const iframeHtml = await readFile(join(root, 'dist', '-iframe.html'), 'utf8')
+    const demoAssets = await readdir(join(root, 'dist', '__demo-sources'))
+    assert.ok(iframeHtml.includes('<div id="app"></div>'))
+    assert.ok(staticHtml.includes('<div id="app"></div>'))
+    assert.equal(demoAssets.length, 1)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
