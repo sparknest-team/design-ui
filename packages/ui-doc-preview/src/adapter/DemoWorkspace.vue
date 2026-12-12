@@ -4,11 +4,17 @@ import { computed, createApp, onBeforeUnmount, onMounted, ref, watch } from 'vue
 import {
   buildPlaygroundShareUrl,
   buildVueSandboxHtml,
+  clearPackageVersionCache,
   decodePlaygroundState,
+  DEFAULT_GLOBAL_ENDPOINTS,
+  detectPlaygroundNetwork,
   fetchNpmPackageVersions,
   PLAYGROUND_HASH_PREFIX,
+  probeLocalPackageServer,
   type PlaygroundDirection,
   type PlaygroundLocale,
+  type PlaygroundNetworkEndpoints,
+  type PlaygroundNetworkMode,
   type PlaygroundSandboxConfig,
   type PlaygroundThemeMode,
 } from '../core/sandbox'
@@ -40,14 +46,18 @@ const resolvedLibrary = computed<PlaygroundLibrary>(
     props.library ??
     (typeof __DEMO_PLAYGROUND__ !== 'undefined'
       ? __DEMO_PLAYGROUND__
-      : {
-          name: '@cedar-design/ui-vue',
-          version: '1.7.5',
-          iconsVersion: '1.7.5',
-          vueVersion: '3.5.46',
-          demoDependencies: {},
-        }),
+      : typeof globalThis !== 'undefined' && (globalThis as { __DEMO_PLAYGROUND__?: PlaygroundLibrary }).__DEMO_PLAYGROUND__
+        ? (globalThis as { __DEMO_PLAYGROUND__: PlaygroundLibrary }).__DEMO_PLAYGROUND__
+        : {
+            name: '@cedar-design/ui-vue',
+            version: '1.7.5',
+            iconsVersion: '1.7.5',
+            vueVersion: '3.5.46',
+            demoDependencies: {},
+          }),
 )
+
+const localPackageBaseUrl = ref<string>()
 
 const sandboxConfig = computed<PlaygroundSandboxConfig>(() => {
   const lib = resolvedLibrary.value
@@ -58,6 +68,7 @@ const sandboxConfig = computed<PlaygroundSandboxConfig>(() => {
     iconsPackage: lib.name.replace(/\/ui-vue$/, '/icons-vue'),
     iconsVersion: lib.iconsVersion.replace(/^[^0-9]*/, '') || lib.iconsVersion,
     frameworkVersion: lib.vueVersion.replace(/^[^0-9]*/, '') || '3.5.46',
+    localPackageBaseUrl: localPackageBaseUrl.value,
   }
 })
 
@@ -108,6 +119,9 @@ const mobileViewport = ref(props.defaultMobileViewport || sandboxConfig.value.pa
 const uiVersions = ref<string[]>([])
 const vueVersions = ref<string[]>([])
 const tsVersions = ref<string[]>([])
+const networkMode = ref<PlaygroundNetworkMode>('auto')
+const networkEndpoints = ref<PlaygroundNetworkEndpoints>(DEFAULT_GLOBAL_ENDPOINTS)
+const networkReady = ref(false)
 const shareHint = ref('')
 const compiling = ref(false)
 const error = ref('')
@@ -182,6 +196,24 @@ async function compileAndRun(sourceText = draft.value) {
   error.value = ''
 
   try {
+    const needsNetwork = isCdnMode.value || tsVersion.value !== 'auto'
+    if (isCdnMode.value && uiVersion.value === 'local' && !localPackageBaseUrl.value) {
+      localPackageBaseUrl.value = await probeLocalPackageServer()
+    }
+    const endpoints = needsNetwork
+      ? networkReady.value
+        ? networkEndpoints.value
+        : await detectPlaygroundNetwork({
+            mode: networkMode.value,
+            custom: sandboxConfig.value.network,
+          })
+      : networkEndpoints.value
+    if (compileId !== activeCompileId) return
+    if (needsNetwork) {
+      networkEndpoints.value = endpoints
+      networkReady.value = true
+    }
+
     const result = await compileVueSfc({
       source: sourceText,
       filename: demoName,
@@ -189,6 +221,7 @@ async function compileAndRun(sourceText = draft.value) {
       fallbackVueVersion: sandboxConfig.value.frameworkVersion,
       tsVersion: tsVersion.value,
       moduleFormat: isCdnMode.value ? 'esm' : 'cjs',
+      endpoints,
       loadLocalCompiler: props.loadLocalCompiler,
     })
     if (compileId !== activeCompileId) return
@@ -208,6 +241,7 @@ async function compileAndRun(sourceText = draft.value) {
         },
         compiledCode: result.code,
         extraCss: result.css,
+        endpoints,
       })
       runSeq.value += 1
       if (result.diagnostics.length) error.value = result.diagnostics.join('\n')
@@ -277,6 +311,59 @@ function triggerRun() {
   void compileAndRun(draft.value)
 }
 
+async function loadVersionLists(endpoints: PlaygroundNetworkEndpoints, mode: PlaygroundNetworkMode) {
+  const [uiList, vueList, tsList] = await Promise.all([
+    fetchNpmPackageVersions(sandboxConfig.value.packageName, {
+      limit: 30,
+      includePrerelease: true,
+      fallback: [sandboxConfig.value.currentVersion],
+      networkMode: mode,
+      endpoints,
+    }),
+    fetchNpmPackageVersions('vue', {
+      minMajor: 3,
+      minMinor: 3,
+      limit: 35,
+      fallback: [sandboxConfig.value.frameworkVersion, '3.5.13', '3.4.38', '3.3.13'],
+      networkMode: mode,
+      endpoints,
+    }),
+    fetchNpmPackageVersions('typescript', {
+      minMajor: 5,
+      limit: 30,
+      fallback: ['5.8.3', '5.7.3', '5.6.3', '5.5.4', '5.4.5'],
+      networkMode: mode,
+      endpoints,
+    }),
+  ])
+  uiVersions.value = uiList
+  vueVersions.value = vueList
+  tsVersions.value = tsList
+}
+
+let networkSeq = 0
+async function refreshNetwork(mode: PlaygroundNetworkMode, force = false) {
+  const seq = ++networkSeq
+  networkReady.value = false
+  const endpoints = await detectPlaygroundNetwork({
+    mode,
+    force,
+    custom: sandboxConfig.value.network,
+  })
+  if (seq !== networkSeq) return
+  networkEndpoints.value = endpoints
+  networkReady.value = true
+  if (force) clearPackageVersionCache()
+  void loadVersionLists(endpoints, mode)
+  if ((isCdnMode.value || tsVersion.value !== 'auto') && (isCdnMode.value || trustedLocalShared.value)) {
+    void compileAndRun(draft.value)
+  }
+}
+
+watch(networkMode, (nextMode) => {
+  void refreshNetwork(nextMode, true)
+})
+
 watch([uiVersion, frameworkVersion, tsVersion, theme, dir], () => {
   if (isCdnMode.value || trustedLocalShared.value) {
     void compileAndRun(draft.value)
@@ -304,28 +391,10 @@ onMounted(async () => {
       prismReady.value += 1
     })
     .catch(() => {})
-  void Promise.all([
-    fetchNpmPackageVersions(sandboxConfig.value.packageName, {
-      limit: 30,
-      includePrerelease: true,
-      fallback: [sandboxConfig.value.currentVersion],
-    }),
-    fetchNpmPackageVersions('vue', {
-      minMajor: 3,
-      minMinor: 3,
-      limit: 35,
-      fallback: [sandboxConfig.value.frameworkVersion, '3.5.13', '3.4.38', '3.3.13'],
-    }),
-    fetchNpmPackageVersions('typescript', {
-      minMajor: 5,
-      limit: 30,
-      fallback: ['5.8.3', '5.7.3', '5.6.3', '5.5.4', '5.4.5'],
-    }),
-  ]).then(([uiList, vueList, tsList]) => {
-    uiVersions.value = uiList
-    vueVersions.value = vueList
-    tsVersions.value = tsList
+  void probeLocalPackageServer().then((url) => {
+    if (url) localPackageBaseUrl.value = url
   })
+  void refreshNetwork(networkMode.value, false)
 
   if (sourceUrl) {
     try {
@@ -407,9 +476,20 @@ const brandTitle = computed(() =>
   sandboxConfig.value.packageName.includes('maple') ? 'Maple Vue Playground' : 'Cedar Vue Playground',
 )
 
+const networkSummary = computed(() => {
+  if (!networkReady.value) return en.value ? 'probing…' : '探测中…'
+  return networkEndpoints.value.region === 'global'
+    ? en.value
+      ? 'global'
+      : '外网'
+    : en.value
+      ? 'cn mirror'
+      : '国内镜像'
+})
+
 const envBadge = computed(
   () =>
-    `${sandboxConfig.value.packageName}@${uiVersion.value === 'local' ? 'local' : uiVersion.value} · vue@${frameworkVersion.value === 'local' ? 'local' : frameworkVersion.value} · ts@${tsVersion.value}`,
+    `${sandboxConfig.value.packageName}@${uiVersion.value === 'local' ? 'local' : uiVersion.value} · vue@${frameworkVersion.value === 'local' ? 'local' : frameworkVersion.value} · ts@${tsVersion.value} · ${networkEndpoints.value.region}`,
 )
 </script>
 
@@ -456,6 +536,19 @@ const envBadge = computed(
           >
             <option value="auto">{{ en ? 'fast (sucrase)' : '极速 (sucrase)' }}</option>
             <option v-for="v in tsVersions" :key="v" :value="v">{{ v }}</option>
+          </select>
+        </label>
+        <label class="ds-pg-field">
+          <span>{{ en ? 'CDN' : '源' }}</span>
+          <select
+            v-model="networkMode"
+            class="ds-pg-select"
+            :aria-label="en ? 'CDN source' : 'CDN 镜像源'"
+            :title="`${networkEndpoints.registryBase} | ${networkEndpoints.cdnBase} | ${networkEndpoints.esmBase}`"
+          >
+            <option value="auto">{{ en ? `Auto (${networkSummary})` : `自动 (${networkSummary})` }}</option>
+            <option value="global">{{ en ? 'Global (esm.sh)' : '外网 (esm.sh)' }}</option>
+            <option value="cn">{{ en ? 'CN Mirror' : '国内镜像' }}</option>
           </select>
         </label>
       </div>
@@ -557,7 +650,7 @@ const envBadge = computed(
         <div class="ds-pg-preview-stage" :class="{ 'ds-pg-preview-stage--mobile': mobileViewport }">
           <iframe
             v-if="isCdnMode && sandboxHtml"
-            :key="`${runSeq}-${uiVersion}-${frameworkVersion}-${tsVersion}-${theme}-${dir}`"
+            :key="`${runSeq}-${uiVersion}-${frameworkVersion}-${tsVersion}-${theme}-${dir}-${networkEndpoints.region}-${networkEndpoints.cdnBase}`"
             class="ds-pg-frame"
             :title="en ? 'Playground preview' : '在线预览沙箱'"
             sandbox="allow-scripts allow-modals allow-forms allow-popups"
