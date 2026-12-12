@@ -24,7 +24,7 @@ withDefaults(
   line-height: 1.4;
   vertical-align: middle;
   background: var(--site-panel, #f2f3f5);
-  color: var(--site-accent, #165dff);
+  color: var(--site-accent, #00bebe);
 }
 .ds-badge--warning { color: #b45309; background: #fef3c7; }
 .ds-badge--danger { color: #b91c1c; background: #fee2e2; }

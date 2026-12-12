@@ -77,47 +77,49 @@ for (const pointerMode of ['fine', 'coarse'])
           return
         }
         if (component === 'radio') {
-          for (const checked of [false, true])
-            for (const disabled of [false, true])
-              for (const error of [false, true])
-                for (const hover of [false, true]) {
-                  const parent = node(p + '-radio-group ' + p + '-radio-group--button')
-                  const root = node(
-                    [
-                      p + '-radio',
-                      p + '-radio--button',
-                      checked && p + '-radio--checked',
-                      disabled && p + '-radio--disabled',
-                      error && p + '-radio--error',
-                      hover && 'audit-hover',
-                    ]
-                      .filter(Boolean)
-                      .join(' '),
-                    parent,
-                  )
-                  const token = disabled ? 'radio-label-text-color-disabled' : 'radio-label-text-color'
-                  consume(root, 'color', token)
-                  if (error && !disabled)
-                    assert.equal(
-                      expand(cascade(root)['box-shadow']),
-                      `inset 0 0 0 ${read('internal-radio-focus-width')} ${read('radio-control-color-error')}`,
-                      context + '/button error indicator',
+          for (const variant of ['capsule', 'enclosed'])
+            for (const checked of [false, true])
+              for (const disabled of [false, true])
+                for (const error of [false, true])
+                  for (const hover of [false, true]) {
+                    const parent = node(`${p}-radio-group ${p}-radio-group--segment ${p}-radio-group--variant-${variant}`)
+                    const root = node(
+                      [
+                        p + '-radio',
+                        p + '-radio--segment',
+                        `${p}-radio--variant-${variant}`,
+                        checked && p + '-radio--checked',
+                        disabled && p + '-radio--disabled',
+                        error && p + '-radio--error',
+                        hover && 'audit-hover',
+                      ]
+                        .filter(Boolean)
+                        .join(' '),
+                      parent,
                     )
-                  if (checked)
-                    assert.equal(
-                      expand(cascade(root).background),
-                      read('internal-radio-segment-bg'),
-                      context + '/button background',
-                    )
-                  if (!disabled)
-                    contrast(
-                      read(token),
-                      read(checked ? 'internal-radio-segment-bg' : 'internal-radio-segment-group-bg'),
-                      4.5,
-                    )
-                  states++
-                  parent.remove()
-                }
+                    const token = disabled ? 'radio-label-text-color-disabled' : 'radio-label-text-color'
+                    consume(root, 'color', token)
+                    if (error && !disabled)
+                      assert.equal(
+                        expand(cascade(root)['box-shadow']),
+                        `inset 0 0 0 ${read('internal-radio-focus-width')} ${read('radio-control-color-error')}`,
+                        context + '/segment error indicator',
+                      )
+                    if (checked)
+                      assert.equal(
+                        expand(cascade(root).background),
+                        read('internal-radio-segment-bg'),
+                        context + '/segment background',
+                      )
+                    if (!disabled)
+                      contrast(
+                        read(token),
+                        read(checked ? 'internal-radio-segment-bg' : 'internal-radio-segment-group-bg'),
+                        4.5,
+                      )
+                    states++
+                    parent.remove()
+                  }
         }
         for (const selected of component === 'checkbox'
           ? ['unchecked', 'checked', 'indeterminate']

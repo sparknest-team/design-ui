@@ -1,0 +1,568 @@
+<script setup lang="ts">
+import Prism from 'prismjs'
+import { computed, createApp, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  buildPlaygroundShareUrl,
+  buildVueSandboxHtml,
+  decodePlaygroundState,
+  fetchNpmPackageVersions,
+  PLAYGROUND_HASH_PREFIX,
+  type PlaygroundDirection,
+  type PlaygroundLocale,
+  type PlaygroundSandboxConfig,
+  type PlaygroundThemeMode,
+} from '../core/sandbox'
+import { loadSource } from '../core/source-data'
+import { compileVueSfc, type VueSfcCompilerLike } from './compile-vue-sfc'
+import type { PlaygroundLibrary } from './playground-vue'
+
+const prismReady = ref(0)
+if (typeof globalThis !== 'undefined') {
+  ;(globalThis as { Prism?: typeof Prism }).Prism = Prism
+}
+
+declare const __DEMO_PLAYGROUND__: PlaygroundLibrary | undefined
+
+const props = withDefaults(
+  defineProps<{
+    library?: PlaygroundLibrary
+    defaultMobileViewport?: boolean
+    loadLocalModules?: () => Promise<Record<string, unknown>>
+    loadLocalCompiler?: () => Promise<VueSfcCompilerLike>
+  }>(),
+  {
+    defaultMobileViewport: false,
+  },
+)
+
+const resolvedLibrary = computed<PlaygroundLibrary>(
+  () =>
+    props.library ??
+    (typeof __DEMO_PLAYGROUND__ !== 'undefined'
+      ? __DEMO_PLAYGROUND__
+      : {
+          name: '@cedar-design/ui-vue',
+          version: '1.7.5',
+          iconsVersion: '1.7.5',
+          vueVersion: '3.5.46',
+          demoDependencies: {},
+        }),
+)
+
+const sandboxConfig = computed<PlaygroundSandboxConfig>(() => {
+  const lib = resolvedLibrary.value
+  return {
+    framework: 'vue',
+    packageName: lib.name,
+    currentVersion: lib.version.replace(/^[^0-9]*/, '') || lib.version,
+    iconsPackage: lib.name.replace(/\/ui-vue$/, '/icons-vue'),
+    iconsVersion: lib.iconsVersion.replace(/^[^0-9]*/, '') || lib.iconsVersion,
+    frameworkVersion: lib.vueVersion.replace(/^[^0-9]*/, '') || '3.5.46',
+  }
+})
+
+function starterSfc(pkgName: string): string {
+  const tag = pkgName.includes('maple') ? 'mp-button' : 'c-button'
+  return [
+    '<script setup lang="ts">',
+    "import { ref } from 'vue'",
+    '',
+    'const count = ref(0)',
+    '</' + 'script>',
+    '',
+    '<template>',
+    `  <${tag} status="primary" @click="count++">Count: {{ count }}</${tag}>`,
+    '</template>',
+    '',
+  ].join('\n')
+}
+
+function readHostTheme(): PlaygroundThemeMode {
+  if (typeof document === 'undefined') return 'light'
+  const root = document.documentElement
+  return root.dataset.theme === 'dark' ||
+    root.getAttribute('cedar-theme') === 'dark' ||
+    root.getAttribute('maple-theme') === 'dark'
+    ? 'dark'
+    : 'light'
+}
+
+const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams()
+const hashState = typeof window !== 'undefined' ? decodePlaygroundState(window.location.hash) : undefined
+const sourceUrl = searchParams.get('source') ?? ''
+const demoName = searchParams.get('name') || 'App.vue'
+const locale = ref<PlaygroundLocale>(
+  hashState?.locale ?? (searchParams.get('lang') === 'en-US' ? 'en-US' : 'zh-CN'),
+)
+const en = computed(() => locale.value === 'en-US')
+
+const originalSource = ref(starterSfc(resolvedLibrary.value.name))
+const draft = ref(hashState?.code ?? starterSfc(resolvedLibrary.value.name))
+const uiVersion = ref(hashState?.uiVersion ?? 'local')
+const frameworkVersion = ref(hashState?.frameworkVersion ?? 'local')
+const tsVersion = ref(hashState?.tsVersion ?? 'auto')
+const theme = ref<PlaygroundThemeMode>(hashState?.theme ?? readHostTheme())
+const dir = ref<PlaygroundDirection>(hashState?.dir ?? (searchParams.get('dir') === 'rtl' ? 'rtl' : 'ltr'))
+const mobileViewport = ref(props.defaultMobileViewport || sandboxConfig.value.packageName.includes('maple'))
+
+const uiVersions = ref<string[]>([])
+const vueVersions = ref<string[]>([])
+const tsVersions = ref<string[]>([])
+const shareHint = ref('')
+const compiling = ref(false)
+const error = ref('')
+const sandboxHtml = ref('')
+const runSeq = ref(0)
+const previewHost = ref<HTMLElement>()
+const highlightEl = ref<HTMLPreElement>()
+const gutterEl = ref<HTMLDivElement>()
+const autoRun = ref(true)
+
+const isCdnMode = computed(() => uiVersion.value !== 'local' || frameworkVersion.value !== 'local')
+const trustedLocalShared = ref(!(hashState?.code && uiVersion.value === 'local' && frameworkVersion.value === 'local'))
+
+let localMountedApp: ReturnType<typeof createApp> | undefined
+let localStyleEl: HTMLStyleElement | undefined
+let activeCompileId = 0
+let autoRunTimer: ReturnType<typeof setTimeout> | undefined
+
+const highlightedHtml = computed(() => {
+  void prismReady.value
+  const source = draft.value.endsWith('\n') ? draft.value + ' ' : draft.value
+  const grammar = Prism.languages.markup
+  return grammar ? Prism.highlight(source, grammar, 'markup') : source
+})
+
+const lineCount = computed(() => Math.max(1, draft.value.split('\n').length))
+
+function handleEditorScroll(event: Event) {
+  const el = event.currentTarget as HTMLTextAreaElement
+  if (highlightEl.value) {
+    highlightEl.value.scrollTop = el.scrollTop
+    highlightEl.value.scrollLeft = el.scrollLeft
+  }
+  if (gutterEl.value) {
+    gutterEl.value.scrollTop = el.scrollTop
+  }
+}
+
+function handleDraftInput() {
+  if (!autoRun.value || (!isCdnMode.value && !trustedLocalShared.value)) return
+  if (autoRunTimer) clearTimeout(autoRunTimer)
+  autoRunTimer = setTimeout(() => {
+    void compileAndRun(draft.value)
+  }, 420)
+}
+
+function unmountLocalPreview() {
+  localMountedApp?.unmount()
+  localMountedApp = undefined
+  localStyleEl?.remove()
+  localStyleEl = undefined
+}
+
+function applyHostTheme() {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.dataset.theme = theme.value
+  root.style.setProperty('color-scheme', theme.value)
+  if (sandboxConfig.value.packageName.includes('cedar')) {
+    root.setAttribute('cedar-theme', theme.value)
+  } else if (sandboxConfig.value.packageName.includes('maple')) {
+    root.setAttribute('maple-theme', theme.value)
+  }
+}
+
+watch(theme, applyHostTheme, { immediate: true })
+
+async function compileAndRun(sourceText = draft.value) {
+  if (!sourceText || (!isCdnMode.value && !trustedLocalShared.value)) return
+  const compileId = ++activeCompileId
+  compiling.value = true
+  error.value = ''
+
+  try {
+    const result = await compileVueSfc({
+      source: sourceText,
+      filename: demoName,
+      vueVersion: frameworkVersion.value,
+      fallbackVueVersion: sandboxConfig.value.frameworkVersion,
+      tsVersion: tsVersion.value,
+      moduleFormat: isCdnMode.value ? 'esm' : 'cjs',
+      loadLocalCompiler: props.loadLocalCompiler,
+    })
+    if (compileId !== activeCompileId) return
+
+    if (isCdnMode.value) {
+      unmountLocalPreview()
+      sandboxHtml.value = buildVueSandboxHtml({
+        config: sandboxConfig.value,
+        state: {
+          code: sourceText,
+          uiVersion: uiVersion.value,
+          frameworkVersion: frameworkVersion.value,
+          tsVersion: tsVersion.value,
+          theme: theme.value,
+          dir: dir.value,
+          locale: locale.value,
+        },
+        compiledCode: result.code,
+        extraCss: result.css,
+      })
+      runSeq.value += 1
+      if (result.diagnostics.length) error.value = result.diagnostics.join('\n')
+      return
+    }
+
+    // Local fast-path: mount compiled SFC using live workspace modules
+    sandboxHtml.value = ''
+    const modules = (await props.loadLocalModules?.()) ?? {}
+    if (compileId !== activeCompileId) return
+    const exports: { default?: Record<string, unknown> } = {}
+    const requireModule = (name: string) => {
+      if (!Object.prototype.hasOwnProperty.call(modules, name)) {
+        throw new Error(
+          (en.value
+            ? 'Unavailable local import (switch UI or Vue version to CDN mode to load external npm packages): '
+            : '本地模式不支持该模块（如需引入外部包，请切换 UI 或 Vue 版本使用 CDN 沙箱）：') + name,
+        )
+      }
+      const mod = modules[name] as Record<string, unknown>
+      return { ...mod, __esModule: true }
+    }
+    const runner = new Function('require', 'exports', result.code)
+    runner(requireModule, exports)
+    if (!exports.default) throw new Error(en.value ? 'Missing default Vue component export.' : '缺少默认导出的 Vue 组件。')
+
+    unmountLocalPreview()
+    if (result.css) {
+      localStyleEl = document.createElement('style')
+      localStyleEl.textContent = result.css
+      document.head.appendChild(localStyleEl)
+    }
+
+    if (previewHost.value) {
+      const app = createApp(exports.default)
+      app.config.errorHandler = (err) => {
+        error.value = err instanceof Error ? (err.stack ?? err.message) : String(err)
+      }
+      const uiMod = modules[sandboxConfig.value.packageName] as { default?: { install?: unknown } } | undefined
+      if (uiMod?.default) app.use(uiMod.default as never)
+      const iconsPkg = sandboxConfig.value.iconsPackage
+      const iconsMod = iconsPkg ? (modules[iconsPkg] as Record<string, { install?: unknown }> | undefined) : undefined
+      if (iconsMod) {
+        for (const [key, icon] of Object.entries(iconsMod)) {
+          if (key.startsWith('Icon') && icon && typeof icon.install === 'function') {
+            app.use(icon as never)
+          }
+        }
+      }
+      app.mount(previewHost.value)
+      localMountedApp = app
+    }
+    if (result.diagnostics.length) error.value = result.diagnostics.join('\n')
+    compiling.value = false
+  } catch (cause) {
+    if (compileId !== activeCompileId) return
+    unmountLocalPreview()
+    sandboxHtml.value = ''
+    error.value = cause instanceof Error ? (cause.stack ?? cause.message) : String(cause)
+    compiling.value = false
+  }
+}
+
+function triggerRun() {
+  if (autoRunTimer) clearTimeout(autoRunTimer)
+  trustedLocalShared.value = true
+  void compileAndRun(draft.value)
+}
+
+watch([uiVersion, frameworkVersion, tsVersion, theme, dir], () => {
+  if (isCdnMode.value || trustedLocalShared.value) {
+    void compileAndRun(draft.value)
+  }
+})
+
+function onSandboxMessage(event: MessageEvent) {
+  const data = event.data as { type?: string; message?: string } | null
+  if (!data || typeof data !== 'object') return
+  if (data.type === 'ds-playground-error' && typeof data.message === 'string') {
+    error.value = data.message
+    compiling.value = false
+  } else if (data.type === 'ds-playground-ready') {
+    compiling.value = false
+  }
+}
+
+onMounted(async () => {
+  window.addEventListener('message', onSandboxMessage)
+  void import('prismjs/components/prism-typescript.js')
+    .then(() => {
+      if (Prism.languages.markup?.tag?.addInlined) {
+        Prism.languages.markup.tag.addInlined('script', 'typescript')
+      }
+      prismReady.value += 1
+    })
+    .catch(() => {})
+  void Promise.all([
+    fetchNpmPackageVersions(sandboxConfig.value.packageName, {
+      limit: 30,
+      includePrerelease: true,
+      fallback: [sandboxConfig.value.currentVersion],
+    }),
+    fetchNpmPackageVersions('vue', {
+      minMajor: 3,
+      minMinor: 3,
+      limit: 35,
+      fallback: [sandboxConfig.value.frameworkVersion, '3.5.13', '3.4.38', '3.3.13'],
+    }),
+    fetchNpmPackageVersions('typescript', {
+      minMajor: 5,
+      limit: 30,
+      fallback: ['5.8.3', '5.7.3', '5.6.3', '5.5.4', '5.4.5'],
+    }),
+  ]).then(([uiList, vueList, tsList]) => {
+    uiVersions.value = uiList
+    vueVersions.value = vueList
+    tsVersions.value = tsList
+  })
+
+  if (sourceUrl) {
+    try {
+      const loaded = await loadSource(sourceUrl)
+      originalSource.value = loaded.rawCode
+      if (!hashState?.code) {
+        draft.value = loaded.rawCode
+      }
+    } catch (cause) {
+      error.value = String(cause)
+    }
+  }
+  if (isCdnMode.value || trustedLocalShared.value) {
+    void compileAndRun(draft.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (autoRunTimer) clearTimeout(autoRunTimer)
+  window.removeEventListener('message', onSandboxMessage)
+  unmountLocalPreview()
+})
+
+function handleKeyDown(event: KeyboardEvent) {
+  if ((event.metaKey || event.ctrlKey) && (event.key === 'Enter' || event.key.toLowerCase() === 's')) {
+    event.preventDefault()
+    triggerRun()
+    return
+  }
+  if (event.key === 'Tab') {
+    event.preventDefault()
+    const el = event.currentTarget as HTMLTextAreaElement
+    const start = el.selectionStart
+    const end = el.selectionEnd
+    draft.value = draft.value.slice(0, start) + '  ' + draft.value.slice(end)
+    requestAnimationFrame(() => {
+      el.selectionStart = el.selectionEnd = start + 2
+    })
+  }
+}
+
+async function handleShare() {
+  const shareUrl = buildPlaygroundShareUrl(window.location.href, {
+    code: draft.value,
+    uiVersion: uiVersion.value,
+    frameworkVersion: frameworkVersion.value,
+    tsVersion: tsVersion.value,
+    theme: theme.value,
+    dir: dir.value,
+    locale: locale.value,
+  })
+  window.history.replaceState({}, '', shareUrl)
+  try {
+    await navigator.clipboard.writeText(shareUrl)
+    shareHint.value = en.value ? 'Repro URL copied' : '已复制复现链接'
+  } catch {
+    shareHint.value = en.value ? 'URL updated in address bar' : '复现链接已更新至地址栏'
+  }
+  setTimeout(() => {
+    shareHint.value = ''
+  }, 2200)
+}
+
+function handleReset() {
+  draft.value = originalSource.value
+  uiVersion.value = 'local'
+  frameworkVersion.value = 'local'
+  tsVersion.value = 'auto'
+  error.value = ''
+  const url = new URL(window.location.href)
+  if (url.hash.slice(1).startsWith(PLAYGROUND_HASH_PREFIX)) {
+    url.hash = ''
+    window.history.replaceState({}, '', url.href)
+  }
+  triggerRun()
+}
+
+const brandTitle = computed(() =>
+  sandboxConfig.value.packageName.includes('maple') ? 'Maple Vue Playground' : 'Cedar Vue Playground',
+)
+
+const envBadge = computed(
+  () =>
+    `${sandboxConfig.value.packageName}@${uiVersion.value === 'local' ? 'local' : uiVersion.value} · vue@${frameworkVersion.value === 'local' ? 'local' : frameworkVersion.value} · ts@${tsVersion.value}`,
+)
+</script>
+
+<template>
+  <div class="ds-pg" :lang="locale">
+    <header class="ds-pg-header">
+      <div class="ds-pg-group">
+        <span class="ds-pg-brand">
+          <span class="ds-pg-brand-dot" aria-hidden="true" />
+          <span>{{ brandTitle }}</span>
+        </span>
+        <label class="ds-pg-field">
+          <span>UI</span>
+          <select
+            v-model="uiVersion"
+            class="ds-pg-select"
+            :aria-label="en ? 'UI library version' : '组件库版本'"
+          >
+            <option value="local">
+              {{ en ? `local (${sandboxConfig.currentVersion})` : `当前本地 (${sandboxConfig.currentVersion})` }}
+            </option>
+            <option v-for="v in uiVersions" :key="v" :value="v">{{ v }}</option>
+          </select>
+        </label>
+        <label class="ds-pg-field">
+          <span>Vue</span>
+          <select
+            v-model="frameworkVersion"
+            class="ds-pg-select"
+            :aria-label="en ? 'Vue version' : 'Vue 版本'"
+          >
+            <option value="local">
+              {{ en ? `local (${sandboxConfig.frameworkVersion})` : `当前本地 (${sandboxConfig.frameworkVersion})` }}
+            </option>
+            <option v-for="v in vueVersions" :key="v" :value="v">{{ v }}</option>
+          </select>
+        </label>
+        <label class="ds-pg-field">
+          <span>TS</span>
+          <select
+            v-model="tsVersion"
+            class="ds-pg-select"
+            :aria-label="en ? 'TypeScript version' : 'TypeScript 版本'"
+          >
+            <option value="auto">{{ en ? 'fast (sucrase)' : '极速 (sucrase)' }}</option>
+            <option v-for="v in tsVersions" :key="v" :value="v">{{ v }}</option>
+          </select>
+        </label>
+      </div>
+      <div class="ds-pg-group">
+        <button
+          type="button"
+          class="ds-pg-btn"
+          :class="{ 'ds-pg-btn--active': autoRun }"
+          @click="autoRun = !autoRun"
+        >
+          {{ en ? (autoRun ? 'Auto' : 'Manual') : autoRun ? '自动运行' : '手动运行' }}
+        </button>
+        <button
+          type="button"
+          class="ds-pg-btn"
+          @click="theme = theme === 'dark' ? 'light' : 'dark'"
+        >
+          {{ theme === 'dark' ? (en ? 'Light' : '亮色') : (en ? 'Dark' : '暗色') }}
+        </button>
+        <button
+          type="button"
+          class="ds-pg-btn"
+          @click="dir = dir === 'rtl' ? 'ltr' : 'rtl'"
+        >
+          {{ dir.toUpperCase() }}
+        </button>
+        <button
+          type="button"
+          class="ds-pg-btn"
+          :class="{ 'ds-pg-btn--active': mobileViewport }"
+          @click="mobileViewport = !mobileViewport"
+        >
+          {{ mobileViewport ? (en ? 'Mobile 375px' : '手机 375px') : (en ? 'Desktop' : '桌面视口') }}
+        </button>
+        <button type="button" class="ds-pg-btn" @click="handleReset">
+          {{ en ? 'Reset' : '重置' }}
+        </button>
+        <button type="button" class="ds-pg-btn" @click="handleShare">
+          {{ en ? 'Share URL' : '复制复现链接' }}
+        </button>
+        <button type="button" class="ds-pg-btn ds-pg-btn--primary" @click="triggerRun">
+          {{ en ? 'Run' : '运行' }}
+        </button>
+        <span v-if="shareHint" class="ds-pg-status" role="status">{{ shareHint }}</span>
+      </div>
+    </header>
+
+    <div v-if="!isCdnMode && !trustedLocalShared" class="ds-pg-banner">
+      <span>
+        {{
+          en
+            ? 'This shared code targets local host mode. Review the code before running, or switch UI/Vue version to run inside an isolated CDN sandbox.'
+            : '该分享链接处于本地运行模式，请确认代码安全后再运行，或切换 UI / Vue 版本在隔离沙箱中运行。'
+        }}
+      </span>
+      <button type="button" class="ds-pg-btn ds-pg-btn--primary" @click="triggerRun">
+        {{ en ? 'Run code' : '确认运行' }}
+      </button>
+    </div>
+
+    <div class="ds-pg-body">
+      <section class="ds-pg-pane ds-pg-pane--editor">
+        <div class="ds-pg-pane-bar">
+          <span class="ds-pg-tab">{{ demoName }}</span>
+          <span>{{ compiling ? (en ? 'Compiling…' : '编译中…') : (en ? 'Ctrl/Cmd + Enter' : 'Ctrl/Cmd + Enter 立即运行') }}</span>
+        </div>
+        <div class="ds-pg-code-wrap" dir="ltr">
+          <div ref="gutterEl" class="ds-pg-gutter" aria-hidden="true">
+            <span v-for="n in lineCount" :key="n" class="ds-pg-gutter-line">{{ n }}</span>
+          </div>
+          <div class="ds-pg-editor-surface">
+            <pre ref="highlightEl" class="ds-pg-highlight" aria-hidden="true"><code v-html="highlightedHtml" /></pre>
+            <textarea
+              v-model="draft"
+              class="ds-pg-textarea"
+              :aria-label="demoName"
+              dir="ltr"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              @scroll="handleEditorScroll"
+              @input="handleDraftInput"
+              @keydown="handleKeyDown"
+            />
+          </div>
+        </div>
+        <pre v-if="error" class="ds-pg-error" role="alert">{{ error }}</pre>
+      </section>
+
+      <section class="ds-pg-pane">
+        <div class="ds-pg-pane-bar">
+          <span class="ds-pg-tab">{{ en ? 'Preview' : '实时预览' }}</span>
+          <span class="ds-pg-env-pill" :title="envBadge">{{ envBadge }}</span>
+        </div>
+        <div class="ds-pg-preview-stage" :class="{ 'ds-pg-preview-stage--mobile': mobileViewport }">
+          <iframe
+            v-if="isCdnMode && sandboxHtml"
+            :key="`${runSeq}-${uiVersion}-${frameworkVersion}-${tsVersion}-${theme}-${dir}`"
+            class="ds-pg-frame"
+            :title="en ? 'Playground preview' : '在线预览沙箱'"
+            sandbox="allow-scripts allow-modals allow-forms allow-popups"
+            :srcdoc="sandboxHtml"
+          />
+          <div v-show="!isCdnMode" ref="previewHost" class="ds-pg-preview-host" :dir="dir" />
+        </div>
+      </section>
+    </div>
+  </div>
+</template>

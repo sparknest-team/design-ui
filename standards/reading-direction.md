@@ -20,7 +20,7 @@ Scheduler 的日期、时间轴比例和资源数据保持领域顺序；只在�
 
 输入组件保留原生输入节点与浏览器编辑语义，方向切换不重建编辑器或反转业务字符串/数组。浮动提示以实际内容列的阅读起点测量偏移，并在原生 dir 变化而尺寸未变化时重测；缩放原点跟随阅读方向。选择框独立使用默认 start；显式 textAlign 的 left/right 为物理对齐，不能映射为随方向翻转的 flex-start/flex-end。打开弹层的来源方向更新与点击切换按钮产生的正常外部关闭行为应分别测试。输入法自动化仅验证合成事件协议，不替代系统输入法真机验收。
 
-Form/FormItem 的 contentAlign 使用 start/end/left/center/right，labelAlign 使用 start/end/left/right。默认内容 start、水平标签 end，在 LTR 下保持原位置；显式 left/right 始终为物理侧，并对文本与 flex 使用一致规则。逐字段配置优先于 Form，标签列显式样式优先于默认对齐。Radio 横向键消费事件目标的当前阅读方向，上下键和 Home/End 保持业务顺序并跳过禁用项；Checkbox Space 与 Switch Space/Enter 不因方向而改义。Switch 选中状态从阅读起点向终点移动，不能通过方向切换改变业务值。
+Form/FormItem 的 contentAlign 使用 start/center/end，labelAlign 使用 start/end。默认内容 start、水平标签 end，在 LTR 下保持原位置，在 RTL 下跟随阅读方向。逐字段配置优先于 Form，标签列显式样式优先于默认对齐。Radio 横向键消费事件目标的当前阅读方向，上下键和 Home/End 保持业务顺序并跳过禁用项；Checkbox Space 与 Switch Space/Enter 不因方向而改义。Switch 选中状态从阅读起点向终点移动，不能通过方向切换改变业务值。
 
 层级选择的左右键映射为“进入子级/返回父级”，不改写原始 KeyboardEvent；从事件目标解析当前方向，跳过禁用子项并保持路径/值数组顺序。搜索输入的横向键继续交给原生编辑器。展开图形只镜像方向图形，列分隔线使用逻辑终点。清空已关闭选择器的最后值时，同时清理旧键盘路径。补全候选更新可能重绘其 Input：组合期间读取原生缓冲而非旧模型值，旧选区恢复任务不得覆盖新组合；组合结束后沿用正常提交流程。光标行为应与同方向原生输入作对照，不能假定 RTL 的左右键总是增加或减少字符串索引。
 

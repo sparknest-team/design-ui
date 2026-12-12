@@ -6,6 +6,6 @@ import MapleStyleProvider from '/maple-design-mobile/packages/ui/src/style-provi
 import MapleThemes from '/maple-design-mobile/packages/ui/src/themes/index.ts'
 
 // Run in the actual frame realm: no copied parent style nodes or synthetic DOM.
-CedarStyleProvider.setStyleVars(CedarThemes.maple.dark)
-MapleStyleProvider.setStyleVars(MapleThemes.maple.dark)
+CedarStyleProvider.setStyleVars(CedarThemes.default.dark)
+MapleStyleProvider.setStyleVars(MapleThemes.default.dark)
 document.body.dataset.frameReady = 'true'
