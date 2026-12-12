@@ -50,7 +50,6 @@ for (const [repo, library, resolver] of [
 for (const directory of [
   'maple-design-mobile/packages/cli/src',
   'maple-design-mobile/packages/vscode-extension/src',
-  'maple-design-mobile/packages/ui-playground/src',
   'design-ui/refactors/token-validation/browser',
 ])
   scan(join(workspace, directory))
@@ -60,12 +59,6 @@ for (const file of [
   'design-ui/refactors/foundation-alignment/trigger-consumers.json',
   'design-ui/audits/non-color-token-contract-suggestions.json',
   'design-ui/audits/api-props-inventory.md',
-  ...(process.argv.includes('--built')
-    ? [
-        'maple-design-mobile/packages/ui-playground/public/maple.esm.js',
-        'maple-design-mobile/packages/ui-playground/public/maple.css',
-      ]
-    : []),
 ]) {
   const path = join(workspace, file)
   checked += 1

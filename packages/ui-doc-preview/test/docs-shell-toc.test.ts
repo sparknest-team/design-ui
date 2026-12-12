@@ -65,12 +65,8 @@ it('renders table of contents from provided docs context and highlights active s
   wrapper.unmount()
 })
 
-it('uses Symbol.for for docs context injection key and excludes previewPackage from Vite optimizeDeps', () => {
+it('does not exclude compiled previewPackage from Vite optimizeDeps', () => {
   const plugins = vueMarkdownDocs({ previewPackage: '@sparknest/ui-doc-preview-vue' })
   const docsPlugin = plugins.find((plugin) => plugin.name === 'ds-vue-markdown-docs')
-  expect(docsPlugin?.config?.()).toEqual({
-    optimizeDeps: {
-      exclude: ['@sparknest/ui-doc-preview-vue'],
-    },
-  })
+  expect(docsPlugin?.config?.()?.optimizeDeps?.exclude).toBeUndefined()
 })

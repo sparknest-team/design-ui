@@ -37,7 +37,13 @@ const { lang } = useDocsContext()
 const english = computed(() => lang.value === 'en-US')
 const label = (zh: string, en: string) => (english.value ? en : zh)
 const playgroundLibrary = computed(
-  () => props.library ?? (typeof __DEMO_PLAYGROUND__ === 'undefined' ? undefined : __DEMO_PLAYGROUND__),
+  () =>
+    props.library ??
+    (typeof __DEMO_PLAYGROUND__ !== 'undefined'
+      ? __DEMO_PLAYGROUND__
+      : typeof globalThis !== 'undefined'
+        ? (globalThis as { __DEMO_PLAYGROUND__?: PlaygroundLibrary }).__DEMO_PLAYGROUND__
+        : undefined),
 )
 
 const normalizedSources = computed<DocPreviewSource[]>(() => {

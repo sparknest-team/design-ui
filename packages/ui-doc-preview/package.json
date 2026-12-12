@@ -9,15 +9,27 @@
   },
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
-    ".": "./src/index.ts",
-    "./style.css": "./src/style.css",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
     "./vite": {
       "types": "./vite.d.mts",
-      "import": "./vite.mjs"
+      "import": "./vite.mjs",
+      "default": "./vite.mjs"
     },
     "./docs-build": "./bin/llms-docs.mjs",
-    "./scroll-hash": "./src/scroll-hash.ts",
+    "./scroll-hash": {
+      "types": "./dist/scroll-hash.d.ts",
+      "import": "./dist/scroll-hash.js",
+      "default": "./dist/scroll-hash.js"
+    },
     "./demo-groups.json": "./dist/demo-groups.json",
     "./quality/*": "./quality/*",
     "./package.json": "./package.json"
@@ -27,10 +39,14 @@
     "ui-docs-check": "./bin/ui-docs-check.mjs"
   },
   "files": [
-    "src",
-    "bin",
     "dist",
+    "bin",
     "quality",
+    "src/adapter/vite.mjs",
+    "src/adapter/vite.d.mts",
+    "src/core/highlight.mjs",
+    "src/core/markdown.mjs",
+    "src/core/vite-docs.mjs",
     "vite.mjs",
     "vite.d.mts"
   ],
@@ -61,7 +77,7 @@
     "jsdom": "31.0.1"
   },
   "scripts": {
-    "build": "node --input-type=module -e \"import { copyFileSync, mkdirSync } from 'node:fs'; mkdirSync('dist', { recursive: true }); copyFileSync('../../configs/demo-groups.json', 'dist/demo-groups.json')\"",
+    "build": "node scripts/build.mjs",
     "prepack": "pnpm run build && node ../../scripts/pack-quality.mjs ui-doc-preview",
     "test": "vitest run"
   }

@@ -48,7 +48,6 @@ Vue 和 React 独立维护源码、CSS、token、hooks、工具函数、构建�
 | maple-design-mobile       | `packages/shared`             | `@maple-design/shared-vue`             | 否   |
 | maple-design-mobile       | `packages/touch-emulator`     | `@maple-design/touch-emulator-vue`     | 否   |
 | maple-design-mobile       | `packages/ui`                 | `@maple-design/ui-vue`                 | 否   |
-| maple-design-mobile       | `packages/ui-playground`      | `@maple-design/ui-playground-vue`      | 是   |
 | maple-design-mobile       | `packages/use`                | `@maple-design/use-vue`                | 否   |
 | maple-design-mobile       | `packages/vite-plugins`       | `@maple-design/vite-plugins-vue`       | 否   |
 | maple-design-mobile       | `packages/vscode-extension`   | `maple-vscode-extension-vue`           | 是   |
@@ -74,7 +73,7 @@ Vue 和 React 独立维护源码、CSS、token、hooks、工具函数、构建�
 | design-ui-react           | `packages/ui-doc-preview`     | `@sparknest/ui-doc-preview-react`      | 否   |
 | design-ui-react           | `packages/ui-icons`           | `@sparknest/ui-icons-react`            | 否   |
 
-Maple 另有 `maple-library-template-vue`（CLI 生成模板）和 `maple-playground-demo-vue`（Playground 下载模板），不属于 workspace 包。CLI 生成项目时会把模板名称替换为用户输入的项目包名，不再沿用正式 UI 包名。
+Maple 另有 `maple-library-template-vue`（CLI 生成模板），不属于 workspace 包。CLI 生成项目时会把模板名称替换为用户输入的项目包名，不再沿用正式 UI 包名。
 
 ## 迁移与发布
 
@@ -88,12 +87,12 @@ React 本地安装顺序：先在同级 design-ui-react 运行 pnpm install，�
 
 ## 递归包检查（2026-11-11）
 
-check:packages 按各仓库 pnpm-workspace.yaml 的 packages glob（含排除模式）递归识别根包、工作区包和两个明确登记的 Maple 项目模板。内部源码目录不允许额外 package.json；新增模板必须显式登记用途和名称。下载应用模板必须 private，不能泄漏 workspace/catalog 本地依赖。
+check:packages 按各仓库 pnpm-workspace.yaml 的 packages glob（含排除模式）递归识别根包、工作区包和明确登记的 Maple 项目模板。内部源码目录不允许额外 package.json；新增模板必须显式登记用途和名称。项目模板不能泄漏 workspace/catalog 本地依赖。
 
 门禁同时检查重复包名、自依赖、缺失工作区依赖、npm alias 框架边界、本地 link/override 目标、CLI 入口及占位仓库链接；使用各仓库自己的 TypeScript 解析器读取真实导入、类型导入和动态导入，并拒绝脚本语法错误。注释、普通字符串和原始历史证据不作为运行时依赖。
 
 组件库模板必须同时提供 ui-build.config.mjs 和 tsconfig.declaration.json，生成项目的所有依赖字段都不能保留本地协议；运行时依赖与 types-generated 必须进入最终发布清单。
 
-Maple 的 check:cli 包含真实模板生成、SFC/TSX 与国际化开关四种组合的编译打包、公开入口解析回归，typecheck:playground 使用 Golar 的 tsc 模式 检查编辑器应用，两个入口都已接入 quality。固定工具类通过 @maple-design/ui-vue/utilities/style 导入；区域 JSON 与编辑器元数据分别使用公开的 json/_、highlight/_ 子路径。
+Maple 的 check:cli 包含真实模板生成、SFC/TSX 与国际化开关四种组合的编译打包与公开入口解析回归，已接入 quality。固定工具类通过 @maple-design/ui-vue/utilities/style 导入；区域 JSON 与编辑器元数据分别使用公开的 json/_、highlight/_ 子路径。
 
 Cedar / Maple 的 `tests/vue-compat/{minimum,3-3,3-4,current}` 是显式声明的私有工作区，用于不同 Vue 版本的真实消费验证。它们参加包名、重复名称、依赖与源码边界检查，必须 private；未声明或被排除的 fixture package.json 仍会失败。
