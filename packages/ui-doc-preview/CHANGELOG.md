@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.14.1
+
+### Patch Changes
+
+- [#89](https://github.com/sparknest-team/design-ui/pull/89) [`aca6e43`](https://github.com/sparknest-team/design-ui/commit/aca6e43fa947f44944e5e0dece8965dfc78d5fdd) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Scope Markdown typography styles to explicit `ds-md-*` classes (`ds-md-heading`, `ds-md-h1`..`ds-md-h4`, `ds-md-table`, `ds-md-code`, `ds-md-pre`, `ds-md-link`) instead of bare descendant HTML tag selectors so docs styles cannot leak into live component demos, and refine playground toast/version labels.
+
 ## 1.14.0
 
 ### Minor Changes
