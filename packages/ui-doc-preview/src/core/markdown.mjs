@@ -276,6 +276,8 @@ export function renderMarkdownDocument({
       seenSlugs.set(baseSlug, count + 1)
       const slug = count === 0 ? baseSlug : `${baseSlug}-${count}`
       tokens[i].attrSet('id', slug)
+      tokens[i].attrJoin('class', 'ds-md-heading')
+      tokens[i].attrJoin('class', `ds-md-h${level}`)
       if (level <= 2) {
         inTypesSection = level === 2 && typesHeadingPattern.test(text.trim())
       }
@@ -291,6 +293,27 @@ export function renderMarkdownDocument({
         anchorText.content = '#'
         const anchorClose = new state.Token('link_close', 'a', -1)
         inlineToken.children.unshift(anchorOpen, anchorText, anchorClose)
+      }
+    }
+  })
+
+  // Tag Markdown-generated tables, inline code, and links with explicit ds-md-* classes
+  // so docs typography styles never rely on bare tag selectors that leak into live demos.
+  md.core.ruler.after('ds_headings', 'ds_markdown_classes', (state) => {
+    for (const token of state.tokens) {
+      if (token.type === 'table_open') {
+        token.attrJoin('class', 'ds-md-table')
+      } else if (token.type === 'inline' && token.children) {
+        for (const child of token.children) {
+          if (child.type === 'code_inline') {
+            child.attrJoin('class', 'ds-md-code')
+          } else if (child.type === 'link_open') {
+            const cls = child.attrGet('class') ?? ''
+            if (!cls.split(/\s+/).includes('header-anchor')) {
+              child.attrJoin('class', 'ds-md-link')
+            }
+          }
+        }
       }
     }
   })
@@ -407,8 +430,11 @@ export function renderMarkdownDocument({
     }
     return defaultFence
       ? defaultFence(tokens, idx, options, env, self)
-      : `<pre><code>${escapeHtml(token.content)}</code></pre>`
+      : `<pre class="ds-md-pre" dir="ltr"><code>${escapeHtml(token.content)}</code></pre>`
   }
+
+  md.renderer.rules.code_block = (tokens, idx) =>
+    `<pre class="ds-md-pre" dir="ltr"><code>${escapeHtml(tokens[idx].content)}</code></pre>\n`
 
   const defaultHtmlBlock = md.renderer.rules.html_block
   md.renderer.rules.html_block = (tokens, idx, options, env, self) => {

@@ -180,7 +180,9 @@ html[data-theme='light'] {
   padding: 1.15rem 1.35rem;
   border: 0;
   border-radius: 0;
+  direction: ltr;
   text-align: left;
+  unicode-bidi: isolate;
   white-space: pre;
   overflow-x: auto;
   color: light-dark(#3b4252, #cdd6f4);
@@ -194,6 +196,9 @@ html[data-theme='light'] {
   color: inherit;
   font: inherit;
   background: transparent;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
 }
 
 /* Syntax Highlighting (Shared Prism + Token Classes) */
@@ -486,27 +491,25 @@ html[data-theme='light'] {
   color: var(--site-accent);
 }
 
-/* Markdown Typography & Containers */
+/* Markdown Typography & Containers (class-scoped; never targets bare HTML tags) */
 .ds-md-doc {
   line-height: 1.65;
   word-break: break-word;
 }
 
-.ds-md-doc h1,
-.ds-md-doc h2,
-.ds-md-doc h3,
-.ds-md-doc h4 {
+.ds-md-heading {
   scroll-margin-top: calc(var(--site-nav-height) + 16px);
   margin: 1.6em 0 0.7em;
   line-height: 1.3;
   font-weight: 600;
 }
 
-.ds-md-doc h1 { font-size: 2rem; margin-top: 0; }
-.ds-md-doc h2 { font-size: 1.4rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--site-line); }
-.ds-md-doc h3 { font-size: 1.15rem; }
+.ds-md-h1 { font-size: 2rem; margin-top: 0; }
+.ds-md-h2 { font-size: 1.4rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--site-line); }
+.ds-md-h3 { font-size: 1.15rem; }
+.ds-md-h4 { font-size: 1rem; }
 
-.ds-md-doc a.header-anchor {
+.ds-md-heading > .header-anchor {
   float: left;
   margin-left: -0.9em;
   padding-right: 0.25em;
@@ -515,35 +518,69 @@ html[data-theme='light'] {
   text-decoration: none;
 }
 
-.ds-md-doc :is(h1, h2, h3, h4):hover a.header-anchor {
+.ds-md-heading:hover > .header-anchor {
   opacity: 1;
 }
 
-.ds-md-doc > table,
-.ds-md-doc .token-reference-table > table {
+.ds-md-table {
   width: 100%;
   border-collapse: collapse;
   margin: 16px 0;
 }
 
-.ds-md-doc > table :is(th, td),
-.ds-md-doc .token-reference-table > table :is(th, td) {
+.ds-md-table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
   padding: 10px 12px;
   border: 1px solid var(--site-line);
   text-align: left;
 }
 
-.ds-md-doc > table th,
-.ds-md-doc .token-reference-table > table th {
+.ds-md-table > thead > tr > th {
   background: var(--site-panel);
   font-weight: 600;
 }
 
-.ds-md-doc :not(pre) > code {
+.ds-md-code {
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--site-panel);
   font-size: 0.9em;
+}
+
+.ds-md-pre {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+  white-space: pre;
+  overflow-x: auto;
+  color: light-dark(#3b4252, #cdd6f4);
+  background: light-dark(#fafafa, #1e1e2e);
+  font: 13.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.ds-md-pre > code {
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+.ds-md-link {
+  color: var(--site-accent);
+  text-decoration: none;
+}
+
+.ds-md-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .ds-container {
@@ -755,30 +792,69 @@ html[data-theme='light'] {
 .ds-pg-field {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 0 2px 0 8px;
   height: 30px;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--site-line, #e5e6eb);
   border-radius: 7px;
-  background: var(--site-panel, #f7f8fa);
+  background: var(--site-bg, #ffffff);
   color: var(--site-muted, #4e5969);
   font-size: 12px;
   font-weight: 500;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ds-pg-field:hover {
+  border-color: color-mix(in srgb, var(--site-accent, #00bebe) 55%, var(--site-line, #e5e6eb));
+}
+.ds-pg-field:focus-within {
+  border-color: var(--site-accent, #00bebe);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--site-accent, #00bebe) 18%, transparent);
+}
+.ds-pg-field > span {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 8px;
+  border-inline-end: 1px solid var(--site-line, #e5e6eb);
+  background: var(--site-panel, #f7f8fa);
+  color: var(--site-muted, #4e5969);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  user-select: none;
 }
 .ds-pg .ds-pg-select {
-  height: 26px;
-  max-width: 148px;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 100%;
+  min-width: 84px;
+  max-width: 240px;
   margin: 0;
-  padding: 0 6px;
+  padding: 0 26px 0 9px;
   border: 0;
-  border-radius: 5px;
-  background: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2386909c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px 12px;
   color: var(--site-text, #1d2129);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 28px;
+  text-overflow: ellipsis;
   cursor: pointer;
   outline: none;
+}
+[dir='rtl'] .ds-pg .ds-pg-select {
+  padding: 0 9px 0 26px;
+  background-position: left 8px center;
+}
+.ds-pg .ds-pg-select option {
+  background: var(--site-bg, #ffffff);
+  color: var(--site-text, #1d2129);
 }
 .ds-pg-btn {
   display: inline-flex;
@@ -818,10 +894,28 @@ html[data-theme='light'] {
   color: var(--site-accent-fg, #ffffff);
   background: var(--site-accent-bg, var(--site-accent, #00bebe));
 }
-.ds-pg-status {
-  font-size: 12px;
+.ds-pg-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--site-line, #e5e6eb);
+  border-radius: 8px;
+  background: var(--site-bg, #ffffff);
+  color: var(--site-text, #1d2129);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+  font-size: 13px;
   font-weight: 500;
-  color: var(--site-accent, #00bebe);
+  pointer-events: none;
+}
+.ds-pg-toast-icon {
+  color: #00b42a;
+  font-weight: 700;
 }
 .ds-pg-body {
   flex: 1;

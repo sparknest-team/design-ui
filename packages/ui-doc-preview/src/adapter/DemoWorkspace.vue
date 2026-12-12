@@ -429,7 +429,7 @@ const envBadge = computed(
             :aria-label="en ? 'UI library version' : '组件库版本'"
           >
             <option value="local">
-              {{ en ? `local (${sandboxConfig.currentVersion})` : `当前本地 (${sandboxConfig.currentVersion})` }}
+              {{ en ? `local · ${sandboxConfig.currentVersion}` : `本地 · ${sandboxConfig.currentVersion}` }}
             </option>
             <option v-for="v in uiVersions" :key="v" :value="v">{{ v }}</option>
           </select>
@@ -442,7 +442,7 @@ const envBadge = computed(
             :aria-label="en ? 'Vue version' : 'Vue 版本'"
           >
             <option value="local">
-              {{ en ? `local (${sandboxConfig.frameworkVersion})` : `当前本地 (${sandboxConfig.frameworkVersion})` }}
+              {{ en ? `local · ${sandboxConfig.frameworkVersion}` : `本地 · ${sandboxConfig.frameworkVersion}` }}
             </option>
             <option v-for="v in vueVersions" :key="v" :value="v">{{ v }}</option>
           </select>
@@ -499,9 +499,12 @@ const envBadge = computed(
         <button type="button" class="ds-pg-btn ds-pg-btn--primary" @click="triggerRun">
           {{ en ? 'Run' : '运行' }}
         </button>
-        <span v-if="shareHint" class="ds-pg-status" role="status">{{ shareHint }}</span>
       </div>
     </header>
+    <div v-if="shareHint" class="ds-pg-toast" role="status">
+      <span class="ds-pg-toast-icon" aria-hidden="true">✓</span>
+      <span>{{ shareHint }}</span>
+    </div>
 
     <div v-if="!isCdnMode && !trustedLocalShared" class="ds-pg-banner">
       <span>
