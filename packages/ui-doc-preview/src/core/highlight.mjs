@@ -49,6 +49,15 @@ export function createHighlightCache(limit = 500) {
 
 const cachedHighlight = createHighlightCache()
 const inlineMarkdown = new MarkdownIt({ html: true, linkify: true })
+inlineMarkdown.core.ruler.after('inline', 'ds_inline_classes', (state) => {
+  for (const token of state.tokens) {
+    if (token.type !== 'inline' || !token.children) continue
+    for (const child of token.children) {
+      if (child.type === 'code_inline') child.attrJoin('class', 'ds-md-code')
+      else if (child.type === 'link_open') child.attrJoin('class', 'ds-md-link')
+    }
+  }
+})
 
 export function highlightCode(code, lang = 'text') {
   return cachedHighlight(code, lang, () => {

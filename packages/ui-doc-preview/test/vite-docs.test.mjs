@@ -36,6 +36,12 @@ permalink: /zh-CN/components/button/
 ### ButtonSize
 
 ## CSS Variables
+
+Use \`--c-button-color\` in [Theme Guide](/guide/theme.html).
+
+| Name | Type |
+| --- | --- |
+| \`size\` | \`string\` |
 `
     const rendered = renderMarkdownDocument({
       source: md,
@@ -50,7 +56,13 @@ permalink: /zh-CN/components/button/
       { level: 2, title: 'Types', slug: 'types' },
       { level: 2, title: 'CSS Variables', slug: 'css-variables' },
     ])
-    assert.match(rendered.html, /<h3 id="buttonoption">/)
+    assert.match(rendered.html, /<h1 id="button" class="ds-md-heading ds-md-h1">/)
+    assert.match(rendered.html, /<h2 id="css-variables" class="ds-md-heading ds-md-h2">/)
+    assert.match(rendered.html, /<h3 id="buttonoption" class="ds-md-heading ds-md-h3">/)
+    assert.match(rendered.html, /<table class="ds-md-table">/)
+    assert.match(rendered.html, /<code class="ds-md-code">--c-button-color<\/code>/)
+    assert.match(rendered.html, /<a href="\/guide\/theme\.html" class="ds-md-link">Theme Guide<\/a>/)
+    assert.ok(!rendered.html.includes('header-anchor ds-md-link'))
     assert.equal(rendered.deps.length, 1)
     assert.match(rendered.html, /<DEMO name="VmiV/)
     assert.match(rendered.html, /ignored\.vue/)
@@ -153,4 +165,14 @@ test('expandGroupedDemoMarkdown expands fenced demos, grouped example/index.vue 
   } finally {
     await rm(root, { recursive: true, force: true })
   }
+})
+
+test('shared docs CSS uses explicit ds-md-* classes instead of bare tag selectors', async () => {
+  const css = await readFile(new URL('../src/core/style.css', import.meta.url), 'utf8')
+  for (const selector of ['.ds-md-heading', '.ds-md-h1', '.ds-md-h2', '.ds-md-h3', '.ds-md-h4', '.ds-md-table', '.ds-md-code', '.ds-md-pre', '.ds-md-link']) {
+    assert.ok(css.includes(selector), `missing ${selector}`)
+  }
+  assert.doesNotMatch(css, /\.ds-md-doc\s+h[1-6]\b/)
+  assert.doesNotMatch(css, /\.ds-md-doc\s+:not\(pre\)\s*>\s*code\b/)
+  assert.doesNotMatch(css, /\.ds-md-doc\s+>\s*table\b/)
 })
