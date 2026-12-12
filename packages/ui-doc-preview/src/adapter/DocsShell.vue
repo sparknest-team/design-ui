@@ -35,7 +35,19 @@ const query = ref('')
 const fetchedSearchDocs = ref<Array<{ path: string; title: string; lang: string; excerpt: string }>>([])
 const searchLoadedUrl = ref('')
 const searchLoading = ref(false)
+const activeSlug = ref('')
 
+const typesHeadingPattern = /^(?:types?|类型|类型定义|type\s+definitions?)$/i
+const tocHeaders = computed(() => {
+  let inTypesSection = false
+  return headers.value.filter((header) => {
+    if (header.level <= 2) {
+      inTypesSection = header.level === 2 && typesHeadingPattern.test(header.title.trim())
+      return true
+    }
+    return !(header.level === 3 && inTypesSection)
+  })
+})
 const showSidebar = computed(() => !props.hideSidebar && frontmatter.value?.sidebar !== false && props.sidebar.length > 0)
 const showToc = computed(() => !props.hideToc && frontmatter.value?.toc !== false)
 const canSearch = computed(() => props.searchDocs.length > 0 || Boolean(props.searchIndexUrl))
@@ -98,16 +110,84 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+function syncActiveHeading() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  const list = tocHeaders.value
+  if (!list.length) {
+    activeSlug.value = ''
+    return
+  }
+  const offset = 120
+  let current = list[0]?.slug ?? ''
+  for (const header of list) {
+    const el = document.getElementById(header.slug)
+    if (!el) continue
+    if (el.getBoundingClientRect().top <= offset) {
+      current = header.slug
+    } else {
+      break
+    }
+  }
+  activeSlug.value = current
+}
+
+let scrollRaf = 0
+function onScroll() {
+  if (scrollRaf) return
+  scrollRaf = window.requestAnimationFrame(() => {
+    scrollRaf = 0
+    syncActiveHeading()
+  })
+}
+
+function onHashChange() {
+  if (typeof window === 'undefined') {
+    activeSlug.value = tocHeaders.value[0]?.slug ?? ''
+    return
+  }
+  const raw = window.location.hash.replace(/^#/, '')
+  let hash = raw
+  try {
+    hash = decodeURIComponent(raw)
+  } catch {
+    /* keep raw hash */
+  }
+  if (hash && tocHeaders.value.some((header) => header.slug === hash)) {
+    activeSlug.value = hash
+  } else {
+    syncActiveHeading()
+  }
+}
+
 watch(
   () => route.fullPath,
   () => {
     sidebarOpen.value = false
     searchOpen.value = false
+    onHashChange()
   },
 )
 
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+watch(
+  headers,
+  () => {
+    onHashChange()
+  },
+  { immediate: true },
+)
+
+onMounted(() => {
+  document.addEventListener('keydown', onKeydown)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('hashchange', onHashChange)
+  onHashChange()
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('hashchange', onHashChange)
+  if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
+})
 </script>
 
 <template>
@@ -226,15 +306,19 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
         <slot />
       </main>
 
-      <slot v-if="showToc || $slots.aside" name="aside" :headers="headers">
-        <aside v-if="headers.length" class="ds-toc">
+      <slot v-if="showToc || $slots.aside" name="aside" :headers="tocHeaders" :active-slug="activeSlug">
+        <aside v-if="tocHeaders.length" class="ds-toc">
           <p class="ds-toc-title">{{ lang === 'en-US' ? 'On this page' : '本页目录' }}</p>
           <a
-            v-for="header in headers"
+            v-for="header in tocHeaders"
             :key="header.slug"
             :href="`#${header.slug}`"
             class="ds-toc-link"
-            :class="{ 'ds-toc-link--h3': header.level === 3 }"
+            :class="{
+              'ds-toc-link--h3': header.level === 3,
+              'ds-toc-link--active': activeSlug === header.slug,
+            }"
+            @click="activeSlug = header.slug"
           >
             {{ header.title }}
           </a>

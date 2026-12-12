@@ -12,7 +12,7 @@ export interface DocsContextValue {
   base: string
 }
 
-const DOCS_CONTEXT_KEY: InjectionKey<DocsContextValue> = Symbol('ds-docs-context')
+const DOCS_CONTEXT_KEY: InjectionKey<DocsContextValue> = Symbol.for('ds-docs-context') as InjectionKey<DocsContextValue>
 
 export function provideDocsContext(value: DocsContextValue) {
   provide(DOCS_CONTEXT_KEY, value)

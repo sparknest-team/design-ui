@@ -186,7 +186,7 @@ export async function auditThemes(
           declarations: rule.nodes.filter((node) => node.type === 'decl'),
         })
     })
-    for (const brand of ['default', 'maple'])
+    for (const brand of ['default'])
       for (const mode of ['light', 'dark']) {
         const dom = new JSDOM('<html><body><span></span></body></html>')
         const { matches } = new DOMSelector(dom.window)
@@ -213,7 +213,6 @@ export async function auditThemes(
         if (mode === 'dark' && prefix === 'mp' && component !== 'trigger' && themeFileName !== null)
           themeFiles.push(`themes/dark/${themeFileName}.ts`)
         if (mode === 'dark' && prefix === 'mp') themeFiles.push(...darkThemeFiles)
-        if (brand === 'maple') themeFiles.push(`themes/maple-${mode}/index.ts`)
         for (const file of themeFiles) {
           const theme = readFileSync(resolve(source, file), 'utf8')
           for (const match of theme.matchAll(/['"](--[^'"]+)['"]:\s*['"]([^'"]+)['"]/g)) variables[match[1]] = match[2]

@@ -28,6 +28,14 @@ permalink: /zh-CN/components/button/
 \`\`\`
 
 <demo src="./__demos__/basic.vue" title="基本用法"></demo>
+
+## Types
+
+### ButtonOption
+
+### ButtonSize
+
+## CSS Variables
 `
     const rendered = renderMarkdownDocument({
       source: md,
@@ -37,7 +45,12 @@ permalink: /zh-CN/components/button/
       renderPreviewNode: ({ dep, sources }) => `<DEMO name="${dep.compName}" count="${sources.length}" />`,
     })
     assert.equal(rendered.title, 'Button')
-    assert.deepEqual(rendered.headers, [{ level: 2, title: '基础示例', slug: '基础示例' }])
+    assert.deepEqual(rendered.headers, [
+      { level: 2, title: '基础示例', slug: '基础示例' },
+      { level: 2, title: 'Types', slug: 'types' },
+      { level: 2, title: 'CSS Variables', slug: 'css-variables' },
+    ])
+    assert.match(rendered.html, /<h3 id="buttonoption">/)
     assert.equal(rendered.deps.length, 1)
     assert.match(rendered.html, /<DEMO name="VmiV/)
     assert.match(rendered.html, /ignored\.vue/)

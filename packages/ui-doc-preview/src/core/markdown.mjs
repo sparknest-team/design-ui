@@ -260,8 +260,10 @@ export function renderMarkdownDocument({
   }
 
   // Track unique heading slugs and inject clickable header anchors.
+  const typesHeadingPattern = /^(?:types?|类型|类型定义|type\s+definitions?)$/i
   md.core.ruler.after('inline', 'ds_headings', (state) => {
     const tokens = state.tokens
+    let inTypesSection = false
     for (let i = 0; i < tokens.length; i++) {
       if (tokens[i].type !== 'heading_open') continue
       const level = Number(tokens[i].tag.slice(1))
@@ -274,7 +276,10 @@ export function renderMarkdownDocument({
       seenSlugs.set(baseSlug, count + 1)
       const slug = count === 0 ? baseSlug : `${baseSlug}-${count}`
       tokens[i].attrSet('id', slug)
-      if (level === 2 || level === 3) {
+      if (level <= 2) {
+        inTypesSection = level === 2 && typesHeadingPattern.test(text.trim())
+      }
+      if (level === 2 || (level === 3 && !inTypesSection)) {
         headers.push({ level, title: text, slug })
       }
       if (inlineToken?.children) {

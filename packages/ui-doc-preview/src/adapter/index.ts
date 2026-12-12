@@ -26,7 +26,31 @@ export { default as DemoPreview } from './DemoPreview.vue'
 export { default as DemoSource } from './DemoSource.vue'
 export { default as DemoSourceItem } from './DemoSourceItem.vue'
 export { default as DemoIframeView } from './DemoIframeView.vue'
+export { default as DemoWorkspace } from './DemoWorkspace.vue'
 export { default as MobilePreview } from './MobilePreview.vue'
+export { compileVueSfc } from './compile-vue-sfc'
+export type { CompileVueSfcOptions, CompileVueSfcResult, VueSfcCompilerLike } from './compile-vue-sfc'
+export {
+  buildImportMap,
+  buildPlaygroundShareUrl,
+  buildVueSandboxHtml,
+  compareSemverDesc,
+  decodePlaygroundState,
+  encodePlaygroundState,
+  extractBareSpecifiers,
+  fetchNpmPackageVersions,
+  filterPackageVersions,
+  PLAYGROUND_HASH_PREFIX,
+  transpileTypeScript,
+} from '../core/sandbox'
+export type {
+  PlaygroundDirection,
+  PlaygroundFramework,
+  PlaygroundLocale,
+  PlaygroundSandboxConfig,
+  PlaygroundState,
+  PlaygroundThemeMode,
+} from '../core/sandbox'
 export { default as DocsShell } from './DocsShell.vue'
 export { default as DocsBadge } from './DocsBadge.vue'
 export { default as DocsCard } from './DocsCard.vue'
