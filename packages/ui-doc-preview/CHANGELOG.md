@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.14.0
+
+### Minor Changes
+
+- [#87](https://github.com/sparknest-team/design-ui/pull/87) [`87befdf`](https://github.com/sparknest-team/design-ui/commit/87befdf34a34df6d603b64edff6f4a54fcc88bee) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Add unified lightweight in-browser Vue playground (`DemoWorkspace`) with UI/Vue/TypeScript version matrix, Prism syntax-highlighted editor, native `importmap` + isolated `srcdoc` iframe sandbox, and shareable URL hash state; update theme contract and docs TOC/appearance tooling.
+
 ## 1.13.0
 
 ### Minor Changes
