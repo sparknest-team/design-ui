@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.15.0
+
+### Minor Changes
+
+- [#91](https://github.com/sparknest-team/design-ui/pull/91) [`1e4ae81`](https://github.com/sparknest-team/design-ui/commit/1e4ae81fe230aa992a633843669474ceafa4411e) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Precompile `@sparknest/ui-doc-preview-vue` into ESM JS, combined CSS, and TypeScript declarations (`dist/`), add automatic global-first network probing with CN mirror fallback and manual CDN source switching in `DemoWorkspace`, support local `es/` package serving in Vite dev sandboxes, fix WHATWG Import Map prefix/subpath/style mappings and stuck compiling states, and remove obsolete `ui-playground` boundary rules.
+
 ## 1.14.1
 
 ### Patch Changes
