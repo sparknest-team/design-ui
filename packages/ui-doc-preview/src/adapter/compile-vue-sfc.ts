@@ -1,4 +1,10 @@
-import { transpileTypeScript } from '../core/sandbox'
+import {
+  buildVueCompilerUrls,
+  DEFAULT_GLOBAL_ENDPOINTS,
+  importModuleWithTimeout,
+  transpileTypeScript,
+  type PlaygroundNetworkEndpoints,
+} from '../core/sandbox'
 
 export interface VueSfcCompilerLike {
   parse(source: string, options?: { filename?: string }): {
@@ -45,6 +51,7 @@ export interface CompileVueSfcOptions {
   fallbackVueVersion: string
   tsVersion: string
   moduleFormat: 'esm' | 'cjs'
+  endpoints?: PlaygroundNetworkEndpoints
   loadLocalCompiler?: () => Promise<VueSfcCompilerLike>
 }
 
@@ -59,6 +66,7 @@ const compilerCache = new Map<string, Promise<VueSfcCompilerLike>>()
 async function loadVueCompiler(
   vueVersion: string,
   fallbackVueVersion: string,
+  endpoints: PlaygroundNetworkEndpoints = DEFAULT_GLOBAL_ENDPOINTS,
   loadLocalCompiler?: () => Promise<VueSfcCompilerLike>,
 ): Promise<VueSfcCompilerLike> {
   if (vueVersion === 'local' && loadLocalCompiler) {
@@ -67,21 +75,36 @@ async function loadVueCompiler(
   const resolvedVersion = vueVersion === 'local' ? fallbackVueVersion : vueVersion
   const cached = compilerCache.get(resolvedVersion)
   if (cached) return cached
-  const url = `https://esm.sh/@vue/compiler-sfc@${resolvedVersion}/dist/compiler-sfc.esm-browser.js`
-  const pending = import(/* @vite-ignore */ url).then((mod: { default?: VueSfcCompilerLike } & VueSfcCompilerLike) => {
-    const compiler = mod.default ?? mod
-    if (!compiler || typeof compiler.parse !== 'function') {
-      throw new Error(`Failed to load @vue/compiler-sfc@${resolvedVersion}`)
+  const urls = buildVueCompilerUrls(resolvedVersion, endpoints)
+  const pending = (async () => {
+    let lastError: unknown
+    for (const url of urls) {
+      try {
+        const mod = await importModuleWithTimeout<{ default?: VueSfcCompilerLike } & VueSfcCompilerLike>(url, 8000)
+        const compiler = mod.default ?? mod
+        if (compiler && typeof compiler.parse === 'function') {
+          return compiler
+        }
+      } catch (cause) {
+        lastError = cause
+      }
     }
-    return compiler
-  })
+    compilerCache.delete(resolvedVersion)
+    throw lastError instanceof Error ? lastError : new Error(`Failed to load @vue/compiler-sfc@${resolvedVersion}`)
+  })()
   compilerCache.set(resolvedVersion, pending)
   return pending
 }
 
 export async function compileVueSfc(options: CompileVueSfcOptions): Promise<CompileVueSfcResult> {
   const filename = options.filename ?? 'App.vue'
-  const compiler = await loadVueCompiler(options.vueVersion, options.fallbackVueVersion, options.loadLocalCompiler)
+  const endpoints = options.endpoints ?? DEFAULT_GLOBAL_ENDPOINTS
+  const compiler = await loadVueCompiler(
+    options.vueVersion,
+    options.fallbackVueVersion,
+    endpoints,
+    options.loadLocalCompiler,
+  )
   const { descriptor, errors } = compiler.parse(options.source, { filename })
   if (errors.length) {
     throw new Error(errors.map((e) => (e instanceof Error ? e.message : String(e))).join('\n'))
@@ -172,6 +195,7 @@ export async function compileVueSfc(options: CompileVueSfcOptions): Promise<Comp
       jsx: 'preserve',
       moduleFormat: options.moduleFormat,
       fileName: 'App.ts',
+      endpoints,
     })
     outputCode = res.code
     diagnostics = res.diagnostics

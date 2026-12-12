@@ -103,7 +103,7 @@ loaders['/button.html']()
       logLevel: 'silent',
       resolve: {
         alias: {
-          '@sparknest/ui-doc-preview-vue': join(previewRoot, 'src/index.ts'),
+          '@sparknest/ui-doc-preview-vue': join(previewRoot, 'dist/index.js'),
           vue: createRequire(join(previewRoot, 'package.json')).resolve('vue'),
           'vue-router': createRequire(join(previewRoot, 'package.json')).resolve('vue-router'),
         },
@@ -175,4 +175,23 @@ test('shared docs CSS uses explicit ds-md-* classes instead of bare tag selector
   assert.doesNotMatch(css, /\.ds-md-doc\s+h[1-6]\b/)
   assert.doesNotMatch(css, /\.ds-md-doc\s+:not\(pre\)\s*>\s*code\b/)
   assert.doesNotMatch(css, /\.ds-md-doc\s+>\s*table\b/)
+})
+
+test('built package exports compiled ESM, declarations, combined CSS, and does not exclude itself from optimizeDeps', async () => {
+  const distIndexJs = await readFile(new URL('../dist/index.js', import.meta.url), 'utf8')
+  const distStyleCss = await readFile(new URL('../dist/style.css', import.meta.url), 'utf8')
+  const distIndexDts = await readFile(new URL('../dist/index.d.ts', import.meta.url), 'utf8')
+  const distScrollHashDts = await readFile(new URL('../dist/scroll-hash.d.ts', import.meta.url), 'utf8')
+
+  assert.ok(distIndexJs.includes('__DEMO_PLAYGROUND__'), 'dist/index.js must preserve __DEMO_PLAYGROUND__ for consumers')
+  assert.ok(distIndexJs.includes('import.meta.env?.BASE_URL'), 'dist/index.js must preserve import.meta.env?.BASE_URL')
+  assert.ok(distStyleCss.includes('.ds-md-heading'), 'dist/style.css must include core styles')
+  assert.match(distStyleCss, /\[data-v-[a-f0-9]+\]/, 'dist/style.css must include compiled Vue SFC scoped styles')
+  assert.match(distIndexDts, /export \* from ['"]\.\/adapter\/index['"]/)
+  assert.match(distScrollHashDts, /installScrollHash/)
+
+  const plugins = vueMarkdownDocs({ docsDir: 'docs' })
+  const docsPlugin = plugins.find((p) => p?.name === 'ds-vue-markdown-docs')
+  const pluginConfig = docsPlugin?.config?.()
+  assert.equal(pluginConfig?.optimizeDeps?.exclude, undefined)
 })

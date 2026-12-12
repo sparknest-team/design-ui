@@ -88,28 +88,19 @@ test('does not treat generated files and captured historical manifests as source
   assert.equal(auditPackages(root).packages, 2)
 })
 if (framework === 'vue')
-  test('classifies the two real project templates and prevents collisions with UI', (t) => {
+  test('classifies the real project template and prevents collisions with UI', (t) => {
     const { root, put } = fixture(t, { name: '@maple-design/workspace-vue' })
     const template = 'packages/cli/template/generators/base/package.json'
     put(template, { name: 'maple-library-template-vue' })
-    put('packages/ui-playground/src/download/template/package.json', {
-      name: 'maple-playground-demo-vue',
-      private: true,
-    })
     assert.throws(() => auditPackages(root), /Missing template compiler config/)
     put('packages/cli/template/generators/base/ui-build.config.mjs', '')
     put('packages/cli/template/generators/base/tsconfig.declaration.json', {})
-    assert.equal(auditPackages(root).templates, 2)
-    put('packages/ui-playground/src/download/template/package.json', {
-      name: 'maple-playground-demo-vue',
-      private: true,
-      dependencies: { '@cedar-design/ui-vue': 'workspace:*' },
+    assert.equal(auditPackages(root).templates, 1)
+    put(template, {
+      name: 'maple-library-template-vue',
+      dependencies: { vue: 'catalog:' },
     })
     assert.throws(() => auditPackages(root), /project template leaks a local dependency/)
-    put('packages/ui-playground/src/download/template/package.json', {
-      name: 'maple-playground-demo-vue',
-      private: true,
-    })
     put(template, { name: '@cedar-design/ui-vue' })
     assert.throws(() => auditPackages(root), /Duplicate package name|Template name mismatch/)
   })

@@ -2,10 +2,17 @@ import { describe, expect, it } from 'vitest'
 import {
   buildImportMap,
   buildPlaygroundShareUrl,
+  buildTypeScriptModuleUrls,
+  buildVueCompilerUrls,
   buildVueSandboxHtml,
+  clearPackageVersionCache,
+  clearPlaygroundNetworkCache,
   decodePlaygroundState,
+  DEFAULT_CN_ENDPOINTS,
+  detectPlaygroundNetwork,
   encodePlaygroundState,
   extractBareSpecifiers,
+  fetchNpmPackageVersions,
   filterPackageVersions,
   PLAYGROUND_HASH_PREFIX,
 } from '../src/core/sandbox'
@@ -61,9 +68,20 @@ import localHelper from './helper'`
       iconsVersion: '1.7.5',
       frameworkVersion: '3.5.46',
     }
-    const map = buildImportMap(config, { uiVersion: '1.6.0', frameworkVersion: '3.4.38' }, code)
+    const map = buildImportMap(
+      config,
+      { uiVersion: '1.6.0', frameworkVersion: '3.4.38' },
+      code + "\nimport '@cedar-design/ui-vue/style'\nimport IconCheck from '@cedar-design/icons-vue/icon-check'",
+    )
     expect(map.imports.vue).toBe('https://esm.sh/vue@3.4.38')
     expect(map.imports['@cedar-design/ui-vue']).toBe('https://esm.sh/@cedar-design/ui-vue@1.6.0?external=vue')
+    expect(map.imports['@cedar-design/icons-vue/icon-check']).toBe(
+      'https://esm.sh/@cedar-design/icons-vue@1.6.0/icon-check?external=vue',
+    )
+    expect(map.imports['@cedar-design/ui-vue/style']).toMatch(/^data:text\/javascript,/)
+    for (const [k, v] of Object.entries(map.imports)) {
+      if (k.endsWith('/')) expect(v.endsWith('/')).toBe(true)
+    }
     expect(map.imports.dayjs).toBe('https://esm.sh/dayjs')
 
     const html = buildVueSandboxHtml({
@@ -87,5 +105,93 @@ import localHelper from './helper'`
     expect(html).toContain('https://esm.sh/vue@3.4.38')
     expect(html).toContain('https://esm.sh/@cedar-design/ui-vue@1.6.0?external=vue')
     expect(html).toContain('<\\/style>')
+    expect(html).toContain('onerror=')
+  })
+
+  it('prefers global endpoints when reachable and falls back to CN mirrors per channel', async () => {
+    clearPlaygroundNetworkCache()
+    const globalResult = await detectPlaygroundNetwork({
+      mode: 'auto',
+      probe: async () => true,
+    })
+    expect(globalResult.region).toBe('global')
+    expect(globalResult.registryBase).toBe('https://registry.npmjs.org')
+    expect(globalResult.cdnBase).toBe('https://cdn.jsdelivr.net/npm')
+    expect(globalResult.esmBase).toBe('https://esm.sh')
+    expect(globalResult.esmStrategy).toBe('esm-sh')
+
+    const cnResult = await detectPlaygroundNetwork({
+      mode: 'auto',
+      probe: async (url) => url.includes('fastly.jsdelivr.net'),
+    })
+    expect(cnResult.region).toBe('cn')
+    expect(cnResult.registryBase).toBe('https://registry.npmmirror.com')
+    expect(cnResult.cdnBase).toBe('https://fastly.jsdelivr.net/npm')
+    expect(cnResult.esmStrategy).toBe('cdn-esm')
+    expect(cnResult.channels).toEqual({ registry: 'cn', cdn: 'cn', esm: 'cn' })
+
+    const customProxy = await detectPlaygroundNetwork({
+      mode: 'auto',
+      custom: { cnEsmBase: 'https://esm.mirror.example' },
+      probe: async (url) => url.includes('unpkg.com'),
+    })
+    expect(customProxy.region).toBe('cn')
+    expect(customProxy.cdnBase).toBe('https://unpkg.com')
+    expect(customProxy.esmBase).toBe('https://esm.mirror.example')
+    expect(customProxy.esmStrategy).toBe('esm-sh')
+
+    const cnMap = buildImportMap(
+      {
+        framework: 'vue',
+        packageName: '@cedar-design/ui-vue',
+        currentVersion: '1.7.5',
+        iconsVersion: '1.7.5',
+        frameworkVersion: '3.5.46',
+      },
+      { uiVersion: '1.6.0', frameworkVersion: '3.4.38' },
+      "import dayjs from 'dayjs'",
+      {},
+      DEFAULT_CN_ENDPOINTS,
+    )
+    expect(cnMap.imports.vue).toBe('https://fastly.jsdelivr.net/npm/vue@3.4.38/dist/vue.esm-browser.prod.js')
+    expect(cnMap.imports['@cedar-design/ui-vue']).toBe('https://fastly.jsdelivr.net/npm/@cedar-design/ui-vue@1.6.0/+esm')
+    expect(cnMap.imports.dayjs).toBe('https://fastly.jsdelivr.net/npm/dayjs/+esm')
+
+    expect(buildVueCompilerUrls('3.5.13', DEFAULT_CN_ENDPOINTS)[0]).toBe(
+      'https://fastly.jsdelivr.net/npm/@vue/compiler-sfc@3.5.13/dist/compiler-sfc.esm-browser.js',
+    )
+    expect(buildTypeScriptModuleUrls('5.8.3', DEFAULT_CN_ENDPOINTS)[0]).toBe(
+      'https://fastly.jsdelivr.net/npm/typescript@5.8.3/+esm',
+    )
+  })
+
+  it('falls back to npmmirror when primary npm registry fails', async () => {
+    clearPackageVersionCache()
+    const origFetch = globalThis.fetch
+    const calls: string[] = []
+    globalThis.fetch = (async (input: string | URL) => {
+      const url = String(input)
+      calls.push(url)
+      if (url.startsWith('https://registry.npmjs.org')) {
+        throw new Error('network timeout')
+      }
+      return new Response(JSON.stringify({ versions: { '3.5.13': {}, '3.4.38': {}, '3.2.0': {} } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as typeof fetch
+    try {
+      const versions = await fetchNpmPackageVersions('vue', {
+        minMajor: 3,
+        minMinor: 3,
+        fallback: ['3.5.0'],
+      })
+      expect(versions).toEqual(['3.5.13', '3.4.38'])
+      expect(calls[0]).toContain('registry.npmjs.org/vue')
+      expect(calls[1]).toContain('registry.npmmirror.com/vue')
+    } finally {
+      globalThis.fetch = origFetch
+      clearPackageVersionCache()
+    }
   })
 })
