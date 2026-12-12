@@ -25,7 +25,7 @@ defineProps<{
   text-decoration: none;
   transition: border-color 0.2s ease;
 }
-a.ds-card:hover { border-color: var(--site-accent, #165dff); }
+a.ds-card:hover { border-color: var(--site-accent, #00bebe); }
 .ds-card__title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
 .ds-card__desc { font-size: 13px; color: var(--site-muted, #6b7280); }
 </style>

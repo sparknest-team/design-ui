@@ -1230,7 +1230,7 @@ Textarea 的 disabled 优先于 error，placeholder 及原生禁用文字使用 
 
 ## Switch：实心轨道与 tonal 变体的成对配色
 
-当前主题入口为 Themes.default.light / dark 与 Themes.maple.light / dark。Switch 的 tonal 是造型，不是主题；公开变体与八项专用变量统一使用 tonal 命名，不保留旧名称别名。
+当前主题入口为 Themes.default.light / dark（Maple Mobile 另提供 Themes.firefly.light / dark）。Switch 的 tonal 是造型，不是主题；公开变体与八项专用变量统一使用 tonal 命名，不保留旧名称别名。
 
 本阶段登记 10 项共享颜色默认值，其中 8 项为既有变量，新增 tonal-text-color / tonal-handle-color 两项。两端只差 --c-switch- / --mp-switch- 前缀。规范变更记录位于 Cedar openspec/changes/govern-switch-colors；Maple 暗色主题不再单独写死轨道及文字颜色。
 
@@ -1529,4 +1529,4 @@ Maple 的 `--mp-safe-area-top/right/bottom/left` 属于运行宿主值，不写�
 
 ### 内容色默认对比度
 
-默认内容角色使用 primary-9（品牌）、blue-8（信息）、success-9（成功）、warning-8（警告）、danger-8（危险）；action/status填充角色不变。两端default/maple明暗主题，候选160组覆盖默认、muted、hover、fill-3字段表面，按文字4.5:1选择可用色阶，而非沿用填充第6阶。组件公开变量仍可覆盖，实际业务背景和自定义主题需要重新检验；Firefly/Alps等额外品牌不能由default/maple门禁推定通过。编译主题、伪元素及真实浏览器的验证范围分别记录。
+默认内容角色使用 primary-9（品牌）、blue-8（信息）、success-9（成功）、warning-8（警告）、danger-8（危险）；action/status填充角色不变。两端default/maple明暗主题，候选160组覆盖默认、muted、hover、fill-3字段表面，按文字4.5:1选择可用色阶，而非沿用填充第6阶。组件公开变量仍可覆盖，实际业务背景和自定义主题需要重新检验；Firefly等额外品牌不能由default/maple门禁推定通过。编译主题、伪元素及真实浏览器的验证范围分别记录。

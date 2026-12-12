@@ -275,6 +275,13 @@ ${constDecls.join('\n')}
     {
       name: 'ds-vue-markdown-docs',
       enforce: 'pre',
+      config() {
+        return {
+          optimizeDeps: {
+            exclude: [previewPackage],
+          },
+        }
+      },
       configResolved(config) {
         rootDir = config.root
         docsRoot = resolve(rootDir, docsDir)

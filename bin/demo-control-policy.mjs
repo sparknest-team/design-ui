@@ -259,7 +259,7 @@ export function normalizeDemoControls(source, prefix, filename = 'demo.vue') {
           if (label) attrs.push(`${label.bound ? ':aria-label' : 'aria-label'}="${attribute(label.value)}"`)
         }
         // Keep events and model expressions, including numeric values and async state guards.
-        inner = `<${prefix}-radio-group ${attrs.join(' ')} :options="${attribute(options.source)}" variant="button" size="sm" ${events.join(' ')} />`
+        inner = `<${prefix}-radio-group ${attrs.join(' ')} :options="${attribute(options.source)}" variant="enclosed" size="sm" ${events.join(' ')} />`
       } else if (config && !property(node, 'aria-label')) {
         const label = labelOf(node, parent, model)
         if (label) {
@@ -488,7 +488,7 @@ export function normalizeSimpleLayout(source, prefix, filename = '') {
 export function renderConfigurationField(prefix, field, model) {
   if (!field.options) return `<${prefix}-checkbox v-model="${model}">${field.name}</${prefix}-checkbox>`
   const tag = field.options.length <= 5 ? 'radio-group' : 'select'
-  const attrs = tag === 'radio-group' ? 'variant="button" size="sm"' : ':clearable="false"'
+  const attrs = tag === 'radio-group' ? 'variant="enclosed" size="sm"' : ':clearable="false"'
   const control = `<${prefix}-${tag} v-model="${model}" ${attrs} :options="${attribute(JSON.stringify(field.options.map((value) => ({ label: value, value }))))}" aria-label="${attribute(field.name)}" />`
   return formItem(prefix, control, { value: field.name, bound: false }, true)
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useSlots } from 'vue'
 import { useDocsContext } from './docs-context'
+import { encodePlaygroundState, PLAYGROUND_HASH_PREFIX } from '../core/sandbox'
 import { loadSource } from '../core/source-data'
-import { openPlayground, type PlaygroundLibrary } from './playground-vue'
+import type { PlaygroundLibrary } from './playground-vue'
 import DemoSourceItem from './DemoSourceItem.vue'
 import type { DocPreviewSource } from './types'
 
@@ -73,20 +74,41 @@ const editError = ref(false)
 const copyError = ref(false)
 const manualSource = ref('')
 
-async function editDemo() {
+function buildLocalPlaygroundHref(): string | undefined {
+  if (typeof window === 'undefined') return undefined
+  const current = normalizedSources.value[state.active] ?? normalizedSources.value[0]
+  if (!current) return undefined
+  const url = new URL(window.location.href)
+  url.searchParams.set('mode', 'edit')
+  url.searchParams.set('lang', lang.value)
+  url.searchParams.set('dir', document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr')
+  if (current.name) url.searchParams.set('name', current.name)
+  if (current.sourceUrl) {
+    url.searchParams.set('source', current.sourceUrl)
+    url.hash = ''
+  } else if (current.rawCode) {
+    url.searchParams.delete('source')
+    url.hash =
+      PLAYGROUND_HASH_PREFIX +
+      encodePlaygroundState({
+        code: current.rawCode,
+        uiVersion: 'local',
+        frameworkVersion: 'local',
+        tsVersion: 'auto',
+        locale: lang.value === 'en-US' ? 'en-US' : 'zh-CN',
+        dir: document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr',
+      })
+  }
+  return url.href
+}
+
+function editDemo() {
   editError.value = false
   try {
-    const lib = playgroundLibrary.value
-    if (!lib || !normalizedSources.value.length) throw new Error('Missing demo')
-    await openPlayground(
-      normalizedSources.value.map((item) => ({
-        projectPath: item.projectPath ?? `demo/${item.name}`,
-        sourceUrl: item.sourceUrl,
-        rawCode: item.rawCode,
-      })),
-      lib,
-      english.value,
-    )
+    const href = buildLocalPlaygroundHref()
+    if (!href) throw new Error('Missing demo')
+    const tab = window.open(href, '_blank', 'noopener')
+    if (!tab) throw new Error('Popup blocked')
   } catch {
     editError.value = true
   }

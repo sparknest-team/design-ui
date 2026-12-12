@@ -8,8 +8,10 @@ export default defineConfig({
     include: [
       'test/direction.test.ts',
       'test/demo-preview.test.ts',
+      'test/docs-shell-toc.test.ts',
       'test/highlight.test.ts',
       'test/playground.test.ts',
+      'test/sandbox.test.ts',
       'test/scroll-hash.test.ts',
       'test/source-item.test.ts',
     ],

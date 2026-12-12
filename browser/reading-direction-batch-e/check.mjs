@@ -63,8 +63,8 @@ try {
           const lab = await label(p, 'name').boundingBox(),
             ctl = await content(p, 'name').boundingBox()
           assert.ok(direction === 'rtl' ? lab.x > ctl.x : lab.x < ctl.x, `${engine}: labels precede controls`)
-          assert.equal(await content(p, 'override').evaluate((el) => getComputedStyle(el).textAlign), 'left')
-          for (const align of ['start', 'end', 'left', 'right', 'center']) {
+          assert.equal(await content(p, 'override').evaluate((el) => getComputedStyle(el).textAlign), 'end')
+          for (const align of ['start', 'center', 'end']) {
             await page.selectOption('#align', align)
             const box = await content(p, 'read').boundingBox(),
               value = await content(p, 'read').locator('[data-value]').boundingBox()
@@ -77,19 +77,19 @@ try {
                   ? direction === 'rtl'
                     ? 'left'
                     : 'right'
-                  : align
+                  : 'center'
             assert.ok(
               physical === 'left'
                 ? Math.abs(value.x - box.x) < 3
                 : physical === 'right'
                   ? Math.abs(value.x + value.width - box.x - box.width) < 3
                   : Math.abs(value.x + value.width / 2 - box.x - box.width / 2) < 3,
-              `${engine} ${p} ${direction}: physical content ${align}`,
+              `${engine} ${p} ${direction}: logical content ${align}`,
             )
-            assert.equal(await content(p, 'override').evaluate((el) => getComputedStyle(el).textAlign), 'left')
+            assert.equal(await content(p, 'override').evaluate((el) => getComputedStyle(el).textAlign), 'end')
           }
           await page.selectOption('#align', '')
-          for (const a of ['start', 'end', 'left', 'right']) {
+          for (const a of ['start', 'end']) {
             await page.selectOption('#label-align', a)
             const r = await label(p, 'name').evaluate((el) => {
                 const b = el.getBoundingClientRect(),
@@ -99,19 +99,10 @@ try {
                 return { x: left, width: right - left }
               }),
               text = await label(p, 'name').locator('label').first().boundingBox()
-            const side =
-              a === 'start'
-                ? direction === 'rtl'
-                  ? 'right'
-                  : 'left'
-                : a === 'end'
-                  ? direction === 'rtl'
-                    ? 'left'
-                    : 'right'
-                  : a
+            const side = a === 'start' ? (direction === 'rtl' ? 'right' : 'left') : direction === 'rtl' ? 'left' : 'right'
             assert.ok(
               side === 'left' ? Math.abs(text.x - r.x) < 3 : Math.abs(text.x + text.width - r.x - r.width) < 3,
-              `${engine} ${p} ${direction}: physical label ${a} ${JSON.stringify({ r, text, side })}`,
+              `${engine} ${p} ${direction}: logical label ${a} ${JSON.stringify({ r, text, side })}`,
             )
           }
           await page.selectOption('#label-align', '')
@@ -184,7 +175,7 @@ try {
           await page.waitForTimeout(70)
           assert.deepEqual(await state(), stable)
         }
-        for (const variant of ['button', 'radio']) {
+        for (const variant of ['capsule', 'enclosed', 'radio']) {
           await page.selectOption('#variant', variant)
           for (const p of ['c', 'm']) {
             const rs = page.locator(`#${p}-choice`).getByRole('radio')
