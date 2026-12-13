@@ -1,5 +1,11 @@
 # @sparknest/theme-contract-vue
 
+## 1.16.0
+
+### Minor Changes
+
+- [#93](https://github.com/sparknest-team/design-ui/pull/93) [`e878672`](https://github.com/sparknest-team/design-ui/commit/e8786720a4003ea909b7db20580ee8c725e78bd7) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Align theme token contracts, legacy denylist, and design standards with orthogonal `shape` and `variant` semantics across Switch, Tag, Search, Button, and form controls.
+
 ## 1.15.0
 
 No changes in this release.
