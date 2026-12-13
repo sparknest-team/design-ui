@@ -4,11 +4,12 @@
 
 ## 1. 公共状态模型
 
-公共状态只使用以下名称：`modelValue`、`defaultValue`、`disabled`、`readonly`、`size`、`variant`、`error`、`loading`、`clearable`。同名属性在两端必须同义；平台专属的展示能力不能改变公共状态语义。
+公共状态只使用以下名称：`modelValue`、`defaultValue`、`disabled`、`readonly`、`size`、`variant`、`status`、`error`、`loading`、`clearable`。同名属性在两端必须同义；平台专属的展示能力不能改变公共状态语义。
 
 - 值：`modelValue` 表示受控值，`defaultValue` 只初始化非受控值。是否受控以 `modelValue !== undefined` 判断，不能用 truthy 判断。
 - 弹层：统一使用 `open`、`defaultOpen`、`update:open`。移动端的 picker/popup 只是 presentation，不另造可见性状态。
-- 继承：组件显式值、Group/FormItem、Form、ConfigProvider、组件默认值的优先级必须在组件族内唯一确定。可继承 Boolean 的缺省值使用 `undefined`；合并时使用 `??`，禁止无说明地混用 `||`。
+- 继承：组件显式值、Group/FormItem、Form、ConfigProvider、组件默认值的优先级必须在组件族内唯一确定（`Form` 不批量下发 `variant`，保留同表单内不同控件按职责选用各自外观风格的自由；`InputGroup` 支持组内共享 `variant`）。可继承 Boolean 的缺省值使用 `undefined`；合并时使用 `??`，禁止无说明地混用 `||`。
+- 语义状态：`status` 使用 `SemanticStatus`（保留 `secondary`、`tertiary` 供 Firefly 等双色品牌主题映射），`error` 只表达校验错误态且优先级高于 `status`。
 - 禁用：不触发输入、清空、选择或提交事件，不进入可编辑焦点序列。
 - 只读：允许聚焦和复制，不改变值、不清空、不打开会改变值的面板。
 - 加载：是否阻止交互必须写入组件契约，不得仅靠遮罩或 CSS 假禁用。
@@ -17,9 +18,9 @@
 ## 2. 尺寸与外观
 
 - 通用尺寸集合为 `xs | sm | md | lg | xl`，默认值由平台配置决定；组件未实现某尺寸时必须声明窄集合，不能接受后静默回退。
-- 通用输入外观为 `filled | outline | standard`。平台 presentation（例如 picker、menu、list）与输入 variant 分开。
+- 通用输入外观为 `filled | outline | standard`（含 `Input`、`Textarea`、`InputNumber`、`InputTag`、`Select`、`Cascader`、`TreeSelect`、`AutoComplete`、`Mention`、`PeopleSelect`、`Date`/`DateRange`、`Time`/`TimeRange`、`Search`、`VerificationCode`、`Color`/`ColorPicker`），默认回退为 `'outline'`。平台 presentation（例如 picker、menu、list）与输入 variant 分开。
 - 尺寸只通过 `--{prefix}-sys-control-height-*` 和组件公共 token 派生。`current-*`、计算中间值和布局私有量必须使用 `internal` 命名空间。
-- 可用于主题/品牌定制的颜色、间距、圆角、字号优先暴露 CSS 变量，不重复暴露 `textColor`、`focusColor`、`blurColor` 一类样式 Props。只有逐实例动态值确有必要时才允许样式 Prop，并登记平台扩展。
+- 可用于主题/品牌定制的颜色、间距、圆角、字号统一暴露 CSS 变量，不暴露 `line`、`textColor`、`focusColor`、`blurColor` 一类遗留样式 Props。只有逐实例动态值确有必要时才允许样式 Prop，并登记平台扩展。
 
 ## 3. 事件与原生元素
 

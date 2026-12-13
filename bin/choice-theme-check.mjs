@@ -40,7 +40,7 @@ for (const pointerMode of ['fine', 'coarse'])
           minimum = Math.min(minimum, ratio)
         }
         if (component === 'switch') {
-          for (const variant of ['circle', 'round', 'line', 'tonal'])
+          for (const variant of ['default', 'outline', 'tonal', 'line'])
             for (const checked of [false, true])
               for (const disabled of [false, true])
                 for (const loading of [false, true])
@@ -59,7 +59,15 @@ for (const pointerMode of ['fine', 'coarse'])
                     )
                     const track = node(`${p}-switch__track`, root)
                     if (error && !disabled && !loading) consume(track, 'background', 'switch-track-error-background')
-                    else {
+                    else if (variant === 'outline') {
+                      assert.equal(cascade(track).background, 'transparent', context)
+                    } else if (variant === 'tonal' && checked && !error) {
+                      assert.equal(
+                        cascade(track).background,
+                        `var(--${p}-switch-current-track, color-mix(in srgb, var(--${p}-switch-track-active-background) 18%, transparent))`,
+                        context,
+                      )
+                    } else {
                       const token = checked
                         ? 'track-active-background'
                         : variant === 'tonal'
