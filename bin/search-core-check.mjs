@@ -37,7 +37,6 @@ function normalize(source) {
     .replaceAll('../_utils/empty-value', '../utils/empty-value')
     .replaceAll('@cedar-design/ui-vue', '@maple-design/ui-vue')
     .replaceAll('c-input__', 'mp-input__')
-    .replace("default: 'round'", "default: 'square'")
     .replaceAll('c-list', 'mp-list')
     .replaceAll('../_utils/global-config', '../utils/components')
     .replaceAll('../_utils/constant', '../utils/constants')
@@ -206,7 +205,7 @@ function sharedProps(repo) {
     .flatMap((statement) => [...statement.declarationList.declarations])
     .find((node) => node.name.getText(ast) === 'searchProps')
   return declaration.initializer.properties
-    .filter((property) => !['editMode', 'shape'].includes(property.name?.getText(ast)))
+    .filter((property) => !['editMode'].includes(property.name?.getText(ast)))
     .map((property) => tokens('const props = {' + property.getText(ast) + '}'))
 }
 assert.deepEqual(sharedProps(roots[0]), sharedProps(roots[1]), 'Shared Search props')
@@ -216,14 +215,14 @@ for (const [index, repo] of roots.entries()) {
   const presentation = props.match(
     /editMode:\s*\{\s*type: String as PropType<SearchEditMode>,\s*default: ['"](direct|popup)['"]/,
   )?.[1]
-  const shape = props.match(/shape:\s*\{[\s\S]*?default: ['"](square|round)['"]/)?.[1]
+  const shape = props.match(/shape:\s*\{[\s\S]*?default: ['"](default|rounded|pill)['"]/)?.[1]
   if (index === 0) {
     assert.match(props, /editMode:\s*inputProps\.editMode\b/, 'Cedar Search shares Input editing modes')
   } else {
     assert.equal(presentation, 'direct', 'Maple Search defaults to direct editing')
   }
   assert.doesNotMatch(props, /\b(?:presentation|historyPopup)\s*:/, 'Removed boolean presentation API must not return')
-  assert.equal(shape, index === 0 ? 'square' : 'round', 'Declared platform shape default')
+  assert.equal(shape, 'default', 'Search shape defaults to theme token role on both platforms')
 }
 for (const repo of roots) {
   const filename = resolve(root, repo, 'src/search/style/index.less')
@@ -237,7 +236,7 @@ for (const repo of roots) {
   )
   const { descriptor } = parse(source)
   assert.ok(descriptor.scriptSetup, 'Main component must use script setup')
-  assert.ok(source.includes('useSearchControl(props, emit,'), 'Main component consumes the local control')
+  assert.match(source, /useSearchControl\(\s*props,\s*emit,/, 'Main component consumes the local control')
 }
 assert.deepEqual(suffixes[0], suffixes[1], 'Public token suffixes')
 console.log(

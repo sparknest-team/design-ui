@@ -189,7 +189,7 @@ export async function auditThemes(
     for (const brand of ['default'])
       for (const mode of ['light', 'dark']) {
         const dom = new JSDOM('<html><body><span></span></body></html>')
-        const { matches } = new DOMSelector(dom.window)
+        const domSelector = new DOMSelector(dom.window)
         const document = dom.window.document
         document.documentElement.setAttribute(themeAttr, mode)
         const tag = document.querySelector('span')
@@ -198,7 +198,7 @@ export async function auditThemes(
           for (const rule of rules)
             if (
               (pseudo ? rule.selector.endsWith(pseudo) : !rule.selector.includes('::')) &&
-              matches(pseudo ? rule.selector.slice(0, -pseudo.length) : rule.selector, element)
+              domSelector.matches(pseudo ? rule.selector.slice(0, -pseudo.length) : rule.selector, element)
             ) {
               for (const decl of rule.declarations) {
                 const weight = rule.weight + (decl.important ? 1000000 : 0)

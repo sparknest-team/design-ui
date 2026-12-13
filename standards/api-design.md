@@ -12,25 +12,64 @@
 
 `status` 表示组件状态，包括语义意图和业务过程状态；各组件导出自己的适用集合。`variant` 表示同一组件的视觉方案，例如 `filled`、`outline`、`text`。两者正交，但不要求所有组件都提供。
 
-| 组件类型                    | status                                    | variant                      |
-| --------------------------- | ----------------------------------------- | ---------------------------- |
-| Button、Tag、Alert、Badge   | 通常需要                                  | 通常需要                     |
-| Input、Select、DatePicker   | 校验状态由 Form 管理；不要随意暴露 status | 有明确外观方案时提供         |
-| Progress、Result、Steps     | 表达结果/阶段时提供                       | 有不同呈现方案时提供         |
-| Layout、Space、Grid、Portal | 不提供                                    | 不提供                       |
-| Dialog、Drawer              | 通常不提供                                | 仅设计系统确有外观方案时提供 |
+| 组件类型                    | status                                                                 | variant                      |
+| --------------------------- | ---------------------------------------------------------------------- | ---------------------------- |
+| Button、Tag、Alert、Badge   | 通常需要                                                               | 通常需要                     |
+| Input、Select、DatePicker   | 支持 `SemanticStatus`（含双色品牌主题预留的 `secondary`/`tertiary`） | `filled \| outline \| standard` |
+| Progress、Result、Steps     | 表达结果/阶段时提供                                                    | 有不同呈现方案时提供         |
+| Layout、Space、Grid、Portal | 不提供                                                                 | 不提供                       |
+| Dialog、Drawer              | 通常不提供                                                             | 仅设计系统确有外观方案时提供 |
 
 Tooltip 使用 default/primary/info/success/warning/danger 表示面板主题意图。
 
+所有提供 `variant` 的组件都必须具有明确的默认变体值（直接声明 `default` 或在未传且无 Group 继承时固定回退到某一具名枚举值），禁止不传 `variant` 时呈现枚举之外的未命名隐藏外观。
+
+- `SurfaceVariant`（`default | standard | text | outline | tonal`）统一用于 `Button`（默认 `outline`）、`Tag`（默认 `tonal`）、`Alert`（默认 `standard`）、`Message`（默认 `default`）、`Notification`（默认 `standard`）以及 Maple `NoticeBar`（默认 `tonal`，关闭开关统一使用布尔 `closable`）。
+- 选择项 `Checkbox` / `Radio` 及其 Group 统一使用 `default | capsule | enclosed`，默认 `default`。
+
 新增 `status`/`variant` 前必须有设计稿、Token、文档和测试。禁止为了“API 看起来统一”加入没有视觉或行为效果的属性。
 
-共享语义状态统一为：`default | primary | secondary | info | success | warning | danger | tertiary`。组件只能选择适用子集，不得用 `error` 与 `danger` 表达同一语义。
+共享语义状态统一为：`default | primary | secondary | info | success | warning | danger | tertiary`（其中 `secondary`、`tertiary` 亦用于 Firefly 等双色/多主色品牌主题的角色映射）。组件只能选择适用子集，不得用 `error` 与 `danger` 表达同一语义。
+
+- **反馈与确认组件的状态属性与快捷方法分层**：`Alert`、`Message`、`Notification`、`NoticeBar`、`Dialog`、`Popconfirm` 的声明式组件 Props 与配置对象（`Options` / `Config`）统一使用 `status` 属性与 `'danger'` 状态值（不再使用 `type` 或 `'error'`）；同时，`Message.error()`、`Notification.error()`、`Dialog.error()` 等命令式快捷调用方法继续保留符合调用直觉的 `.error()` 命名（内部映射为 `{ status: 'danger' }`，不暴露 `.danger()` 方法）。
 
 流程状态仍使用 `status`，如 Steps 的 `wait | process | finish | error`；其中 error 表示流程失败，不是 danger 主题色的别名。无需为了主题色集合重命名状态属性。将来若改进流程枚举的措辞，必须同时迁移两端父子组件、状态推导和示例。
 
 描边变体的公共拼写统一为 `outline`；`outlined` 在逐批迁移中删除。Card 目标集合为 `default | outline | tonal`。不把描述不同外观的 standard、filled、tonal 机械合并。
 
 Badge 默认 `status='danger'`，实心变体为红色背景、白色文字；显式 `status='default'` 为中性色。`outline` 使用透明背景和状态色描边。
+
+## 圆角、几何形状（shape）与皮肤分层契约
+
+圆角与几何形态采用**「皮肤 Token 定基调、`shape` 属性管局部几何特例、`variant` 严守视觉层级」**的三层正交架构，禁止混用：
+
+1. **皮肤 / Token 层（覆盖 90% 常规圆角）**：
+   - 系统层提供 `--{c|mp}-sys-radius-sm | md | lg | pill` 四个形状角色。
+   - 控件默认圆角统一消费自身的 `--{c|mp}-{component}-border-radius`（或字段级 `field-radius`），默认指向对应的 `sys-radius-*`。
+   - **品牌风格与平台默认形态差异下沉到 Token 默认值，不得写在 JS Props 默认值里**：例如品牌主题（如 Maple Firefly）通过覆写 `sys-radius-*` 或 `--mp-button-border-radius: var(--mp-sys-radius-pill)` 让全站按钮默认为胶囊形；移动端 `Search` 通过 `--mp-search-field-radius: var(--mp-sys-radius-pill)` 默认胶囊，而桌面端 `Search` 默认 `var(--c-sys-radius-md)`，两端组件的 `shape` Prop 默认值保持一致（`'default'`）。
+2. **组件 `shape` 属性层（局部几何形态双向覆盖）**：
+   - 常规交互与标签控件不再提供布尔值 `round`（避免 `Button.round` 表示正圆而 `Tag.round` 表示胶囊的同名异义，也避免在默认胶囊皮肤下无法通过 `round=false` 退回常规圆角矩形）。
+   - 统一使用 `shape` 枚举，全库标准词义固定，各组件按几何结构取适用子集：
+     - `'default'`：跟随当前主题/平台的组件圆角 Token（默认项）。
+     - `'rounded'`：显式常规圆角矩形（消费 `sys-radius-md` 或 `sys-radius-sm`，支持在胶囊皮肤下局部退回常规圆角矩形）。
+     - `'pill'`：显式胶囊形（消费 `sys-radius-pill`，两侧半圆弧、宽度随内容自适应伸展）。
+     - `'circle'`：显式 `1:1` 正圆形（`50%` 圆角且宽高锁定相等、内边距归零，仅适用于支持等宽高图标/占位形态的组件）。
+3. **`variant` 与其他边界约定**：
+   - `variant` 只表达色彩填充、描边与表面材质（如 `default | standard | outline | tonal | text`），**禁止**为常规控件新增 `primary-round` 等外框圆角变体。
+   - **`Avatar` / `SkeletonShape`**：本身是 `1:1` 等宽高图形容器，保留行业通行的 `shape: 'circle' | 'square'`（`'square'` 的圆角由组件自身 Token 控制）。
+   - **`Switch`**：采用 `shape` 与 `variant` 正交设计：`shape: 'default' | 'rounded' | 'pill'` 控制轨道与滑块几何圆角（默认 `'default'` 消费 `--{c|mp}-switch-border-radius`）；`variant: 'default' | 'outline' | 'tonal' | 'line'` 控制轨道材质与粗细结构（默认 `'default'`，严禁改变组件外框宽高尺寸）。
+   - **`TabBar`（Maple）**：`variant: 'standard' | 'pill'` 控制的是选中图标背后的动态胶囊高亮指示器结构，并非外框圆角，保留 `variant`。
+   - **`Paper` / `Image`**：底层表面与媒体原语，保留自由 CSS 长度 `radius: number | string`（`Paper` 保留 `round` 快捷 `50%` 原语）。
+
+| 组件 | 公开属性 | 值域 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| Button | `shape` | `'default' \| 'rounded' \| 'pill' \| 'circle'` | 省略（继承 `ButtonGroup`，回退 `'default'`） | 替代原布尔 `round`；`'pill'` 为带内边距胶囊按钮，`'circle'` 为 `1:1` 正圆按钮 |
+| ButtonGroup / SplitButton | `shape` | `'default' \| 'rounded' \| 'pill'` | `'default'` | 控制连体按钮组外侧首尾圆角，并向子 Button 提供上下文 |
+| Tag | `shape` | `'default' \| 'rounded' \| 'pill'` | `'default'` | 替代原布尔 `round`；胶囊形直接消费 `sys-radius-pill`，移除旧 `tag-round-radius` |
+| Search | `shape` | `'default' \| 'rounded' \| 'pill'` | `'default'` | 替代原 `'square' \| 'round'`；平台默认形态由 `--{c\|mp}-search-field-radius` 决定 |
+| Switch | `shape` | `'default' \| 'rounded' \| 'pill'` | `'default'` | 控制轨道与滑块几何圆角，与 `variant: 'default' \| 'outline' \| 'tonal' \| 'line'` 正交 |
+| Avatar / AvatarGroup | `shape` | `'circle' \| 'square'` | `'circle'` | `1:1` 头像容器，保留 |
+| SkeletonShape | `shape` | `'square' \| 'circle'` | `'square'` | `1:1` 骨架图形占位，保留 |
 
 ## 方位、位置、排列与操作轴命名
 
