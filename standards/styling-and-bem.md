@@ -4,6 +4,7 @@
 - Block、Element、Modifier 分别为 `<block>`、`<block>__<element>`、`<block>--<modifier>`。
 - BEM modifier 不是 CSS 自定义属性，禁止加入 token 前缀。
 - 组件样式只消费组件 Token 或语义 Token；新增颜色、字号、间距、圆角、阴影、动效时长常量必须先定义 Token。
+- 圆角分层遵循「Token 定默认基调、`shape` 修饰符管局部特例」：组件基础样式消费 `--{c|mp}-{component}-border-radius`（默认引用 `--{c|mp}-sys-radius-*`），跨端或品牌默认圆角差异只体现在 Token 值上；显式 `shape` 修饰类（如 `--shape-rounded`、`--shape-pill`、`--shape-circle`）直接覆盖为对应的 `sys-radius-*` 或 `50%`，不再为单个形状修饰符重复声明冗余公开组件圆角变量。
 - 不把 DOM 层级、内部 class 或生成器细节视为稳定公共 API；需要定制时提供公开 Token、part/class API。
 
 ## 按需样式与去重
