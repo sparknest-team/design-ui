@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.16.1
+
+### Patch Changes
+
+- [#95](https://github.com/sparknest-team/design-ui/pull/95) [`e53c5ce`](https://github.com/sparknest-team/design-ui/commit/e53c5ce6ce65f1b83390ad6e31f278c4e5d653f3) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Fix TypeScript Vue SFC online compilation in Playground (`rewriteDefault` parserPlugins), hide the local version option on deployed production sites, avoid CORS probe failure on `registry.npmjs.org/-/ping`, deduplicate CN mirror Vue `/+esm` imports, and replace native `<select>` controls with a custom Naive-UI-style dropdown selector.
+
 ## 1.16.0
 
 No changes in this release.
