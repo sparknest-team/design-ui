@@ -321,6 +321,7 @@ html[data-theme='light'] {
 }
 
 .ds-navbar {
+  box-sizing: border-box;
   position: sticky;
   top: 0;
   z-index: 40;
@@ -342,25 +343,44 @@ html[data-theme='light'] {
   gap: 12px;
 }
 
+.ds-navbar-left {
+  min-width: 0;
+}
+
+.ds-navbar-right {
+  flex-shrink: 0;
+}
+
 .ds-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   color: inherit;
   font-weight: 600;
   font-size: 16px;
+  line-height: 1.25;
+  white-space: nowrap;
   text-decoration: none;
 }
 
 .ds-brand img {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
+}
+
+.ds-brand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ds-nav-links {
   display: flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 
 .ds-nav-link {
@@ -389,7 +409,27 @@ html[data-theme='light'] {
   color: var(--site-muted);
   font: inherit;
   font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
+}
+
+.ds-search-trigger:is(:hover, :focus-visible) {
+  color: var(--site-text);
+  border-color: var(--site-accent);
+}
+
+.ds-search-trigger__icon {
+  flex-shrink: 0;
+}
+
+.ds-search-trigger__kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--site-line);
+  background: var(--site-bg);
 }
 
 .ds-body {
@@ -413,8 +453,15 @@ html[data-theme='light'] {
   height: calc(100vh - var(--site-nav-height));
   overflow-y: auto;
   padding: 20px 16px 40px;
-  border-right: 1px solid var(--site-line);
+  border-inline-end: 1px solid var(--site-line);
   box-sizing: border-box;
+}
+
+.ds-sidebar--drawer-only,
+.ds-sidebar-backdrop,
+.ds-drawer-nav,
+.ds-drawer-tools {
+  display: none;
 }
 
 .ds-sidebar-group + .ds-sidebar-group {
@@ -700,16 +747,29 @@ html[data-theme='light'] {
 
 .ds-menu-toggle {
   display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 0;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
+  flex-shrink: 0;
   cursor: pointer;
-  padding: 6px;
+}
+
+.ds-menu-toggle:is(:hover, :focus-visible) {
+  background: var(--site-panel);
 }
 
 @media (max-width: 1150px) {
   .ds-body {
     grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr);
+  }
+  .ds-body--no-sidebar {
+    grid-template-columns: minmax(0, 1fr);
   }
   .ds-toc {
     display: none;
@@ -717,29 +777,186 @@ html[data-theme='light'] {
 }
 
 @media (max-width: 960px) {
+  :root {
+    --site-nav-height: 56px;
+  }
+  .ds-navbar {
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .ds-navbar-left {
+    flex: 1 1 auto;
+    gap: 6px;
+  }
+  .ds-navbar-right {
+    gap: 2px;
+  }
   .ds-menu-toggle {
     display: inline-flex;
   }
+  .ds-brand {
+    gap: 8px;
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
+  }
+  .ds-brand img {
+    width: 24px;
+    height: 24px;
+  }
   .ds-nav-links {
+    display: none;
+  }
+  .ds-search-trigger {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+  }
+  .ds-search-trigger:is(:hover, :focus-visible) {
+    border-color: transparent;
+    background: var(--site-panel);
+  }
+  .ds-search-trigger__icon {
+    width: 18px;
+    height: 18px;
+  }
+  .ds-search-trigger__label,
+  .ds-search-trigger__kbd {
     display: none;
   }
   .ds-body {
     grid-template-columns: minmax(0, 1fr);
   }
+  .ds-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--site-nav-height) 0 0 0;
+    z-index: 55;
+    background: rgb(0 0 0 / 40%);
+  }
   .ds-sidebar {
     display: none;
   }
   .ds-sidebar.ds-sidebar--open {
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: fixed;
-    inset: var(--site-nav-height) auto 0 0;
-    width: min(280px, 82vw);
+    top: var(--site-nav-height);
+    bottom: 0;
+    inset-inline-start: 0;
+    width: min(300px, 84vw);
+    height: auto;
     z-index: 60;
+    padding: 12px 14px 0;
+    overflow: hidden;
     background: var(--site-bg);
-    box-shadow: 4px 0 20px rgb(0 0 0 / 15%);
+    border-inline-end: 1px solid var(--site-line);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+  }
+  .ds-drawer-nav {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--site-line);
+  }
+  .ds-drawer-nav__link {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--site-text);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .ds-drawer-nav__link:hover,
+  .ds-drawer-nav__link--active {
+    color: var(--site-accent);
+    background: var(--site-panel);
+  }
+  .ds-drawer-nav__link--active {
+    font-weight: 600;
+  }
+  .ds-sidebar-groups {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 12px;
+  }
+  .ds-drawer-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+    background: var(--site-bg);
+    border-top: 1px solid var(--site-line);
+  }
+  .ds-drawer-tools__direction {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ds-drawer-tools__label {
+    font-size: 12.5px;
+    color: var(--site-muted);
+  }
+  .ds-drawer-tools .docs-direction-toggle {
+    min-height: 32px;
+    padding: 0 10px;
+    margin: 0;
+    border: 1px solid var(--site-line);
+    border-radius: 6px;
+    background: var(--site-panel);
+    font-weight: 500;
+  }
+  .ds-drawer-tools__github {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--site-line);
+    border-radius: 6px;
+    background: var(--site-panel);
+    color: var(--site-text);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .ds-drawer-tools__github:hover {
+    color: var(--site-accent);
+    border-color: var(--site-accent);
+  }
+  .ds-drawer-tools__github svg {
+    width: 16px;
+    height: 16px;
   }
   .ds-main {
     padding: 20px 16px 48px;
+  }
+}
+
+@media (max-width: 359px) {
+  .ds-navbar {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .ds-brand {
+    gap: 6px;
+    font-size: 13.5px;
   }
 }
 

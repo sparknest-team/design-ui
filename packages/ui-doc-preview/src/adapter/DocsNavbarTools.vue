@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { onBeforeUnmount, watchEffect } from 'vue'
 import DirectionToggle from './DirectionToggle.vue'
+import { useDocsShellTools } from './docs-context'
 import DocsSelect from './DocsSelect.vue'
 import DocsSourceIcon from './DocsSourceIcon.vue'
 
-defineProps<{
+const props = defineProps<{
   language: 'zh-CN' | 'en-US'
   repository: string
   theme: string
@@ -13,6 +15,17 @@ defineEmits<{
   themeChange: [value: string]
   languageChange: [value: string]
 }>()
+
+const shellTools = useDocsShellTools()
+if (shellTools) {
+  watchEffect(() => {
+    shellTools.setRepository(props.repository)
+  })
+  onBeforeUnmount(() => {
+    shellTools.setRepository('')
+  })
+}
+
 const languages = [
   { value: 'zh-CN', label: '中文' },
   { value: 'en-US', label: 'English' },
@@ -21,7 +34,7 @@ const languages = [
 
 <template>
   <div class="docs-navbar-tools">
-    <DirectionToggle />
+    <DirectionToggle class="docs-navbar-tools__direction" />
     <a
       :href="repository"
       target="_blank"
@@ -39,4 +52,9 @@ const languages = [
 .docs-navbar-tools { display: flex; align-items: center; gap: 4px; }
 .docs-navbar-tools__source { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; color: inherit; border-radius: 4px; }
 .docs-navbar-tools__source:hover { background: var(--docs-tools-hover, #8882); }
+@media (max-width: 960px) {
+  .docs-navbar-tools { gap: 2px; }
+  .docs-navbar-tools__direction,
+  .docs-navbar-tools__source { display: none; }
+}
 </style>
