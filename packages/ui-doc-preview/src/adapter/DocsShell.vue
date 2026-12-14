@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useDocsContext } from './docs-context'
+import DirectionToggle from './DirectionToggle.vue'
+import { provideDocsShellTools, useDocsContext } from './docs-context'
+import DocsSourceIcon from './DocsSourceIcon.vue'
 import type { DocsNavbarItem, DocsSidebarItem } from './types'
 
 const props = withDefaults(
@@ -9,6 +11,7 @@ const props = withDefaults(
     title: string
     logo?: string
     homePath?: string
+    repository?: string
     navbar?: DocsNavbarItem[]
     sidebar?: DocsSidebarItem[]
     searchDocs?: Array<{ path: string; title: string; lang: string; excerpt: string }>
@@ -18,6 +21,7 @@ const props = withDefaults(
   }>(),
   {
     homePath: '/',
+    repository: undefined,
     navbar: () => [],
     sidebar: () => [],
     searchDocs: () => [],
@@ -29,6 +33,8 @@ const props = withDefaults(
 
 const route = useRoute()
 const { lang, headers, frontmatter } = useDocsContext()
+const shellTools = provideDocsShellTools()
+const resolvedRepository = computed(() => props.repository || shellTools.repository.value)
 const sidebarOpen = ref(false)
 const searchOpen = ref(false)
 const query = ref('')
@@ -49,6 +55,7 @@ const tocHeaders = computed(() => {
   })
 })
 const showSidebar = computed(() => !props.hideSidebar && frontmatter.value?.sidebar !== false && props.sidebar.length > 0)
+const hasMobileDrawer = computed(() => showSidebar.value || props.navbar.length > 0 || Boolean(resolvedRepository.value))
 const showToc = computed(() => !props.hideToc && frontmatter.value?.toc !== false)
 const canSearch = computed(() => props.searchDocs.length > 0 || Boolean(props.searchIndexUrl))
 const activeSearchDocs = computed(() => (props.searchDocs.length > 0 ? props.searchDocs : fetchedSearchDocs.value))
@@ -105,8 +112,12 @@ function onKeydown(event: KeyboardEvent) {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     searchOpen.value = !searchOpen.value
-  } else if (event.key === 'Escape' && searchOpen.value) {
-    searchOpen.value = false
+  } else if (event.key === 'Escape') {
+    if (searchOpen.value) {
+      searchOpen.value = false
+    } else if (sidebarOpen.value) {
+      sidebarOpen.value = false
+    }
   }
 }
 
@@ -176,16 +187,36 @@ watch(
   { immediate: true },
 )
 
+watch(sidebarOpen, (open) => {
+  if (typeof document === 'undefined') return
+  document.body.style.overflow = open ? 'hidden' : ''
+})
+
+let mobileMedia: MediaQueryList | null = null
+function onMobileMediaChange(event: MediaQueryListEvent) {
+  if (!event.matches && sidebarOpen.value) {
+    sidebarOpen.value = false
+  }
+}
+
 onMounted(() => {
   document.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('hashchange', onHashChange)
+  if (typeof window.matchMedia === 'function') {
+    mobileMedia = window.matchMedia('(max-width: 960px)')
+    mobileMedia.addEventListener('change', onMobileMediaChange)
+  }
   onHashChange()
 })
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('hashchange', onHashChange)
+  mobileMedia?.removeEventListener('change', onMobileMediaChange)
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = ''
+  }
   if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
 })
 </script>
@@ -198,15 +229,15 @@ onBeforeUnmount(() => {
     <header class="ds-navbar">
       <div class="ds-navbar-left">
         <button
-          v-if="showSidebar || navbar.length"
+          v-if="hasMobileDrawer"
           type="button"
           class="ds-menu-toggle"
           :aria-expanded="sidebarOpen"
           :aria-label="lang === 'en-US' ? 'Toggle navigation' : '展开导航'"
           @click="sidebarOpen = !sidebarOpen"
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M2 5h16M2 10h16M2 15h16" />
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path :d="sidebarOpen ? 'M4 4l12 12M16 4L4 16' : 'M2.5 5h15M2.5 10h15M2.5 15h15'" />
           </svg>
         </button>
         <router-link :to="homePath" class="ds-brand">
@@ -232,14 +263,38 @@ onBeforeUnmount(() => {
           v-if="canSearch"
           type="button"
           class="ds-search-trigger"
+          :aria-label="lang === 'en-US' ? 'Search' : '搜索'"
+          :title="lang === 'en-US' ? 'Search' : '搜索'"
           @click="searchOpen = true"
         >
-          <span>{{ lang === 'en-US' ? 'Search' : '搜索' }}</span>
-          <kbd>⌘K</kbd>
+          <svg
+            class="ds-search-trigger__icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span class="ds-search-trigger__label">{{ lang === 'en-US' ? 'Search' : '搜索' }}</span>
+          <kbd class="ds-search-trigger__kbd">⌘K</kbd>
         </button>
         <slot name="navbar-end" />
       </div>
     </header>
+
+    <div
+      v-if="sidebarOpen"
+      class="ds-sidebar-backdrop"
+      aria-hidden="true"
+      @click="sidebarOpen = false"
+    />
 
     <div
       class="ds-body"
@@ -248,28 +303,74 @@ onBeforeUnmount(() => {
         'ds-body--no-toc': showSidebar && !showToc && !$slots.aside,
       }"
     >
-      <aside v-if="showSidebar" class="ds-sidebar" :class="{ 'ds-sidebar--open': sidebarOpen }">
-        <div v-for="group in sidebar" :key="group.text" class="ds-sidebar-group">
+      <aside
+        v-if="hasMobileDrawer"
+        class="ds-sidebar"
+        :class="{
+          'ds-sidebar--open': sidebarOpen,
+          'ds-sidebar--drawer-only': !showSidebar,
+        }"
+      >
+        <nav
+          v-if="sidebarOpen && navbar.length"
+          class="ds-drawer-nav"
+          :aria-label="lang === 'en-US' ? 'Primary navigation' : '主导航'"
+        >
           <router-link
-            v-if="group.link && !group.children?.length"
-            :to="group.link"
-            class="ds-sidebar-link"
-            :class="{ 'ds-sidebar-link--active': route.path === group.link }"
+            v-for="item in navbar"
+            :key="item.link"
+            :to="item.link"
+            class="ds-drawer-nav__link"
+            :class="{ 'ds-drawer-nav__link--active': matchesNavbar(item) }"
+            @click="sidebarOpen = false"
           >
-            {{ group.text }}
+            {{ item.text }}
           </router-link>
-          <template v-else>
-            <p class="ds-sidebar-heading">{{ group.text }}</p>
+        </nav>
+
+        <div v-if="showSidebar" class="ds-sidebar-groups">
+          <div v-for="group in sidebar" :key="group.text" class="ds-sidebar-group">
             <router-link
-              v-for="child in group.children ?? []"
-              :key="child.link ?? child.text"
-              :to="child.link ?? '#'"
+              v-if="group.link && !group.children?.length"
+              :to="group.link"
               class="ds-sidebar-link"
-              :class="{ 'ds-sidebar-link--active': route.path === child.link }"
+              :class="{ 'ds-sidebar-link--active': route.path === group.link }"
+              @click="sidebarOpen = false"
             >
-              {{ child.text }}
+              {{ group.text }}
             </router-link>
-          </template>
+            <template v-else>
+              <p class="ds-sidebar-heading">{{ group.text }}</p>
+              <router-link
+                v-for="child in group.children ?? []"
+                :key="child.link ?? child.text"
+                :to="child.link ?? '#'"
+                class="ds-sidebar-link"
+                :class="{ 'ds-sidebar-link--active': route.path === child.link }"
+                @click="sidebarOpen = false"
+              >
+                {{ child.text }}
+              </router-link>
+            </template>
+          </div>
+        </div>
+
+        <div v-if="sidebarOpen" class="ds-drawer-tools">
+          <div class="ds-drawer-tools__direction">
+            <span class="ds-drawer-tools__label">{{ lang === 'en-US' ? 'Direction' : '阅读方向' }}</span>
+            <DirectionToggle />
+          </div>
+          <a
+            v-if="resolvedRepository"
+            :href="resolvedRepository"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="lang === 'en-US' ? 'Source on GitHub' : 'GitHub 源码'"
+            class="ds-drawer-tools__github"
+          >
+            <DocsSourceIcon />
+            <span>GitHub</span>
+          </a>
         </div>
       </aside>
 

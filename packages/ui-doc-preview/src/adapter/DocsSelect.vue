@@ -97,6 +97,7 @@ button:hover {
   top: calc(100% + 6px);
   z-index: 100;
   min-width: 148px;
+  max-width: calc(100vw - 16px);
   max-height: min(360px, 65vh);
   overflow-y: auto;
   padding: 4px;
@@ -104,6 +105,14 @@ button:hover {
   border-radius: 6px;
   background: var(--docs-tools-bg, #fff);
   box-shadow: 0 4px 16px #0002;
+}
+@media (max-width: 960px) {
+  summary {
+    gap: 2px;
+    min-width: 34px;
+    padding: 0 5px;
+    border-radius: 6px;
+  }
 }
 button {
   display: flex;
