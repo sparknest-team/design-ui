@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.16.3
+
+### Patch Changes
+
+- [#99](https://github.com/sparknest-team/design-ui/pull/99) [`b527d55`](https://github.com/sparknest-team/design-ui/commit/b527d55de41b595d867585b0f0540a8ba8c78f17) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Consolidate inline page demos into their owning route chunk via `__demos` page exports (eliminating ~1,300 tiny `<2 KB` demo JS chunks while keeping `-iframe.html` loaders working) and stagger `MobilePreview` iframe mounting until after parent load/idle to halve cold-start concurrent request bursts.
+
 ## 1.16.2
 
 ### Patch Changes
