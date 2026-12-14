@@ -41,7 +41,7 @@ export interface VueSfcCompilerLike {
     id: string
     scoped?: boolean
   }): { code: string; errors: Array<Error | string> }
-  rewriteDefault(input: string, as: string): string
+  rewriteDefault(input: string, as: string, parserPlugins?: string[]): string
 }
 
 export interface CompileVueSfcOptions {
@@ -69,7 +69,7 @@ async function loadVueCompiler(
   endpoints: PlaygroundNetworkEndpoints = DEFAULT_GLOBAL_ENDPOINTS,
   loadLocalCompiler?: () => Promise<VueSfcCompilerLike>,
 ): Promise<VueSfcCompilerLike> {
-  if (vueVersion === 'local' && loadLocalCompiler) {
+  if ((vueVersion === 'local' || vueVersion === fallbackVueVersion) && loadLocalCompiler) {
     return loadLocalCompiler()
   }
   const resolvedVersion = vueVersion === 'local' ? fallbackVueVersion : vueVersion
@@ -112,11 +112,22 @@ export async function compileVueSfc(options: CompileVueSfcOptions): Promise<Comp
 
   const id = 'pg-' + Math.abs(hashString(options.source)).toString(36)
   const hasScoped = descriptor.styles.some((style) => style.scoped)
+  const scriptLang = descriptor.script?.lang
+  const setupLang = descriptor.scriptSetup?.lang
   const isTS =
-    descriptor.script?.lang === 'ts' ||
-    descriptor.script?.lang === 'tsx' ||
-    descriptor.scriptSetup?.lang === 'ts' ||
-    descriptor.scriptSetup?.lang === 'tsx'
+    scriptLang === 'ts' ||
+    scriptLang === 'tsx' ||
+    setupLang === 'ts' ||
+    setupLang === 'tsx'
+  const isJSX =
+    scriptLang === 'jsx' ||
+    scriptLang === 'tsx' ||
+    setupLang === 'jsx' ||
+    setupLang === 'tsx'
+  const parserPlugins: string[] = []
+  if (isTS) parserPlugins.push('typescript')
+  if (isJSX) parserPlugins.push('jsx')
+  const expressionPlugins = parserPlugins.length ? parserPlugins : undefined
 
   let jsCode = ''
   if (descriptor.script || descriptor.scriptSetup) {
@@ -127,11 +138,11 @@ export async function compileVueSfc(options: CompileVueSfcOptions): Promise<Comp
       templateOptions: {
         scoped: hasScoped,
         compilerOptions: {
-          expressionPlugins: isTS ? ['typescript'] : undefined,
+          expressionPlugins,
         },
       },
     })
-    jsCode = compiler.rewriteDefault(compiledScript.content, '__sfc__')
+    jsCode = compiler.rewriteDefault(compiledScript.content, '__sfc__', expressionPlugins)
     if (!descriptor.scriptSetup && descriptor.template) {
       const tpl = compiler.compileTemplate({
         source: descriptor.template.content,
@@ -141,7 +152,7 @@ export async function compileVueSfc(options: CompileVueSfcOptions): Promise<Comp
         isProd: false,
         compilerOptions: {
           bindingMetadata: compiledScript.bindings,
-          expressionPlugins: isTS ? ['typescript'] : undefined,
+          expressionPlugins,
         },
       })
       if (tpl.errors.length) {
@@ -157,6 +168,7 @@ export async function compileVueSfc(options: CompileVueSfcOptions): Promise<Comp
       id,
       scoped: hasScoped,
       isProd: false,
+      compilerOptions: expressionPlugins ? { expressionPlugins } : undefined,
     })
     if (tpl.errors.length) {
       throw new Error(tpl.errors.map((e) => (e instanceof Error ? e.message : String(e))).join('\n'))
@@ -201,11 +213,16 @@ export async function compileVueSfc(options: CompileVueSfcOptions): Promise<Comp
     diagnostics = res.diagnostics
   } else {
     const { transform } = await import('sucrase')
-    const transforms: Array<'typescript' | 'imports'> = []
+    const transforms: Array<'typescript' | 'jsx' | 'imports'> = []
     if (isTS) transforms.push('typescript')
+    if (isJSX) transforms.push('jsx')
     if (options.moduleFormat === 'cjs') transforms.push('imports')
     if (transforms.length) {
-      outputCode = transform(jsCode, { transforms, production: true }).code
+      outputCode = transform(jsCode, {
+        transforms,
+        production: true,
+        ...(isJSX ? { jsxPragma: 'h', jsxFragmentPragma: 'Fragment' } : {}),
+      }).code
     }
   }
 

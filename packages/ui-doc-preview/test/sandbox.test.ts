@@ -14,6 +14,7 @@ import {
   extractBareSpecifiers,
   fetchNpmPackageVersions,
   filterPackageVersions,
+  isLocalPlaygroundOrigin,
   PLAYGROUND_HASH_PREFIX,
 } from '../src/core/sandbox'
 
@@ -110,10 +111,16 @@ import localHelper from './helper'`
 
   it('prefers global endpoints when reachable and falls back to CN mirrors per channel', async () => {
     clearPlaygroundNetworkCache()
+    const probedUrls: string[] = []
     const globalResult = await detectPlaygroundNetwork({
       mode: 'auto',
-      probe: async () => true,
+      probe: async (url) => {
+        probedUrls.push(url)
+        return true
+      },
     })
+    expect(probedUrls).toContain('https://registry.npmjs.org/ms/latest')
+    expect(probedUrls).not.toContain('https://registry.npmjs.org/-/ping')
     expect(globalResult.region).toBe('global')
     expect(globalResult.registryBase).toBe('https://registry.npmjs.org')
     expect(globalResult.cdnBase).toBe('https://cdn.jsdelivr.net/npm')
@@ -153,9 +160,34 @@ import localHelper from './helper'`
       {},
       DEFAULT_CN_ENDPOINTS,
     )
-    expect(cnMap.imports.vue).toBe('https://fastly.jsdelivr.net/npm/vue@3.4.38/dist/vue.esm-browser.prod.js')
+    expect(cnMap.imports.vue).toBe('https://fastly.jsdelivr.net/npm/vue@3.4.38/+esm')
     expect(cnMap.imports['@cedar-design/ui-vue']).toBe('https://fastly.jsdelivr.net/npm/@cedar-design/ui-vue@1.6.0/+esm')
     expect(cnMap.imports.dayjs).toBe('https://fastly.jsdelivr.net/npm/dayjs/+esm')
+
+    const cnHtml = buildVueSandboxHtml({
+      config: {
+        framework: 'vue',
+        packageName: '@cedar-design/ui-vue',
+        currentVersion: '1.8.0',
+        iconsVersion: '1.8.0',
+        frameworkVersion: '3.5.46',
+      },
+      state: {
+        code: '<template><c-button>OK</c-button></template>',
+        uiVersion: '1.8.0',
+        frameworkVersion: '3.5.46',
+        tsVersion: 'auto',
+        theme: 'light',
+        dir: 'ltr',
+        locale: 'zh-CN',
+      },
+      compiledCode: 'export default {}',
+      endpoints: DEFAULT_CN_ENDPOINTS,
+      knownFrameworkVersions: ['3.5.47', '3.5.46', '3.4.38'],
+    })
+    expect(cnHtml).toContain(
+      '"https://fastly.jsdelivr.net/npm/vue@3.5.47/+esm": "https://fastly.jsdelivr.net/npm/vue@3.5.46/+esm"',
+    )
 
     expect(buildVueCompilerUrls('3.5.13', DEFAULT_CN_ENDPOINTS)[0]).toBe(
       'https://fastly.jsdelivr.net/npm/@vue/compiler-sfc@3.5.13/dist/compiler-sfc.esm-browser.js',
@@ -193,5 +225,18 @@ import localHelper from './helper'`
       globalThis.fetch = origFetch
       clearPackageVersionCache()
     }
+  })
+
+  it('distinguishes local development origins from deployed production hostnames', () => {
+    expect(isLocalPlaygroundOrigin('localhost')).toBe(true)
+    expect(isLocalPlaygroundOrigin('127.0.0.1')).toBe(true)
+    expect(isLocalPlaygroundOrigin('[::1]')).toBe(true)
+    expect(isLocalPlaygroundOrigin('::1')).toBe(true)
+    expect(isLocalPlaygroundOrigin('cedar.local')).toBe(true)
+    expect(isLocalPlaygroundOrigin('www.cedar.show')).toBe(false)
+    expect(isLocalPlaygroundOrigin('cedar.show')).toBe(false)
+    expect(isLocalPlaygroundOrigin('maple.show')).toBe(false)
+    expect(isLocalPlaygroundOrigin('www.maple.show')).toBe(false)
+    expect(isLocalPlaygroundOrigin('')).toBe(false)
   })
 })
