@@ -163,6 +163,9 @@ import localHelper from './helper'`
     expect(cnMap.imports.vue).toBe('https://fastly.jsdelivr.net/npm/vue@3.4.38/+esm')
     expect(cnMap.imports['@cedar-design/ui-vue']).toBe('https://fastly.jsdelivr.net/npm/@cedar-design/ui-vue@1.6.0/+esm')
     expect(cnMap.imports.dayjs).toBe('https://fastly.jsdelivr.net/npm/dayjs/+esm')
+    expect(cnMap.imports['https://fastly.jsdelivr.net/npm/decimal.js@10.6.0/+esm']).toMatch(
+      /^data:text\/javascript;base64,/,
+    )
 
     const cnHtml = buildVueSandboxHtml({
       config: {
