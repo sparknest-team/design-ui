@@ -9,6 +9,8 @@ import {
   DEFAULT_GLOBAL_ENDPOINTS,
   detectPlaygroundNetwork,
   fetchNpmPackageVersions,
+  filterPackageVersions,
+  isLocalPlaygroundOrigin,
   PLAYGROUND_HASH_PREFIX,
   probeLocalPackageServer,
   type PlaygroundDirection,
@@ -20,6 +22,7 @@ import {
 } from '../core/sandbox'
 import { loadSource } from '../core/source-data'
 import { compileVueSfc, type VueSfcCompilerLike } from './compile-vue-sfc'
+import PlaygroundSelect, { type PlaygroundSelectOption } from './PlaygroundSelect.vue'
 import type { PlaygroundLibrary } from './playground-vue'
 
 const prismReady = ref(0)
@@ -109,15 +112,34 @@ const en = computed(() => locale.value === 'en-US')
 
 const originalSource = ref(starterSfc(resolvedLibrary.value.name))
 const draft = ref(hashState?.code ?? starterSfc(resolvedLibrary.value.name))
-const uiVersion = ref(hashState?.uiVersion ?? 'local')
-const frameworkVersion = ref(hashState?.frameworkVersion ?? 'local')
+const initialAllowLocal = isLocalPlaygroundOrigin()
+const allowLocal = computed(() => isLocalPlaygroundOrigin() || Boolean(localPackageBaseUrl.value))
+
+function resolveInitialVersion(fromHash: string | undefined, allowLocalMode: boolean, fallbackVersion: string): string {
+  if (fromHash && (fromHash !== 'local' || allowLocalMode)) return fromHash
+  return allowLocalMode ? 'local' : fallbackVersion
+}
+
+const uiVersion = ref(resolveInitialVersion(hashState?.uiVersion, initialAllowLocal, sandboxConfig.value.currentVersion))
+const frameworkVersion = ref(
+  resolveInitialVersion(hashState?.frameworkVersion, initialAllowLocal, sandboxConfig.value.frameworkVersion),
+)
 const tsVersion = ref(hashState?.tsVersion ?? 'auto')
 const theme = ref<PlaygroundThemeMode>(hashState?.theme ?? readHostTheme())
 const dir = ref<PlaygroundDirection>(hashState?.dir ?? (searchParams.get('dir') === 'rtl' ? 'rtl' : 'ltr'))
 const mobileViewport = ref(props.defaultMobileViewport || sandboxConfig.value.packageName.includes('maple'))
 
-const uiVersions = ref<string[]>([])
-const vueVersions = ref<string[]>([])
+const uiVersions = ref<string[]>(
+  Array.from(new Set([sandboxConfig.value.currentVersion, ...(uiVersion.value !== 'local' ? [uiVersion.value] : [])])),
+)
+const vueVersions = ref<string[]>(
+  Array.from(
+    new Set([
+      sandboxConfig.value.frameworkVersion,
+      ...(frameworkVersion.value !== 'local' ? [frameworkVersion.value] : []),
+    ]),
+  ),
+)
 const tsVersions = ref<string[]>([])
 const networkMode = ref<PlaygroundNetworkMode>('auto')
 const networkEndpoints = ref<PlaygroundNetworkEndpoints>(DEFAULT_GLOBAL_ENDPOINTS)
@@ -242,6 +264,7 @@ async function compileAndRun(sourceText = draft.value) {
         compiledCode: result.code,
         extraCss: result.css,
         endpoints,
+        knownFrameworkVersions: vueVersions.value,
       })
       runSeq.value += 1
       if (result.diagnostics.length) error.value = result.diagnostics.join('\n')
@@ -336,8 +359,18 @@ async function loadVersionLists(endpoints: PlaygroundNetworkEndpoints, mode: Pla
       endpoints,
     }),
   ])
-  uiVersions.value = uiList
-  vueVersions.value = vueList
+  uiVersions.value = filterPackageVersions(
+    [sandboxConfig.value.currentVersion, ...(uiVersion.value !== 'local' ? [uiVersion.value] : []), ...uiList],
+    { limit: 30, includePrerelease: true },
+  )
+  vueVersions.value = filterPackageVersions(
+    [
+      sandboxConfig.value.frameworkVersion,
+      ...(frameworkVersion.value !== 'local' ? [frameworkVersion.value] : []),
+      ...vueList,
+    ],
+    { minMajor: 3, minMinor: 3, limit: 35 },
+  )
   tsVersions.value = tsList
 }
 
@@ -354,7 +387,11 @@ async function refreshNetwork(mode: PlaygroundNetworkMode, force = false) {
   networkEndpoints.value = endpoints
   networkReady.value = true
   if (force) clearPackageVersionCache()
-  void loadVersionLists(endpoints, mode)
+  const versionsTask = loadVersionLists(endpoints, mode)
+  if (endpoints.esmStrategy === 'cdn-esm') {
+    await versionsTask
+    if (seq !== networkSeq) return
+  }
   if ((isCdnMode.value || tsVersion.value !== 'auto') && (isCdnMode.value || trustedLocalShared.value)) {
     void compileAndRun(draft.value)
   }
@@ -460,8 +497,8 @@ async function handleShare() {
 
 function handleReset() {
   draft.value = originalSource.value
-  uiVersion.value = 'local'
-  frameworkVersion.value = 'local'
+  uiVersion.value = allowLocal.value ? 'local' : sandboxConfig.value.currentVersion
+  frameworkVersion.value = allowLocal.value ? 'local' : sandboxConfig.value.frameworkVersion
   tsVersion.value = 'auto'
   error.value = ''
   const url = new URL(window.location.href)
@@ -491,6 +528,47 @@ const envBadge = computed(
   () =>
     `${sandboxConfig.value.packageName}@${uiVersion.value === 'local' ? 'local' : uiVersion.value} · vue@${frameworkVersion.value === 'local' ? 'local' : frameworkVersion.value} · ts@${tsVersion.value} · ${networkEndpoints.value.region}`,
 )
+
+const uiSelectOptions = computed<PlaygroundSelectOption[]>(() => {
+  const items: PlaygroundSelectOption[] = []
+  if (allowLocal.value) {
+    items.push({
+      value: 'local',
+      label: en.value ? `local · ${sandboxConfig.value.currentVersion}` : `本地 · ${sandboxConfig.value.currentVersion}`,
+    })
+  }
+  for (const v of uiVersions.value) {
+    items.push({ value: v, label: `v${v}` })
+  }
+  return items
+})
+
+const vueSelectOptions = computed<PlaygroundSelectOption[]>(() => {
+  const items: PlaygroundSelectOption[] = []
+  if (allowLocal.value) {
+    items.push({
+      value: 'local',
+      label: en.value
+        ? `local · ${sandboxConfig.value.frameworkVersion}`
+        : `本地 · ${sandboxConfig.value.frameworkVersion}`,
+    })
+  }
+  for (const v of vueVersions.value) {
+    items.push({ value: v, label: `v${v}` })
+  }
+  return items
+})
+
+const tsSelectOptions = computed<PlaygroundSelectOption[]>(() => [
+  { value: 'auto', label: en.value ? 'fast (sucrase)' : '极速 (sucrase)' },
+  ...tsVersions.value.map((v) => ({ value: v, label: `v${v}` })),
+])
+
+const networkSelectOptions = computed<PlaygroundSelectOption[]>(() => [
+  { value: 'auto', label: en.value ? `Auto (${networkSummary.value})` : `自动 (${networkSummary.value})` },
+  { value: 'global', label: en.value ? 'Global (esm.sh)' : '外网 (esm.sh)' },
+  { value: 'cn', label: en.value ? 'CN Mirror' : '国内镜像' },
+])
 </script>
 
 <template>
@@ -501,56 +579,31 @@ const envBadge = computed(
           <span class="ds-pg-brand-dot" aria-hidden="true" />
           <span>{{ brandTitle }}</span>
         </span>
-        <label class="ds-pg-field">
-          <span>UI</span>
-          <select
-            v-model="uiVersion"
-            class="ds-pg-select"
-            :aria-label="en ? 'UI library version' : '组件库版本'"
-          >
-            <option value="local">
-              {{ en ? `local · ${sandboxConfig.currentVersion}` : `本地 · ${sandboxConfig.currentVersion}` }}
-            </option>
-            <option v-for="v in uiVersions" :key="v" :value="v">{{ v }}</option>
-          </select>
-        </label>
-        <label class="ds-pg-field">
-          <span>Vue</span>
-          <select
-            v-model="frameworkVersion"
-            class="ds-pg-select"
-            :aria-label="en ? 'Vue version' : 'Vue 版本'"
-          >
-            <option value="local">
-              {{ en ? `local · ${sandboxConfig.frameworkVersion}` : `本地 · ${sandboxConfig.frameworkVersion}` }}
-            </option>
-            <option v-for="v in vueVersions" :key="v" :value="v">{{ v }}</option>
-          </select>
-        </label>
-        <label class="ds-pg-field">
-          <span>TS</span>
-          <select
-            v-model="tsVersion"
-            class="ds-pg-select"
-            :aria-label="en ? 'TypeScript version' : 'TypeScript 版本'"
-          >
-            <option value="auto">{{ en ? 'fast (sucrase)' : '极速 (sucrase)' }}</option>
-            <option v-for="v in tsVersions" :key="v" :value="v">{{ v }}</option>
-          </select>
-        </label>
-        <label class="ds-pg-field">
-          <span>{{ en ? 'CDN' : '源' }}</span>
-          <select
-            v-model="networkMode"
-            class="ds-pg-select"
-            :aria-label="en ? 'CDN source' : 'CDN 镜像源'"
-            :title="`${networkEndpoints.registryBase} | ${networkEndpoints.cdnBase} | ${networkEndpoints.esmBase}`"
-          >
-            <option value="auto">{{ en ? `Auto (${networkSummary})` : `自动 (${networkSummary})` }}</option>
-            <option value="global">{{ en ? 'Global (esm.sh)' : '外网 (esm.sh)' }}</option>
-            <option value="cn">{{ en ? 'CN Mirror' : '国内镜像' }}</option>
-          </select>
-        </label>
+        <PlaygroundSelect
+          v-model="uiVersion"
+          label="UI"
+          :aria-label="en ? 'UI library version' : '组件库版本'"
+          :options="uiSelectOptions"
+        />
+        <PlaygroundSelect
+          v-model="frameworkVersion"
+          label="Vue"
+          :aria-label="en ? 'Vue version' : 'Vue 版本'"
+          :options="vueSelectOptions"
+        />
+        <PlaygroundSelect
+          v-model="tsVersion"
+          label="TS"
+          :aria-label="en ? 'TypeScript version' : 'TypeScript 版本'"
+          :options="tsSelectOptions"
+        />
+        <PlaygroundSelect
+          v-model="networkMode"
+          :label="en ? 'CDN' : '源'"
+          :aria-label="en ? 'CDN source' : 'CDN 镜像源'"
+          :title="`${networkEndpoints.registryBase} | ${networkEndpoints.cdnBase} | ${networkEndpoints.esmBase}`"
+          :options="networkSelectOptions"
+        />
       </div>
       <div class="ds-pg-group">
         <button
