@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.16.2
+
+### Patch Changes
+
+- [#97](https://github.com/sparknest-team/design-ui/pull/97) [`66d24c7`](https://github.com/sparknest-team/design-ui/commit/66d24c73d59e4c2b865ef60f1c665e16190ff4d3) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Shim `decimal.js` named `Decimal` export for jsDelivr `/+esm` in CN Mirror mode and use the bundled first-party runtime when running the site's current UI & Vue version without external third-party imports.
+
 ## 1.16.1
 
 ### Patch Changes
