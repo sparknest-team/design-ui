@@ -8,6 +8,7 @@ import {
   decodePlaygroundState,
   DEFAULT_GLOBAL_ENDPOINTS,
   detectPlaygroundNetwork,
+  extractBareSpecifiers,
   fetchNpmPackageVersions,
   filterPackageVersions,
   isLocalPlaygroundOrigin,
@@ -154,7 +155,35 @@ const highlightEl = ref<HTMLPreElement>()
 const gutterEl = ref<HTMLDivElement>()
 const autoRun = ref(true)
 
-const isCdnMode = computed(() => uiVersion.value !== 'local' || frameworkVersion.value !== 'local')
+const hasUntrustedSharedCode = ref(Boolean(hashState?.code))
+
+function canResolveAllBareImportsLocally(sourceText: string): boolean {
+  const allowed = new Set<string>(['vue', sandboxConfig.value.packageName])
+  if (sandboxConfig.value.iconsPackage) {
+    allowed.add(sandboxConfig.value.iconsPackage)
+  }
+  for (const spec of extractBareSpecifiers(sourceText)) {
+    if (!allowed.has(spec)) return false
+  }
+  return true
+}
+
+const isCdnMode = computed(() => {
+  if (uiVersion.value === 'local' && frameworkVersion.value === 'local') {
+    return false
+  }
+  if (
+    !allowLocal.value &&
+    Boolean(props.loadLocalModules) &&
+    !hasUntrustedSharedCode.value &&
+    uiVersion.value === sandboxConfig.value.currentVersion &&
+    frameworkVersion.value === sandboxConfig.value.frameworkVersion &&
+    canResolveAllBareImportsLocally(draft.value)
+  ) {
+    return false
+  }
+  return true
+})
 const trustedLocalShared = ref(!(hashState?.code && uiVersion.value === 'local' && frameworkVersion.value === 'local'))
 
 let localMountedApp: ReturnType<typeof createApp> | undefined
@@ -303,7 +332,27 @@ async function compileAndRun(sourceText = draft.value) {
       app.config.errorHandler = (err) => {
         error.value = err instanceof Error ? (err.stack ?? err.message) : String(err)
       }
-      const uiMod = modules[sandboxConfig.value.packageName] as { default?: { install?: unknown } } | undefined
+      const uiMod = modules[sandboxConfig.value.packageName] as
+        | {
+            default?: { install?: unknown }
+            addI18nMessages?: (messages: Record<string, unknown>) => void
+            cedarEnUS?: unknown
+            useLocale?: (lang: string) => void
+            Locale?: { add?: (lang: string, msg: unknown) => void; use?: (lang: string) => void; enUS?: unknown }
+          }
+        | undefined
+      if (uiMod?.addI18nMessages && uiMod.cedarEnUS) {
+        uiMod.addI18nMessages({ 'en-US': uiMod.cedarEnUS })
+      }
+      if (uiMod?.useLocale) {
+        uiMod.useLocale(locale.value)
+      }
+      if (uiMod?.Locale?.add && uiMod.Locale.enUS) {
+        uiMod.Locale.add('en-US', uiMod.Locale.enUS)
+      }
+      if (uiMod?.Locale?.use) {
+        uiMod.Locale.use(locale.value)
+      }
       if (uiMod?.default) app.use(uiMod.default as never)
       const iconsPkg = sandboxConfig.value.iconsPackage
       const iconsMod = iconsPkg ? (modules[iconsPkg] as Record<string, { install?: unknown }> | undefined) : undefined
@@ -497,6 +546,7 @@ async function handleShare() {
 
 function handleReset() {
   draft.value = originalSource.value
+  hasUntrustedSharedCode.value = false
   uiVersion.value = allowLocal.value ? 'local' : sandboxConfig.value.currentVersion
   frameworkVersion.value = allowLocal.value ? 'local' : sandboxConfig.value.frameworkVersion
   tsVersion.value = 'auto'

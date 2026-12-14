@@ -665,6 +665,11 @@ function formatSubpathEsmUrl(
   return `${esmBase}/${pkgName}@${version}/${cleanSub}${query}`
 }
 
+function createDecimalCdnEsmShimUrl(cdnBase: string): string {
+  const js = `import Decimal from ${JSON.stringify(`${cdnBase}/decimal.js@10.6.0/decimal.mjs`)};export { Decimal };export default Decimal;`
+  return 'data:text/javascript;base64,' + encodeUtf8Base64(js)
+}
+
 const KNOWN_UI_EXTERNAL_DEPS = [
   '@js-temporal/polyfill',
   'b-validate',
@@ -741,6 +746,10 @@ export function buildImportMap(
   } else if (endpoints.esmStrategy === 'cdn-esm') {
     imports[config.packageName] = `${esmBase}/${config.packageName}@${ui}/+esm`
     imports[iconsPackage] = `${esmBase}/${iconsPackage}@${iconsVersion}/+esm`
+    const decimalShim = createDecimalCdnEsmShimUrl(cdnBase)
+    imports['decimal.js'] = decimalShim
+    imports[`${esmBase}/decimal.js/+esm`] = decimalShim
+    imports[`${esmBase}/decimal.js@10.6.0/+esm`] = decimalShim
   } else {
     imports[config.packageName] = `${esmBase}/${config.packageName}@${ui}${uiQuery}`
     imports[iconsPackage] = `${esmBase}/${iconsPackage}@${iconsVersion}${iconQuery}`
