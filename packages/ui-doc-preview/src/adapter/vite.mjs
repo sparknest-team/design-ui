@@ -257,6 +257,7 @@ export function vueMarkdownDocs(options = {}) {
       clearPageSources(sourceStore, sourcePath)
       const rawSource = item.content ?? readFileSync(sourcePath, 'utf8')
       const source = preprocessMarkdown ? preprocessMarkdown(rawSource, sourcePath, item) : rawSource
+      let pageDemoIdx = 0
       const doc = renderMarkdownDocument({
         source,
         filePath: sourcePath,
@@ -271,9 +272,9 @@ export function vueMarkdownDocs(options = {}) {
         onRegisterSource: (key, source, meta) =>
           registerSourceAsset(sourceStore, key, source, { ...meta, base }),
         renderPreviewNode: ({ dep, props, iframeSrc, titleHtml, descHtml, sources }) => {
-          const idx = dep._sourceIdx = nextIframes.size
-          if (dep.isGenerateIframe) {
-            nextIframes.set(dep.compHash, dep.compPath)
+          const idx = dep._sourceIdx = pageDemoIdx++
+          if (dep.isGenerateIframe && !nextIframes.has(dep.compHash)) {
+            nextIframes.set(dep.compHash, virtualId)
           }
           const srcPropName = `demoSources_${dep.compHash}_${idx}`
           const descConstName = descHtml ? `demoDesc_${dep.compHash}_${idx}` : ''
@@ -349,21 +350,24 @@ export function vueMarkdownDocs(options = {}) {
       .replace(/<\/VPCard>/g, '</DocsCard>')
       .replace(/<\/?ClientOnly\b[^>]*>/g, '')
 
-    const imports = [
+    const setupImports = [
       `import { DemoPreview, DemoSource, DocsBadge, DocsCard } from ${JSON.stringify(previewPackage)}`,
     ]
     for (const [name, sourcePath] of Object.entries(components)) {
       if (new RegExp(`<${name}(?:\\b|/)`).test(safeHtml)) {
-        imports.push(`import ${name} from ${JSON.stringify(sourcePath)}`)
+        setupImports.push(`import ${name} from ${JSON.stringify(sourcePath)}`)
       }
     }
+    const demoImports = []
+    const demoExportEntries = []
     const seenComponents = new Set()
     const constDecls = []
     const safeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
     for (const dep of page.deps) {
       if (!seenComponents.has(dep.compName)) {
         seenComponents.add(dep.compName)
-        imports.push(`import ${dep.compName} from ${JSON.stringify(dep.compPath)}`)
+        demoImports.push(`import ${dep.compName} from ${JSON.stringify(dep.compPath)}`)
+        demoExportEntries.push(`${JSON.stringify(dep.compHash)}: ${dep.compName}`)
       }
       if (dep._srcConst && dep._sources) {
         constDecls.push(`const ${dep._srcConst} = ${safeJson(dep._sources)}`)
@@ -373,12 +377,16 @@ export function vueMarkdownDocs(options = {}) {
       }
     }
 
+    const demoRegistryScript = demoImports.length
+      ? `<script lang="ts">\n${demoImports.join('\n')}\nexport const __demos: Record<string, unknown> = {\n  ${demoExportEntries.join(',\n  ')}\n}\n</script>\n\n`
+      : ''
+
     return `<template>
   <div class="ds-md-doc">${safeHtml}</div>
 </template>
 
-<script setup lang="ts">
-${imports.join('\n')}
+${demoRegistryScript}<script setup lang="ts">
+${setupImports.join('\n')}
 ${constDecls.join('\n')}
 </script>
 `
@@ -478,7 +486,8 @@ ${constDecls.join('\n')}
         }
         if (id === '\0' + VIRTUAL_IFRAMES) {
           const entries = [...iframeEntries.entries()].map(
-            ([compHash, compPath]) => `${JSON.stringify(compHash)}: () => import(${JSON.stringify(compPath)})`,
+            ([compHash, ownerVirtualId]) =>
+              `${JSON.stringify(compHash)}: () => import(${JSON.stringify(ownerVirtualId)}).then((m) => ({ default: m.__demos?.[${JSON.stringify(compHash)}] }))`,
           )
           return `export const iframeLoaders = {\n${entries.join(',\n')}\n};\n`
         }

@@ -80,8 +80,12 @@ test('vueMarkdownDocs builds a real Vite bundle with virtual:docs-site, demo sou
       '<template><button type="button">Hello Demo</button></template>\n',
     )
     await writeFile(
+      join(root, 'docs', 'demos', 'second.vue'),
+      '<template><button type="button">Second Demo</button></template>\n',
+    )
+    await writeFile(
       join(root, 'docs', 'button.md'),
-      '# Button\n\n## Example\n\n<demo src="./demos/hello.vue"></demo>\n',
+      '# Button\n\n## Example\n\n<demo src="./demos/hello.vue"></demo>\n\n<demo src="./demos/second.vue"></demo>\n',
     )
     await writeFile(
       join(root, 'index.html'),
@@ -130,7 +134,13 @@ loaders['/button.html']()
     assert.match(staticHtml, /<h1[^>]*>.*Button/)
     assert.match(staticHtml, /<div class="ds-ssr-demo"/)
     assert.ok(!staticHtml.includes('<DemoPreview'))
-    assert.equal(demoAssets.length, 1)
+    assert.equal(demoAssets.length, 2)
+    const builtAssets = await readdir(join(root, 'dist', 'assets'))
+    assert.equal(
+      builtAssets.some((name) => name.startsWith('hello-') || name.startsWith('second-')),
+      false,
+      'inline page demos must stay consolidated inside their owning page chunk instead of splitting into per-demo micro-chunks',
+    )
     assert.equal(searchIndex.length, 1)
     assert.equal(searchIndex[0].path, '/button.html')
     assert.equal(searchIndex[0].title, 'Button')

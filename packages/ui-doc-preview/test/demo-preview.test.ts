@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { describe, expect, it } from 'vitest'
 import DemoPreview from '../src/adapter/DemoPreview.vue'
 import DemoSource from '../src/adapter/DemoSource.vue'
+import DocsNavbarTools from '../src/adapter/DocsNavbarTools.vue'
 import DocsShell from '../src/adapter/DocsShell.vue'
 
 describe('DemoPreview & DemoSource (native Vite Vue)', () => {
@@ -116,5 +117,71 @@ describe('DemoPreview & DemoSource (native Vite Vue)', () => {
     } finally {
       globalThis.fetch = originalFetch
     }
+  })
+
+  it('opens mobile navigation drawer with primary navbar links, direction toggle, GitHub link, and backdrop close even when sidebar is hidden', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/zh-CN/', component: { template: '<div>Landing</div>' } },
+        { path: '/zh-CN/components/button/', component: { template: '<div>Button</div>' } },
+        { path: '/zh-CN/guide/ai/', component: { template: '<div>AI</div>' } },
+      ],
+    })
+    await router.push('/zh-CN/')
+    await router.isReady()
+
+    const Host = defineComponent({
+      components: { DocsShell, DocsNavbarTools },
+      template: `
+        <DocsShell
+          title="Maple Design Mobile"
+          home-path="/zh-CN/"
+          :hide-sidebar="true"
+          :navbar="[
+            { text: '开始使用', link: '/zh-CN/' },
+            { text: '组件', link: '/zh-CN/components/button/' },
+            { text: 'AI 与工具', link: '/zh-CN/guide/ai/' },
+          ]"
+        >
+          <template #navbar-end>
+            <DocsNavbarTools
+              language="zh-CN"
+              repository="https://github.com/sparknest-team/maple-design-mobile"
+              theme="lightTheme"
+              :themes="[{ value: 'lightTheme', label: '默认亮色' }]"
+            />
+          </template>
+          <router-view />
+        </DocsShell>
+      `,
+    })
+
+    const wrapper = mount(Host, {
+      global: { plugins: [router] },
+    })
+
+    const toggle = wrapper.find('.ds-menu-toggle')
+    expect(toggle.exists()).toBe(true)
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('.ds-sidebar-backdrop').exists()).toBe(false)
+    expect(wrapper.find('.ds-drawer-nav').exists()).toBe(false)
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('.ds-sidebar').classes()).toContain('ds-sidebar--open')
+    expect(wrapper.find('.ds-sidebar-backdrop').exists()).toBe(true)
+
+    const drawerLinks = wrapper.findAll('.ds-drawer-nav__link')
+    expect(drawerLinks.map((link) => link.text())).toEqual(['开始使用', '组件', 'AI 与工具'])
+    expect(wrapper.find('.ds-drawer-tools .docs-direction-toggle').exists()).toBe(true)
+    expect(wrapper.find('.ds-drawer-tools__github').attributes('href')).toBe(
+      'https://github.com/sparknest-team/maple-design-mobile',
+    )
+
+    await wrapper.find('.ds-sidebar-backdrop').trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('.ds-sidebar-backdrop').exists()).toBe(false)
+    wrapper.unmount()
   })
 })

@@ -1,4 +1,4 @@
-import { computed, inject, provide, type ComputedRef, type InjectionKey } from 'vue'
+import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import type { DocsHeaderItem, DocsPageMeta } from './types'
 
 export interface DocsContextValue {
@@ -12,10 +12,34 @@ export interface DocsContextValue {
   base: string
 }
 
+export interface DocsShellToolsContextValue {
+  repository: Ref<string>
+  setRepository: (url: string) => void
+}
+
 const DOCS_CONTEXT_KEY: InjectionKey<DocsContextValue> = Symbol.for('ds-docs-context') as InjectionKey<DocsContextValue>
+const DOCS_SHELL_TOOLS_KEY: InjectionKey<DocsShellToolsContextValue> = Symbol.for(
+  'ds-docs-shell-tools',
+) as InjectionKey<DocsShellToolsContextValue>
 
 export function provideDocsContext(value: DocsContextValue) {
   provide(DOCS_CONTEXT_KEY, value)
+}
+
+export function provideDocsShellTools(): DocsShellToolsContextValue {
+  const repository = ref('')
+  const ctx: DocsShellToolsContextValue = {
+    repository,
+    setRepository(url: string) {
+      repository.value = url
+    },
+  }
+  provide(DOCS_SHELL_TOOLS_KEY, ctx)
+  return ctx
+}
+
+export function useDocsShellTools(): DocsShellToolsContextValue | null {
+  return inject(DOCS_SHELL_TOOLS_KEY, null)
 }
 
 export function useDocsContext(): DocsContextValue {
