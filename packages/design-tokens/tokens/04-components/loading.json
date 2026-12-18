@@ -1,0 +1,93 @@
+{
+  "comp": {
+    "loading": {
+      "color": {
+        "$type": "color",
+        "$value": "{ref.primary-6}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{ref.primary-6}",
+            "maple": "{sys.color-action-primary}"
+          }
+        }
+      },
+      "desc-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "maple"
+            ]
+          }
+        }
+      },
+      "desc-margin": {
+        "$type": "dimension",
+        "$value": "8px 0 0",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "maple"
+            ]
+          }
+        }
+      },
+      "directive-z-index": {
+        "$type": "number",
+        "$value": "2000"
+      },
+      "indicator-size": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "opacity": {
+        "$type": "number",
+        "$value": "0.38"
+      },
+      "overlay-background": {
+        "$type": "color",
+        "$value": "color-mix( in srgb, var(--c-color-bg-white) 62%, transparent )",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "color-mix( in srgb, var(--c-color-bg-white) 62%, transparent )",
+            "maple": "color-mix(in srgb, var(--mp-color-bg-white) 62%, transparent)"
+          }
+        }
+      },
+      "tip-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "cedar"
+            ]
+          }
+        }
+      },
+      "tip-font-weight": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "cedar"
+            ]
+          }
+        }
+      },
+      "tip-margin": {
+        "$type": "dimension",
+        "$value": "{sys.space-3} 0 0",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "cedar"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

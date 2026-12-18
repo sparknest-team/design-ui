@@ -1,0 +1,66 @@
+{
+  "comp": {
+    "input": {
+      "caret-color": {
+        "$type": "color",
+        "$value": "var(--c-field-caret-color)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-field-caret-color)",
+            "maple": "var(--mp-field-caret-color)"
+          }
+        }
+      },
+      "control-font-size": {
+        "$type": "dimension",
+        "$value": "inherit"
+      },
+      "control-height": {
+        "$type": "dimension",
+        "$value": "auto"
+      },
+      "control-line-height": {
+        "$type": "number",
+        "$value": "inherit"
+      },
+      "control-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "counter-color": {
+        "$type": "color",
+        "$value": "var(--c-field-suffix-text-color)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-field-suffix-text-color)",
+            "maple": "var(--mp-field-suffix-text-color)"
+          }
+        }
+      },
+      "counter-font-size": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "feedback-danger-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-danger}"
+      },
+      "feedback-duration": {
+        "$type": "duration",
+        "$value": "1s"
+      },
+      "feedback-success-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-success}"
+      },
+      "feedback-validating-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "feedback-warning-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-warning}"
+      }
+    }
+  }
+}

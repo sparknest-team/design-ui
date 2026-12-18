@@ -1,0 +1,33 @@
+{
+  "comp": {
+    "loading-bar": {
+      "color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "error-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-danger}"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "3px"
+      },
+      "transition-duration": {
+        "$type": "duration",
+        "$value": "250ms"
+      },
+      "transition-timing-function": {
+        "$type": "cubicBezier",
+        "$value": "ease"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

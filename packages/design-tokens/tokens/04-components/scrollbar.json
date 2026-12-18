@@ -1,0 +1,45 @@
+{
+  "comp": {
+    "scrollbar": {
+      "thumb-bar-bg-color": {
+        "$type": "color",
+        "$value": "{sys.color-border-subtle}"
+      },
+      "thumb-bar-bg-color-hover": {
+        "$type": "color",
+        "$value": "{sys.color-border-default}"
+      },
+      "thumb-bar-border-radius": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "thumb-bar-size": {
+        "$type": "dimension",
+        "$value": "9px"
+      },
+      "track-bg-color": {
+        "$type": "color",
+        "$value": "{sys.color-surface-muted}"
+      },
+      "track-border-color": {
+        "$type": "color",
+        "$value": "{sys.color-border-subtle}"
+      },
+      "track-border-size": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "track-size": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}

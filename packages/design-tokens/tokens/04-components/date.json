@@ -1,0 +1,306 @@
+{
+  "comp": {
+    "date": {
+      "date-calendar-disabled-opacity": {
+        "$type": "number",
+        "$value": "0.4"
+      },
+      "date-calendar-line-height": {
+        "$type": "dimension",
+        "$value": "60px"
+      },
+      "date-calendar-month-height": {
+        "$type": "dimension",
+        "$value": "320px"
+      },
+      "date-calendar-row-height": {
+        "$type": "dimension",
+        "$value": "38px"
+      },
+      "date-calendar-scroll-height": {
+        "$type": "dimension",
+        "$value": "320px"
+      },
+      "date-calendar-selected-background": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "date-calendar-selected-color": {
+        "$type": "color",
+        "$value": "var(--mp-button-solid-text-color)"
+      },
+      "date-calendar-today-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "date-input-trigger-outline-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "date-input-trigger-outline-offset": {
+        "$type": "dimension",
+        "$value": "{sys.space-1}"
+      },
+      "date-input-trigger-outline-width": {
+        "$type": "dimension",
+        "$value": "{sys.space-1}"
+      },
+      "date-input-trigger-padding": {
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "date-picker-actions-padding": {
+        "$type": "dimension",
+        "$value": "0 8px 12px 8px"
+      },
+      "date-picker-body-background-color": {
+        "$type": "color",
+        "$value": "#fff"
+      },
+      "date-picker-body-height": {
+        "$type": "dimension",
+        "$value": "280px"
+      },
+      "date-picker-body-padding": {
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "date-picker-border-radius": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "date-picker-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-md)"
+      },
+      "date-picker-header-arrow-filter": {
+        "$type": "other",
+        "$value": "opacity(0.54)"
+      },
+      "date-picker-header-color": {
+        "$type": "color",
+        "$value": "#555"
+      },
+      "date-picker-header-padding": {
+        "$type": "dimension",
+        "$value": "4px 16px"
+      },
+      "date-picker-main-color": {
+        "$type": "color",
+        "$value": "rgba(0, 0, 0, 0.87)"
+      },
+      "date-picker-min-width": {
+        "$type": "dimension",
+        "$value": "290px"
+      },
+      "date-picker-panel-background": {
+        "$type": "color",
+        "$value": "{sys.color-surface-overlay}"
+      },
+      "date-picker-panel-border": {
+        "$type": "color",
+        "$value": "{ref.color-border-2}"
+      },
+      "date-picker-panel-date-width": {
+        "$type": "dimension",
+        "$value": "265px"
+      },
+      "date-picker-panel-preferred-width": {
+        "$type": "dimension",
+        "$value": "{comp.date.date-picker-popover-width}"
+      },
+      "date-picker-panel-radius": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "date-picker-popover-gap": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "date-picker-popover-max-height": {
+        "$type": "dimension",
+        "$value": "calc(100dvh - {comp.date.date-picker-popover-gap})"
+      },
+      "date-picker-popover-width": {
+        "$type": "dimension",
+        "$value": "calc({comp.date.date-picker-panel-date-width} + 2px)"
+      },
+      "date-picker-range-background": {
+        "$type": "color",
+        "$value": "{sys.color-state-selected}"
+      },
+      "date-picker-range-disabled-background": {
+        "$type": "color",
+        "$value": "{ref.color-fill-1}"
+      },
+      "date-picker-range-preview-background": {
+        "$type": "color",
+        "$value": "{ref.color-fill-2}"
+      },
+      "date-picker-range-preview-outline": {
+        "$type": "other",
+        "$value": "1px dashed {sys.color-action-primary}"
+      },
+      "date-picker-title-background": {
+        "$type": "color",
+        "$value": "{comp.date.date-picker-body-background-color}"
+      },
+      "date-picker-title-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "date-picker-title-date-font-size": {
+        "$type": "dimension",
+        "$value": "34px"
+      },
+      "date-picker-title-date-font-weight": {
+        "$type": "fontWeight",
+        "$value": "500"
+      },
+      "date-picker-title-date-height": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "date-picker-title-date-justify-content": {
+        "$type": "color",
+        "$value": "normal"
+      },
+      "date-picker-title-date-range-font-size": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "date-picker-title-height": {
+        "$type": "dimension",
+        "$value": "105px"
+      },
+      "date-picker-title-hint-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-3}"
+      },
+      "date-picker-title-hint-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-md)"
+      },
+      "date-picker-title-padding": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "date-picker-title-year-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-md)"
+      },
+      "date-picker-title-year-font-weight": {
+        "$type": "fontWeight",
+        "$value": "500"
+      },
+      "date-picker-title-year-margin-bottom": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "date-picker-title-year-min-height": {
+        "$type": "dimension",
+        "$value": "21px"
+      },
+      "date-picker-wheel-font-size": {
+        "$type": "dimension",
+        "$value": "5cqi"
+      },
+      "date-title-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-title-font-size, 16px)"
+      },
+      "date-title-text-color": {
+        "$type": "color",
+        "$value": "var(--mp-picker-title-text-color, #555)"
+      },
+      "date-toolbar-height": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-toolbar-height, 44px)"
+      },
+      "date-toolbar-padding": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-toolbar-padding, 0 4px)"
+      },
+      "day-picker-content-item-button-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-sm)"
+      },
+      "day-picker-content-item-button-height": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "day-picker-content-item-button-width": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "day-picker-content-item-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-sm)"
+      },
+      "day-picker-content-item-min-height": {
+        "$type": "dimension",
+        "$value": "21px"
+      },
+      "day-picker-content-item-padding": {
+        "$type": "dimension",
+        "$value": "2px 0"
+      },
+      "day-picker-content-item-width": {
+        "$type": "dimension",
+        "$value": "14.28%"
+      },
+      "day-picker-head-item-color": {
+        "$type": "color",
+        "$value": "rgba(0, 0, 0, 0.38)"
+      },
+      "day-picker-head-item-font-weight": {
+        "$type": "fontWeight",
+        "$value": "600"
+      },
+      "day-picker-head-item-padding": {
+        "$type": "dimension",
+        "$value": "8px 0"
+      },
+      "month-picker-item-button-max-width": {
+        "$type": "dimension",
+        "$value": "140px"
+      },
+      "month-picker-item-height": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "month-picker-item-width": {
+        "$type": "dimension",
+        "$value": "33%"
+      },
+      "month-picker-padding": {
+        "$type": "dimension",
+        "$value": "0 12px"
+      },
+      "year-picker-item-button-max-width": {
+        "$type": "dimension",
+        "$value": "140px"
+      },
+      "year-picker-item-height": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "year-picker-item-width": {
+        "$type": "dimension",
+        "$value": "33%"
+      },
+      "year-picker-padding": {
+        "$type": "dimension",
+        "$value": "0 12px"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ],
+          "namespace": ""
+        }
+      }
+    }
+  }
+}

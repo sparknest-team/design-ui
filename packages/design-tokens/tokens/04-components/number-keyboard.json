@@ -1,0 +1,93 @@
+{
+  "comp": {
+    "number-keyboard": {
+      "background": {
+        "$type": "color",
+        "$value": "{ref.color-bg-1}"
+      },
+      "close-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "close-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-lg, 16px)"
+      },
+      "delete-icon-size": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "header-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-3}"
+      },
+      "header-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-md, 14px)"
+      },
+      "header-height": {
+        "$type": "dimension",
+        "$value": "34px"
+      },
+      "key-active-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "key-background": {
+        "$type": "color",
+        "$value": "{ref.color-fill-3}"
+      },
+      "key-border-color": {
+        "$type": "color",
+        "$value": "transparent"
+      },
+      "key-border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.radius-sm}"
+      },
+      "key-border-width": {
+        "$type": "dimension",
+        "$value": "{sys.border-width}"
+      },
+      "key-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "key-font-size": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "key-gap": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "key-height": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "sidebar-width": {
+        "$type": "dimension",
+        "$value": "25%"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  },
+  "internal": {
+    "number-keyboard": {
+      "key-border-radius": {
+        "$type": "dimension",
+        "$value": "{comp.number-keyboard.key-border-radius}"
+      }
+    }
+  }
+}

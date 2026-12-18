@@ -1,0 +1,64 @@
+{
+  "comp": {
+    "back-top": {
+      "background": {
+        "$type": "color",
+        "$value": "{sys.color-surface-raised}"
+      },
+      "bottom": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "button-border-radius": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "button-size": {
+        "$type": "dimension",
+        "$value": "{sys.control-touch-target}"
+      },
+      "focus-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "focus-offset": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "focus-width": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "hover-background": {
+        "$type": "color",
+        "$value": "{sys.color-state-hover}"
+      },
+      "icon-size": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "right": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "z-index": {
+        "$type": "number",
+        "$value": "var(--c-z-index-local-sticky)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-z-index-local-sticky)",
+            "maple": "var(--mp-z-index-local-sticky)"
+          }
+        }
+      }
+    }
+  }
+}

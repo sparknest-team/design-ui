@@ -1,0 +1,25 @@
+{
+  "comp": {
+    "filter-form": {
+      "action-offset": {
+        "$type": "dimension",
+        "$value": "calc(1em * var(--c-form-line-height) + var(--c-form-vertical-label-margin-bottom))"
+      },
+      "actions-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "item-margin-bottom": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}

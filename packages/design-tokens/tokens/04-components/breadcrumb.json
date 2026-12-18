@@ -1,0 +1,214 @@
+{
+  "comp": {
+    "breadcrumb": {
+      "bg": {
+        "$type": "color",
+        "$value": "transparent"
+      },
+      "bg-hover": {
+        "$type": "other",
+        "$value": "{ref.color-fill-2}"
+      },
+      "dropdown-icon": {
+        "$type": "color",
+        "$value": "{ref.color-text-2}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{ref.color-text-2}",
+            "maple": "{comp.breadcrumb.item-inactive-color}"
+          }
+        }
+      },
+      "font-weight-active": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-regular}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-weight-regular}",
+            "maple": "400"
+          }
+        }
+      },
+      "icon-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-3}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{ref.color-text-3}",
+            "maple": "{comp.breadcrumb.item-inactive-color}"
+          }
+        }
+      },
+      "item-active-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "maple"
+            ]
+          }
+        }
+      },
+      "item-inactive-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-2}",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "maple"
+            ]
+          }
+        }
+      },
+      "item-separator-font-size": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "maple"
+            ]
+          }
+        }
+      },
+      "item-separator-margin": {
+        "$type": "dimension",
+        "$value": "0 {comp.breadcrumb.margin-separator-horizontal}",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "maple"
+            ]
+          }
+        }
+      },
+      "link-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.color-content-brand}",
+            "maple": "{comp.breadcrumb.item-active-color}"
+          }
+        }
+      },
+      "link-text-color-hover": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "margin-dropdown-icon-left": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-2}",
+            "maple": "4px"
+          }
+        }
+      },
+      "margin-separator-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-2}",
+            "maple": "4px"
+          }
+        }
+      },
+      "padding-text-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-4}",
+            "maple": "8px"
+          }
+        }
+      },
+      "separator-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-4}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{ref.color-text-4}",
+            "maple": "{comp.breadcrumb.item-inactive-color}"
+          }
+        }
+      },
+      "separator-font-size": {
+        "$type": "dimension",
+        "$value": "inherit",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "inherit",
+            "maple": "{comp.breadcrumb.item-separator-font-size}"
+          }
+        }
+      },
+      "separator-margin": {
+        "$type": "dimension",
+        "$value": "0 {comp.breadcrumb.margin-separator-horizontal}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "0 {comp.breadcrumb.margin-separator-horizontal}",
+            "maple": "{comp.breadcrumb.item-separator-margin}"
+          }
+        }
+      },
+      "size-dropdown-icon": {
+        "$type": "color",
+        "$value": "var(--c-size-3)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-size-3)",
+            "maple": "12px"
+          }
+        }
+      },
+      "size-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-size-md}",
+            "maple": "14px"
+          }
+        }
+      },
+      "size-text-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-6)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-size-6)",
+            "maple": "24px"
+          }
+        }
+      },
+      "text-border-radius-hover": {
+        "$type": "dimension",
+        "$value": "{sys.radius-sm}"
+      },
+      "text-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-2}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{ref.color-text-2}",
+            "maple": "{comp.breadcrumb.item-inactive-color}"
+          }
+        }
+      },
+      "text-color-active": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "touch-target-size": {
+        "$type": "dimension",
+        "$value": "44px"
+      }
+    }
+  }
+}

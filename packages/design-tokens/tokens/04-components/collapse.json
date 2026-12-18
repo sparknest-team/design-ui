@@ -1,0 +1,236 @@
+{
+  "comp": {
+    "collapse": {
+      "border-color": {
+        "$type": "color",
+        "$value": "{sys.surface-card-border-color}"
+      },
+      "border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.surface-card-radius}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{sys.surface-card-border-width}"
+      },
+      "content-bg": {
+        "$type": "color",
+        "$value": "{sys.color-surface-muted}"
+      },
+      "content-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-size-md}",
+            "maple": "var(--mp-font-size-md)"
+          }
+        }
+      },
+      "content-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-4}",
+            "maple": "10px"
+          }
+        }
+      },
+      "content-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "content-text-color-disabled": {
+        "$type": "color",
+        "$value": "{sys.color-content-disabled}"
+      },
+      "expand-icon": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "expand-icon-active-transform": {
+        "$type": "other",
+        "$value": "rotate(90deg)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "rotate(90deg)",
+            "maple": "rotate(-180deg)"
+          }
+        }
+      },
+      "expand-icon-right-active-transform": {
+        "$type": "dimension",
+        "$value": "rotate(-90deg)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "rotate(-90deg)",
+            "maple": "rotate(-180deg)"
+          }
+        }
+      },
+      "expand-icon-right-transform": {
+        "$type": "dimension",
+        "$value": "rotate(0deg)"
+      },
+      "expand-icon-size": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "14px",
+            "maple": "16px"
+          }
+        }
+      },
+      "expand-icon-spacing-text": {
+        "$type": "dimension",
+        "$value": "5px",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "5px",
+            "maple": "8px"
+          }
+        }
+      },
+      "expand-icon-transform": {
+        "$type": "other",
+        "$value": "rotate(0deg)"
+      },
+      "focus-color": {
+        "$type": "color",
+        "$value": "currentColor"
+      },
+      "focus-offset": {
+        "$type": "dimension",
+        "$value": "-2px"
+      },
+      "focus-width": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "item-border-color": {
+        "$type": "color",
+        "$value": "{sys.color-border-default}"
+      },
+      "item-border-width": {
+        "$type": "dimension",
+        "$value": "{sys.border-width}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.border-width}",
+            "maple": "1px"
+          }
+        }
+      },
+      "item-margin-top": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-4}",
+            "maple": "16px"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "1.5715",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "1.5715",
+            "maple": "1.5"
+          }
+        }
+      },
+      "motion-duration": {
+        "$type": "duration",
+        "$value": "{sys.motion-duration-standard}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.motion-duration-standard}",
+            "maple": "0.25s"
+          }
+        }
+      },
+      "motion-easing": {
+        "$type": "cubicBezier",
+        "$value": "var(--c-transition-timing-function-standard)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-transition-timing-function-standard)",
+            "maple": "ease"
+          }
+        }
+      },
+      "title-bg": {
+        "$type": "color",
+        "$value": "{sys.color-surface-default}"
+      },
+      "title-bg-active": {
+        "$type": "color",
+        "$value": "{sys.color-surface-default}"
+      },
+      "title-bg-disabled": {
+        "$type": "color",
+        "$value": "{sys.color-surface-default}"
+      },
+      "title-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-size-md}",
+            "maple": "var(--mp-font-size-lg)"
+          }
+        }
+      },
+      "title-font-weight-active": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-weight-medium}",
+            "maple": "500"
+          }
+        }
+      },
+      "title-line-height": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "title-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "13px",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "13px",
+            "maple": "12px"
+          }
+        }
+      },
+      "title-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-4}",
+            "maple": "10px"
+          }
+        }
+      },
+      "title-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "title-text-color-disabled": {
+        "$type": "color",
+        "$value": "{sys.color-content-disabled}"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "{sys.surface-card-shadow}"
+      }
+    }
+  }
+}

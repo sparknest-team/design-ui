@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": 1,
+  "description": "Anatomical archetypes governing which visual customization slots each component family must expose (and which structural primitives must omit box tokens).",
+  "archetypes": {
+    "control": {
+      "description": "Interactive rectangular/capsule controls aligned on a shared density grid.",
+      "requiredSlots": ["radius", "border-color", "border-width", "background", "text-color"],
+      "components": [
+        "button",
+        "split-button",
+        "field-decorator",
+        "input",
+        "textarea",
+        "input-number",
+        "input-tag",
+        "search",
+        "select",
+        "auto-complete",
+        "cascader",
+        "tree-select",
+        "people-select",
+        "verification-code",
+        "pagination",
+        "color-picker"
+      ]
+    },
+    "toggle": {
+      "description": "Checkable, switchable, or draggable micro-controls.",
+      "requiredSlots": ["border-color", "border-width", "background", "checked-color"],
+      "components": [
+        "checkbox",
+        "radio",
+        "switch",
+        "slider"
+      ]
+    },
+    "surface": {
+      "description": "Static or expandable surface containers.",
+      "requiredSlots": ["background", "radius", "border-color", "border-width", "shadow"],
+      "components": [
+        "card",
+        "paper",
+        "section",
+        "collapse",
+        "table",
+        "list",
+        "descriptions"
+      ]
+    },
+    "popup": {
+      "description": "Floating overlays, menus, sheets, and modal panels.",
+      "requiredSlots": ["background", "radius", "border-color", "border-width", "shadow", "backdrop-filter"],
+      "components": [
+        "dialog",
+        "drawer",
+        "popup",
+        "popover",
+        "popconfirm",
+        "tooltip",
+        "menu",
+        "action-sheet",
+        "floating-panel",
+        "message",
+        "notification"
+      ]
+    },
+    "indicator": {
+      "description": "Status pills, banners, media frames, and progress indicators.",
+      "requiredSlots": ["background", "text-color"],
+      "components": [
+        "alert",
+        "notice-bar",
+        "tag",
+        "badge",
+        "avatar",
+        "image",
+        "progress",
+        "progress-group",
+        "steps",
+        "timeline",
+        "skeleton",
+        "carousel",
+        "upload",
+        "tabs",
+        "tab-bar",
+        "nav-menu",
+        "back-top",
+        "fab",
+        "result",
+        "calendar",
+        "date",
+        "date-range",
+        "time",
+        "time-range",
+        "picker",
+        "number-keyboard",
+        "signature",
+        "transfer",
+        "tree",
+        "scheduler",
+        "map"
+      ]
+    },
+    "flow": {
+      "description": "Typographic, layout, spacing, or line primitives that naturally have no outer box border or corner radius.",
+      "forbiddenBoxSlots": ["box-shadow"],
+      "components": [
+        "divider",
+        "space",
+        "row",
+        "col",
+        "grid",
+        "typography",
+        "link",
+        "breadcrumb",
+        "anchor",
+        "empty",
+        "statistic",
+        "count-to",
+        "countdown",
+        "ellipsis",
+        "icon",
+        "loading",
+        "loading-bar",
+        "infinite-scroll",
+        "pull-refresh",
+        "overlay",
+        "ripple",
+        "hover",
+        "watermark",
+        "affix",
+        "safe-area",
+        "split",
+        "resize-box",
+        "scrollbar",
+        "form",
+        "filter-form",
+        "page-header",
+        "cell",
+        "swipe-cell"
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "comp": {
+    "drawer": {
+      "bg": {
+        "$type": "other",
+        "$value": "{sys.color-surface-raised}"
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "{sys.color-border-default}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{sys.popup-border-width}"
+      },
+      "close-btn-margin-left": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "close-icon-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-size-3)"
+      },
+      "content-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "content-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "footer-button-margin-left": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "footer-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "header-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-font-size-title-1)"
+      },
+      "header-font-weight": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}"
+      },
+      "header-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-12)"
+      },
+      "header-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "var(--c-line-height)"
+      },
+      "overlay-bg": {
+        "$type": "color",
+        "$value": "{sys.color-scrim}"
+      },
+      "padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "transition-duration": {
+        "$type": "duration",
+        "$value": "{sys.motion-duration-slow}"
+      },
+      "transition-timing-function": {
+        "$type": "cubicBezier",
+        "$value": "var(--c-transition-timing-function-standard)"
+      },
+      "z-index": {
+        "$type": "number",
+        "$value": "var(--c-z-index-drawer)"
+      },
+      "border-radius": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "{sys.shadow-lg}"
+      },
+      "backdrop-filter": {
+        "$type": "other",
+        "$value": "{sys.backdrop-filter-popup}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}

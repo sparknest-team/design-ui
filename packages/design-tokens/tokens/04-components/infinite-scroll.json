@@ -1,0 +1,36 @@
+{
+  "comp": {
+    "infinite-scroll": {
+      "error-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-danger}"
+      },
+      "loading-gap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "status-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-3}"
+      },
+      "status-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-font-size-md)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-font-size-md)",
+            "maple": "var(--mp-font-size-md)"
+          }
+        }
+      },
+      "status-min-height": {
+        "$type": "dimension",
+        "$value": "50px"
+      },
+      "status-padding": {
+        "$type": "dimension",
+        "$value": "12px 0"
+      }
+    }
+  }
+}

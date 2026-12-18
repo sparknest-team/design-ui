@@ -1,0 +1,37 @@
+{
+  "comp": {
+    "tree-select": {
+      "highlight-font-weight": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}"
+      },
+      "option-active-background": {
+        "$type": "color",
+        "$value": "{ref.color-fill-2}"
+      },
+      "option-radius": {
+        "$type": "dimension",
+        "$value": "var(--c-select-popup-option-border-radius)"
+      },
+      "popup-padding-left": {
+        "$type": "dimension",
+        "$value": "var(--c-select-popup-padding-horizontal)"
+      },
+      "popup-padding-right": {
+        "$type": "dimension",
+        "$value": "var(--c-select-popup-padding-horizontal)"
+      },
+      "popup-padding-vertical": {
+        "$type": "dimension",
+        "$value": "var(--c-select-popup-padding-vertical)"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}

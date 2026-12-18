@@ -1,0 +1,100 @@
+{
+  "comp": {
+    "page-header": {
+      "back-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-2}"
+      },
+      "back-hover-bg": {
+        "$type": "color",
+        "$value": "{sys.color-state-hover}"
+      },
+      "back-hover-size": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "back-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-size-md}",
+            "maple": "22px"
+          }
+        }
+      },
+      "content-margin-top": {
+        "$type": "dimension",
+        "$value": "{sys.space-7}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-7}",
+            "maple": "16px"
+          }
+        }
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-size-md}",
+            "maple": "var(--mp-font-size-md)"
+          }
+        }
+      },
+      "footer-margin-top": {
+        "$type": "dimension",
+        "$value": "{sys.space-7}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-7}",
+            "maple": "16px"
+          }
+        }
+      },
+      "item-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-5}",
+            "maple": "12px"
+          }
+        }
+      },
+      "row-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-5}",
+            "maple": "12px"
+          }
+        }
+      },
+      "subtitle-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-3}"
+      },
+      "title-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "title-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-font-size-title-2)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-font-size-title-2)",
+            "maple": "var(--mp-font-size-lg)"
+          }
+        }
+      },
+      "title-font-weight": {
+        "$type": "fontWeight",
+        "$value": "600"
+      }
+    }
+  }
+}

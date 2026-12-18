@@ -1,0 +1,114 @@
+{
+  "comp": {
+    "empty": {
+      "description-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-tertiary}"
+      },
+      "description-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-size-md}",
+            "maple": "14px"
+          }
+        }
+      },
+      "description-line-height": {
+        "$type": "number",
+        "$value": "var(--c-line-height)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-line-height)",
+            "maple": "1.5"
+          }
+        }
+      },
+      "extra-margin-top": {
+        "$type": "dimension",
+        "$value": "var(--c-spacing-5)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-spacing-5)",
+            "maple": "20px"
+          }
+        }
+      },
+      "icon-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-decorative}"
+      },
+      "image-margin-bottom": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-2}",
+            "maple": "4px"
+          }
+        }
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "var(--c-spacing-5) 0",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-spacing-5) 0",
+            "maple": "20px"
+          }
+        }
+      },
+      "size-lg": {
+        "$type": "dimension",
+        "$value": "var(--c-size-35)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-size-35)",
+            "maple": "140px"
+          }
+        }
+      },
+      "size-md": {
+        "$type": "dimension",
+        "$value": "var(--c-size-25)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-size-25)",
+            "maple": "120px"
+          }
+        }
+      },
+      "size-sm": {
+        "$type": "dimension",
+        "$value": "var(--c-size-20)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-size-20)",
+            "maple": "100px"
+          }
+        }
+      },
+      "size-xl": {
+        "$type": "dimension",
+        "$value": "var(--c-size-45)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-size-45)",
+            "maple": "160px"
+          }
+        }
+      },
+      "size-xs": {
+        "$type": "dimension",
+        "$value": "var(--c-size-15)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-size-15)",
+            "maple": "80px"
+          }
+        }
+      }
+    }
+  }
+}
