@@ -1,0 +1,81 @@
+{
+  "comp": {
+    "time": {
+      "panel-actions-padding": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "panel-background": {
+        "$type": "color",
+        "$value": "{sys.color-surface-overlay}"
+      },
+      "panel-border": {
+        "$type": "color",
+        "$value": "{ref.color-border-2}"
+      },
+      "panel-radius": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "picker-actions-padding": {
+        "$type": "dimension",
+        "$value": "0 8px 12px 8px"
+      },
+      "picker-body-background": {
+        "$type": "color",
+        "$value": "#fff"
+      },
+      "picker-border-radius": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "picker-column-label-height": {
+        "$type": "dimension",
+        "$value": "var(--mp-internal-temporal-panel-column-label-height)"
+      },
+      "picker-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-md)"
+      },
+      "picker-min-width": {
+        "$type": "dimension",
+        "$value": "290px"
+      },
+      "popover-gap": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "popover-max-height": {
+        "$type": "dimension",
+        "$value": "calc(100dvh - {comp.time.popover-gap})"
+      },
+      "popover-width": {
+        "$type": "dimension",
+        "$value": "320px"
+      },
+      "title-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-title-font-size, 16px)"
+      },
+      "title-text-color": {
+        "$type": "color",
+        "$value": "var(--mp-picker-title-text-color, #555)"
+      },
+      "toolbar-height": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-toolbar-height, 44px)"
+      },
+      "toolbar-padding": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-toolbar-padding, 0 4px)"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "comp": {
+    "popup": {
+      "content-background-color": {
+        "$type": "color",
+        "$value": "{sys.color-surface-raised}"
+      },
+      "content-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "overlay-background-color": {
+        "$type": "color",
+        "$value": "{sys.color-scrim}"
+      },
+      "transition-duration": {
+        "$type": "duration",
+        "$value": "250ms"
+      },
+      "transition-timing-function": {
+        "$type": "cubicBezier",
+        "$value": "ease"
+      },
+      "border-radius": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "transparent"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{sys.popup-border-width}"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "none"
+      },
+      "backdrop-filter": {
+        "$type": "other",
+        "$value": "{sys.backdrop-filter-popup}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

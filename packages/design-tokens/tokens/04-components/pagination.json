@@ -1,0 +1,126 @@
+{
+  "comp": {
+    "pagination": {
+      "active-background": {
+        "$type": "color",
+        "$value": "{sys.color-state-selected}"
+      },
+      "active-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-accent}"
+      },
+      "disabled-background": {
+        "$type": "color",
+        "$value": "{ref.color-fill-1}"
+      },
+      "disabled-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-4}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{ref.color-text-4}",
+            "maple": "{ref.color-text-disabled}"
+          }
+        }
+      },
+      "focus-color": {
+        "$type": "color",
+        "$value": "{sys.color-accent}"
+      },
+      "focus-offset": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "focus-space": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "4px",
+            "maple": "3px"
+          }
+        }
+      },
+      "focus-width": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "hover-background": {
+        "$type": "color",
+        "$value": "{ref.color-fill-1}"
+      },
+      "icon-size": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "input-width": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "item-background": {
+        "$type": "color",
+        "$value": "transparent"
+      },
+      "item-border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.control-radius}"
+      },
+      "item-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}"
+      },
+      "item-padding": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "select-width": {
+        "$type": "dimension",
+        "$value": "max-content"
+      },
+      "size-lg": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "size-md": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "size-sm": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "size-xl": {
+        "$type": "dimension",
+        "$value": "52px"
+      },
+      "size-xs": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "text-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "touch-size": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "item-border-width": {
+        "$type": "dimension",
+        "$value": "{sys.control-border-width}"
+      },
+      "item-border-color": {
+        "$type": "color",
+        "$value": "transparent"
+      }
+    }
+  }
+}

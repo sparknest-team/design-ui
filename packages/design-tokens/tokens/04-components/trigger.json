@@ -1,0 +1,26 @@
+{
+  "comp": {
+    "trigger": {
+      "arrow-background": {
+        "$type": "color",
+        "$value": "{sys.color-surface-overlay}"
+      },
+      "arrow-radius": {
+        "$type": "dimension",
+        "$value": "{sys.radius-sm}"
+      },
+      "arrow-size": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "transition-duration": {
+        "$type": "duration",
+        "$value": "{sys.motion-duration-fast}"
+      },
+      "transition-easing": {
+        "$type": "cubicBezier",
+        "$value": "{sys.motion-easing-standard}"
+      }
+    }
+  }
+}

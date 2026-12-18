@@ -1,0 +1,29 @@
+{
+  "comp": {
+    "safe-area": {
+      "bottom": {
+        "$type": "dimension",
+        "$value": "env(safe-area-inset-bottom, 0px)"
+      },
+      "left": {
+        "$type": "dimension",
+        "$value": "env(safe-area-inset-left, 0px)"
+      },
+      "right": {
+        "$type": "dimension",
+        "$value": "env(safe-area-inset-right, 0px)"
+      },
+      "top": {
+        "$type": "dimension",
+        "$value": "env(safe-area-inset-top, 0px)"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "comp": {
+    "popconfirm": {
+      "border-color": {
+        "$type": "color",
+        "$value": "var(--c-color-neutral-3)"
+      },
+      "border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.popup-radius}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{sys.popup-border-width}"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "{sys.popup-shadow}"
+      },
+      "button-margin-left": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "content-bg": {
+        "$type": "color",
+        "$value": "{sys.color-surface-overlay}"
+      },
+      "content-text-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-2}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "icon-margin-right": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "var(--c-line-height)"
+      },
+      "padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "status-danger-title-icon-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-danger}"
+      },
+      "status-info-title-icon-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-info}"
+      },
+      "status-success-title-icon-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-success}"
+      },
+      "title-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "title-icon-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-warning}"
+      },
+      "title-icon-size": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "title-margin-bottom": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "title-text-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "backdrop-filter": {
+        "$type": "other",
+        "$value": "{sys.backdrop-filter-popup}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}

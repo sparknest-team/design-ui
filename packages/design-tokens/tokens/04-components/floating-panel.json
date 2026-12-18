@@ -1,0 +1,69 @@
+{
+  "comp": {
+    "floating-panel": {
+      "background": {
+        "$type": "color",
+        "$value": "{sys.color-surface-overlay}"
+      },
+      "border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.radius-lg}"
+      },
+      "border-top": {
+        "$type": "dimension",
+        "$value": "none"
+      },
+      "header-height": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "toolbar-background": {
+        "$type": "color",
+        "$value": "#ddd"
+      },
+      "toolbar-border-radius": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "toolbar-height": {
+        "$type": "dimension",
+        "$value": "3px"
+      },
+      "toolbar-width": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "transition-timing-function": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.18, 0.89, 0.32, 1.28)"
+      },
+      "z-index": {
+        "$type": "number",
+        "$value": "999"
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "{sys.popup-border-color}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{sys.popup-border-width}"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "{sys.shadow-lg}"
+      },
+      "backdrop-filter": {
+        "$type": "other",
+        "$value": "{sys.backdrop-filter-popup}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

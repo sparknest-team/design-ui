@@ -1,0 +1,20 @@
+{
+  "comp": {
+    "count-to": {
+      "text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "text-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-font-size-lg)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "var(--c-font-size-lg)",
+            "maple": "var(--mp-font-size-lg)"
+          }
+        }
+      }
+    }
+  }
+}

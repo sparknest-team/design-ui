@@ -1,0 +1,101 @@
+{
+  "comp": {
+    "tab-bar": {
+      "background-color": {
+        "$type": "color",
+        "$value": "{ref.color-bg-2}"
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "{ref.color-border-2}"
+      },
+      "fab-border-radius": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "fab-offset": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "50px"
+      },
+      "item-active-background-color": {
+        "$type": "color",
+        "$value": "transparent"
+      },
+      "item-active-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "item-focus-color": {
+        "$type": "color",
+        "$value": "currentColor"
+      },
+      "item-focus-offset": {
+        "$type": "dimension",
+        "$value": "-2px"
+      },
+      "item-focus-width": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "item-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-sm)"
+      },
+      "item-icon-margin-bottom": {
+        "$type": "dimension",
+        "$value": "5px"
+      },
+      "item-icon-size": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "item-inactive-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-2}"
+      },
+      "item-line-height": {
+        "$type": "number",
+        "$value": "1"
+      },
+      "item-variant-active-background-color": {
+        "$type": "color",
+        "$value": "color-mix( in srgb, {sys.color-action-primary} 14%, {comp.tab-bar.background-color} )"
+      },
+      "item-variant-active-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "item-variant-icon-container-border-radius": {
+        "$type": "dimension",
+        "$value": "100px"
+      },
+      "item-variant-icon-container-height": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "item-variant-icon-container-max-width": {
+        "$type": "dimension",
+        "$value": "58px"
+      },
+      "variant-height": {
+        "$type": "dimension",
+        "$value": "66px"
+      },
+      "z-index": {
+        "$type": "number",
+        "$value": "1"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

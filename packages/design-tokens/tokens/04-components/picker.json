@@ -1,0 +1,85 @@
+{
+  "comp": {
+    "picker": {
+      "background": {
+        "$type": "color",
+        "$value": "var(--mp-color-body)"
+      },
+      "mask-background-image": {
+        "$type": "color",
+        "$value": "linear-gradient( 180deg, color-mix(in srgb, {comp.picker.background} 90%, transparent), color-mix(in srgb, {comp.picker.background} 40%, transparent) ), linear-gradient( 0deg, color-mix(in srgb, {comp.picker.background} 90%, transparent), color-mix(in srgb, {comp.picker.background} 40%, transparent) )"
+      },
+      "option-active-text-color": {
+        "$type": "color",
+        "$value": "{comp.picker.option-text-color}"
+      },
+      "option-check-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "option-check-right": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "option-check-size": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "option-disabled-opacity": {
+        "$type": "number",
+        "$value": "0.5"
+      },
+      "option-disabled-text-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-disabled}"
+      },
+      "option-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-lg)"
+      },
+      "option-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "option-text-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "picked-border": {
+        "$type": "color",
+        "$value": "1px solid {ref.color-border-2}"
+      },
+      "scroll-easing": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.23, 1, 0.68, 1)"
+      },
+      "title-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-lg)"
+      },
+      "title-text-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "toolbar-height": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "toolbar-padding": {
+        "$type": "dimension",
+        "$value": "0 4px"
+      },
+      "transition-duration": {
+        "$type": "duration",
+        "$value": "250ms"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

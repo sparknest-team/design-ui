@@ -1,0 +1,349 @@
+{
+  "comp": {
+    "calendar": {
+      "bg-cell-disabled": {
+        "$type": "other",
+        "$value": "{ref.color-fill-1}"
+      },
+      "bg-cell-hover-in-range": {
+        "$type": "other",
+        "$value": "{sys.color-state-selected}"
+      },
+      "bg-cell-hover-range-boundary": {
+        "$type": "other",
+        "$value": "var(--c-color-primary-light-2)"
+      },
+      "bg-cell-in-range": {
+        "$type": "other",
+        "$value": "{sys.color-state-selected}"
+      },
+      "bg-cell-range-boundary": {
+        "$type": "other",
+        "$value": "{ref.primary-6}"
+      },
+      "bg-circle-selected": {
+        "$type": "other",
+        "$value": "{ref.primary-6}"
+      },
+      "bg-switch-icon": {
+        "$type": "color",
+        "$value": "{ref.color-bg-5}"
+      },
+      "bg-switch-icon-hover": {
+        "$type": "other",
+        "$value": "{ref.color-fill-3}"
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "var(--c-color-neutral-3)"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "var(--c-color-primary-light-3)"
+      },
+      "cell-text-in-view": {
+        "$type": "other",
+        "$value": "{ref.color-text-1}"
+      },
+      "cell-text-not-in-view": {
+        "$type": "other",
+        "$value": "{ref.color-text-4}"
+      },
+      "cell-text-selected": {
+        "$type": "other",
+        "$value": "{ref.color-white}"
+      },
+      "cell-today-border-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "date-circle-border-radius": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "date-circle-size": {
+        "$type": "dimension",
+        "$value": "var(--c-size-7)"
+      },
+      "date-content-height": {
+        "$type": "dimension",
+        "$value": "70px"
+      },
+      "date-padding": {
+        "$type": "dimension",
+        "$value": "var(--c-spacing-5)"
+      },
+      "date-value-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-font-size-title-1)"
+      },
+      "date-value-font-weight": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}"
+      },
+      "header-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-7)"
+      },
+      "header-icon-border-radius": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "header-icon-box-shadow": {
+        "$type": "shadow",
+        "$value": "0 0 0 {sys.space-1} {comp.calendar.box-shadow}"
+      },
+      "header-icon-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-xs}"
+      },
+      "header-icon-margin": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "header-icon-size": {
+        "$type": "dimension",
+        "$value": "var(--c-size-7)"
+      },
+      "header-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-8}"
+      },
+      "header-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-8}"
+      },
+      "header-value-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-font-size-title-2)"
+      },
+      "header-value-font-weight": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}"
+      },
+      "header-value-month-margin": {
+        "$type": "dimension",
+        "$value": "var(--c-spacing-10)"
+      },
+      "header-value-month-width": {
+        "$type": "dimension",
+        "$value": "var(--c-size-19)"
+      },
+      "header-value-year-margin": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "header-value-year-width": {
+        "$type": "dimension",
+        "$value": "var(--c-size-25)"
+      },
+      "mode-year-body-padding": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "mode-year-min-width": {
+        "$type": "dimension",
+        "$value": "820px"
+      },
+      "month-cell-date-circle-size": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "month-cell-date-padding": {
+        "$type": "dimension",
+        "$value": "{sys.space-1}"
+      },
+      "month-cell-date-value-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "month-cell-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-xs}"
+      },
+      "month-cell-week-list-item-padding": {
+        "$type": "dimension",
+        "$value": "{sys.space-3}"
+      },
+      "month-row-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-25)"
+      },
+      "month-title-font-size": {
+        "$type": "dimension",
+        "$value": "var(--c-font-size-title-1)"
+      },
+      "month-title-font-weight": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}"
+      },
+      "month-title-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-3}"
+      },
+      "month-title-padding-vertical": {
+        "$type": "dimension",
+        "$value": "var(--c-spacing-5)"
+      },
+      "month-with-days-row-height": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "panel-bg-cell-hover": {
+        "$type": "color",
+        "$value": "{sys.color-state-selected}"
+      },
+      "panel-bg-cell-selected": {
+        "$type": "color",
+        "$value": "{ref.primary-6}"
+      },
+      "panel-body-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "panel-body-padding-vertical": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "panel-cell-boundary-border-radius": {
+        "$type": "dimension",
+        "$value": "calc( ({comp.calendar.panel-date-cell-circle-height} + {comp.calendar.panel-date-cell-padding-vertical} * 2) / 2 )"
+      },
+      "panel-cell-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-1}"
+      },
+      "panel-cell-selected-border-radius": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "panel-color-current-time-dot": {
+        "$type": "color",
+        "$value": "{ref.primary-6}"
+      },
+      "panel-date-cell-circle-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-6)"
+      },
+      "panel-date-cell-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}"
+      },
+      "panel-date-value-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "panel-footer-height": {
+        "$type": "dimension",
+        "$value": "38px"
+      },
+      "panel-header-icon-margin": {
+        "$type": "dimension",
+        "$value": "{sys.space-1}"
+      },
+      "panel-header-icon-size": {
+        "$type": "dimension",
+        "$value": "var(--c-size-6)"
+      },
+      "panel-header-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "panel-header-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "panel-header-value-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "panel-header-value-line-height": {
+        "$type": "number",
+        "$value": "var(--c-size-6)"
+      },
+      "panel-text-color-cell-hover": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "panel-text-color-cell-selected": {
+        "$type": "color",
+        "$value": "{ref.color-white}"
+      },
+      "panel-today-dot-offset": {
+        "$type": "dimension",
+        "$value": "{sys.space-1}"
+      },
+      "panel-today-dot-size": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}"
+      },
+      "panel-week-list-item-font-weight": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-regular}"
+      },
+      "panel-week-list-item-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-8)"
+      },
+      "panel-year-cell-circle-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-6)"
+      },
+      "panel-year-cell-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}"
+      },
+      "panel-year-date-value-border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "panel-year-mode-cell-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}"
+      },
+      "switch-icon": {
+        "$type": "color",
+        "$value": "{ref.color-text-2}"
+      },
+      "text-color-cell-hover-range-boundary": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "text-color-cell-range-boundary": {
+        "$type": "color",
+        "$value": "{ref.color-white}"
+      },
+      "text-title-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "week-list-item-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "week-list-item-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-7}"
+      },
+      "week-list-text-color": {
+        "$type": "color",
+        "$value": "#7d7d7f"
+      },
+      "year-cell-padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "year-cell-padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-7}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}

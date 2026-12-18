@@ -1,0 +1,222 @@
+{
+  "comp": {
+    "radio": {
+      "action-padding": {
+        "$type": "dimension",
+        "$value": "calc(({internal.radio.mask-height} / 2) - ({comp.radio.control-size} / 2))",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "calc(({internal.radio.mask-height} / 2) - ({comp.radio.control-size} / 2))",
+            "maple": "6px"
+          }
+        }
+      },
+      "animation-duration": {
+        "$type": "duration",
+        "$value": "{sys.motion-duration-slow}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.motion-duration-slow}",
+            "maple": "{sys.motion-duration-standard}"
+          }
+        }
+      },
+      "control-color": {
+        "$type": "color",
+        "$value": "{sys.color-border-default}"
+      },
+      "control-color-checked": {
+        "$type": "color",
+        "$value": "{sys.color-accent}"
+      },
+      "control-color-disabled": {
+        "$type": "color",
+        "$value": "{sys.color-content-disabled}"
+      },
+      "control-color-error": {
+        "$type": "color",
+        "$value": "{sys.color-content-danger}"
+      },
+      "control-size": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "14px",
+            "maple": "24px"
+          }
+        }
+      },
+      "group-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-7}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-7}",
+            "maple": "0"
+          }
+        }
+      },
+      "label-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.font-size-md}",
+            "maple": "var(--mp-font-size-md)"
+          }
+        }
+      },
+      "label-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.space-4}",
+            "maple": "0"
+          }
+        }
+      },
+      "label-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "label-text-color-disabled": {
+        "$type": "color",
+        "$value": "{sys.color-content-disabled}"
+      },
+      "status-danger-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-danger-color}"
+      },
+      "status-danger-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-danger}"
+      },
+      "status-danger-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-danger}"
+      },
+      "status-default-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-default-color}"
+      },
+      "status-default-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-default}"
+      },
+      "status-default-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-default}"
+      },
+      "status-info-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-info-color}"
+      },
+      "status-info-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-info}"
+      },
+      "status-info-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-info}"
+      },
+      "status-primary-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-primary-color}"
+      },
+      "status-primary-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "status-primary-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-action}"
+      },
+      "status-secondary-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-secondary-color}"
+      },
+      "status-secondary-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-secondary}"
+      },
+      "status-secondary-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-secondary}"
+      },
+      "status-success-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-success-color}"
+      },
+      "status-success-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-success}"
+      },
+      "status-success-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-success}"
+      },
+      "status-tertiary-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-tertiary-color}"
+      },
+      "status-tertiary-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-tertiary}"
+      },
+      "status-tertiary-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-tertiary}"
+      },
+      "status-warning-bg-color": {
+        "$type": "color",
+        "$value": "{comp.radio.status-warning-color}"
+      },
+      "status-warning-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-warning}"
+      },
+      "status-warning-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-warning}"
+      },
+      "control-border-width": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "control-background": {
+        "$type": "color",
+        "$value": "{sys.color-surface-default}"
+      },
+      "segment-border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.control-radius}"
+      },
+      "outline-border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.control-radius}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "extraFooter": "@import './radio-button-token.less';"
+        }
+      }
+    }
+  },
+  "internal": {
+    "radio": {
+      "mask-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-6)",
+        "$extensions": {
+          "sparknest": {
+            "platforms": [
+              "cedar"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

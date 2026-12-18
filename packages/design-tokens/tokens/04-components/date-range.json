@@ -1,0 +1,77 @@
+{
+  "comp": {
+    "date-range": {
+      "picker-background": {
+        "$type": "color",
+        "$value": "{sys.color-surface-overlay}"
+      },
+      "picker-border-radius": {
+        "$type": "dimension",
+        "$value": "var(--mp-date-picker-border-radius, 4px)"
+      },
+      "picker-column-label-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-3}"
+      },
+      "picker-column-label-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-internal-temporal-panel-column-label-font-size)"
+      },
+      "picker-column-label-height": {
+        "$type": "dimension",
+        "$value": "var(--mp-internal-temporal-panel-column-label-height)"
+      },
+      "picker-quick-time-width": {
+        "$type": "dimension",
+        "$value": "calc(var(--mp-internal-temporal-panel-quick-time-width) - 20px)"
+      },
+      "picker-summary-active-background": {
+        "$type": "color",
+        "$value": "{sys.color-state-selected}"
+      },
+      "picker-summary-background": {
+        "$type": "color",
+        "$value": "var(--mp-internal-temporal-panel-summary-background)"
+      },
+      "picker-summary-touch-height": {
+        "$type": "dimension",
+        "$value": "var(--mp-internal-temporal-panel-touch-height)"
+      },
+      "picker-value-active-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "picker-value-date-font-size": {
+        "$type": "dimension",
+        "$value": "{sys.font-size-md}"
+      },
+      "picker-values-font-weight": {
+        "$type": "fontWeight",
+        "$value": "500"
+      },
+      "title-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-title-font-size, 16px)"
+      },
+      "title-text-color": {
+        "$type": "color",
+        "$value": "var(--mp-picker-title-text-color, #555)"
+      },
+      "toolbar-height": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-toolbar-height, 44px)"
+      },
+      "toolbar-padding": {
+        "$type": "dimension",
+        "$value": "var(--mp-picker-toolbar-padding, 0 4px)"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

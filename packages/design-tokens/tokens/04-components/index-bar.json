@@ -1,0 +1,53 @@
+{
+  "comp": {
+    "index-bar": {
+      "list-bottom": {
+        "$type": "dimension",
+        "$value": "auto"
+      },
+      "list-item-active-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-danger}"
+      },
+      "list-item-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-brand}"
+      },
+      "list-item-font-size": {
+        "$type": "dimension",
+        "$value": "var(--mp-font-size-xs)"
+      },
+      "list-item-height": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "list-item-padding": {
+        "$type": "dimension",
+        "$value": "0 10px"
+      },
+      "list-left": {
+        "$type": "dimension",
+        "$value": "auto"
+      },
+      "list-right": {
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "list-top": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "list-transform": {
+        "$type": "other",
+        "$value": "translate(0, -50%)"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "maple"
+          ]
+        }
+      }
+    }
+  }
+}

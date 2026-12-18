@@ -1,0 +1,25 @@
+{
+  "comp": {
+    "resize-box": {
+      "trigger-bg": {
+        "$type": "color",
+        "$value": "var(--c-color-neutral-3)"
+      },
+      "trigger-font-size-icon": {
+        "$type": "color",
+        "$value": "12px"
+      },
+      "trigger-icon-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}
