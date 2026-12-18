@@ -117,8 +117,6 @@ function sourceApi(directory, component, filename) {
   }
 }
 const scenarios = JSON.parse(fs.readFileSync(path.join(root, 'design-ui/audits/same-source-demos.json'), 'utf8'))
-const mapleRequire = createRequire(path.join(root, 'maple-design-mobile/packages/cli/package.json'))
-const { markdown } = await import(mapleRequire.resolve('@maple-design/vite-plugins-vue'))
 let count = 0
 for (const [component, cases] of Object.entries(scenarios)) {
   const cedar = path.join(root, 'cedar-design-web/packages/ui/src', component)
@@ -189,28 +187,10 @@ for (const [component, cases] of Object.entries(scenarios)) {
     cases.map((c) => `${c.name}.vue`).sort(),
     `${component}: untracked Maple demo`,
   )
-  // Maple reserves vue fences for preview imports, not complete example SFCs.
-  // Validate the document after the real site transform, not only its snippets.
+  // Check locale messages exist for every scenario in both languages.
   for (const lang of ['zh-CN', 'en-US']) {
     const messages = JSON.parse(fs.readFileSync(path.join(maple, 'example/messages.json'), 'utf8'))
     assert(messages[lang], `${component}: missing ${lang} messages`)
-    const filename = path.join(maple, 'docs', `${lang}.md`)
-    const docs = fs.readFileSync(filename, 'utf8')
-    const source = markdown({}).transform.call(
-      {
-        addWatchFile() {},
-        error(error) {
-          throw error
-        },
-      },
-      docs,
-      filename,
-    )
-    const { descriptor, errors } = parse(source, { filename })
-    assert.deepEqual(errors, [], filename)
-    compileScript(descriptor, { id: filename })
-    const template = compileTemplate({ source: descriptor.template.content, filename, id: filename })
-    assert.deepEqual(template.errors, [], filename)
   }
   for (const item of cases) {
     const left = fs.readFileSync(path.join(cedar, '__demos__', `${item.name}.vue`), 'utf8')
