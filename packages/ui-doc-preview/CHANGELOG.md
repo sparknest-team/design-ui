@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.16.4
+
+### Patch Changes
+
+- [#101](https://github.com/sparknest-team/design-ui/pull/101) [`2b06ff9`](https://github.com/sparknest-team/design-ui/commit/2b06ff955efc60a5bdd33a62127c47db357975d8) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Preserve rewritten frontmatter from `resolvePage`, apply `base` prefix to root-relative markdown links, and avoid duplicate sidebar group keys.
+
 ## 1.16.3
 
 ### Patch Changes
