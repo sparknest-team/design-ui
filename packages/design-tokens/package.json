@@ -1,0 +1,45 @@
+{
+  "name": "@sparknest/design-tokens-vue",
+  "version": "1.0.0",
+  "description": "W3C DTCG 2025.10 design token source, compiler, OKLCH seed engine, and Token Matrix Studio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sparknest-team/design-ui.git",
+    "directory": "packages/design-tokens"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./oklch": "./src/oklch.mjs",
+    "./from-seed": "./src/from-seed.mjs",
+    "./validator": "./src/validator.mjs",
+    "./compiler": "./src/compiler.mjs",
+    "./archetypes": "./schema/anatomy-archetypes.json"
+  },
+  "bin": {
+    "ui-design-tokens": "./bin/design-tokens.mjs"
+  },
+  "files": [
+    "bin",
+    "schema",
+    "snapshots",
+    "src",
+    "studio",
+    "tokens",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node bin/design-tokens.mjs build",
+    "check": "node bin/design-tokens.mjs check",
+    "studio": "node studio/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

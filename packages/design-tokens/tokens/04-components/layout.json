@@ -1,0 +1,41 @@
+{
+  "comp": {
+    "layout": {
+      "border-color": {
+        "$type": "color",
+        "$value": "{ref.color-border-2}"
+      },
+      "focus-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "font-color": {
+        "$type": "color",
+        "$value": "{ref.color-text-1}"
+      },
+      "sider-background-light": {
+        "$type": "color",
+        "$value": "{ref.color-bg-2}"
+      },
+      "sider-light-box-shadow": {
+        "$type": "shadow",
+        "$value": "0 2px 5px 0 rgba(0, 0, 0, 0.08)"
+      },
+      "trigger-height": {
+        "$type": "dimension",
+        "$value": "var(--c-size-12)"
+      },
+      "trigger-light-border-color": {
+        "$type": "color",
+        "$value": "{ref.color-bg-5}"
+      },
+      "$extensions": {
+        "sparknest": {
+          "platforms": [
+            "cedar"
+          ]
+        }
+      }
+    }
+  }
+}

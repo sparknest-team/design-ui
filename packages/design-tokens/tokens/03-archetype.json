@@ -1,0 +1,57 @@
+{
+  "sys": {
+    "$description": "Layer 3: Shared Anatomical Archetype Roles (Control / Popup / Option / Surface-Card).",
+    "control-radius": {
+      "$type": "dimension",
+      "$value": "{sys.radius-md}"
+    },
+    "control-border-width": {
+      "$type": "dimension",
+      "$value": "{sys.border-width}"
+    },
+    "popup-radius": {
+      "$type": "dimension",
+      "$value": "{sys.radius-md}"
+    },
+    "popup-border-color": {
+      "$type": "color",
+      "$value": "{sys.color-border-subtle}"
+    },
+    "popup-border-width": {
+      "$type": "dimension",
+      "$value": "{sys.border-width}"
+    },
+    "popup-shadow": {
+      "$type": "shadow",
+      "$value": "{sys.shadow-md}"
+    },
+    "option-radius": {
+      "$type": "dimension",
+      "$value": "{sys.radius-sm}"
+    },
+    "option-background-hover": {
+      "$type": "color",
+      "$value": "{sys.color-state-hover}"
+    },
+    "option-background-selected": {
+      "$type": "color",
+      "$value": "{sys.color-state-selected}"
+    },
+    "surface-card-radius": {
+      "$type": "dimension",
+      "$value": "{sys.radius-md}"
+    },
+    "surface-card-border-color": {
+      "$type": "color",
+      "$value": "{sys.color-border-default}"
+    },
+    "surface-card-border-width": {
+      "$type": "dimension",
+      "$value": "{sys.border-width}"
+    },
+    "surface-card-shadow": {
+      "$type": "shadow",
+      "$value": "none"
+    }
+  }
+}

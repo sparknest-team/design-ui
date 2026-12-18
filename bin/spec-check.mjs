@@ -51,6 +51,18 @@ const components = readdirSync(componentRoot)
   .map((name) => ({ name, path: join(componentRoot, name) }))
   .filter(({ name, path }) => statSync(path).isDirectory() && existsSync(join(path, 'index.ts')) && !ignored.has(name))
 
+const orthogonalAxisComponents = new Set([
+  'alert',
+  'badge',
+  'button',
+  'message',
+  'notice-bar',
+  'progress',
+  'section',
+  'switch',
+  'tag',
+])
+
 for (const component of components) {
   const isSubcomponent = subcomponents.has(component.name)
   const indexPath = join(component.path, 'index.ts')
@@ -86,6 +98,23 @@ for (const component of components) {
       add('warning', 'source/namespace-name', sourcePath, 'component name must come from createNamespace()')
     }
 
+    if (!isExample && /\.(?:vue|tsx?|ts)$/.test(sourcePath)) {
+      for (const axis of ['status', 'variant', 'mode']) {
+        const bareDynamic = new RegExp(
+          `(?:n\\(\\s*\\\`--\\\$(?:\\{(?:props\\.)?${axis}\\})\\\`\\s*\\)|['\"]--['\"]\\s*\\+\\s*(?:props\\.)?${axis}\\b)`,
+        )
+        const canonicalPrefixed = new RegExp(`--${axis}-`)
+        if (bareDynamic.test(source) && !canonicalPrefixed.test(source)) {
+          add(
+            'error',
+            'bem/prefixed-axis-modifier',
+            sourcePath,
+            `enum axis "${axis}" must emit canonical "--${axis}-<value>" modifier instead of bare "--<value>" alone`,
+          )
+        }
+      }
+    }
+
     if (sourcePath.endsWith('.less')) {
       for (const match of source.matchAll(/^\s*(--[a-z][a-z0-9-]*)\s*:/gm)) {
         const token = match[1]
@@ -96,6 +125,31 @@ for (const component of components) {
       const wrongBem = new RegExp(`&--${config.classPrefix}-[a-z]`)
       if (wrongBem.test(source)) {
         add('error', 'bem/modifier-prefix', sourcePath, `BEM modifier must not repeat ${config.classPrefix}-`)
+      }
+      if (orthogonalAxisComponents.has(component.name)) {
+        const crossAxis =
+          /(?:--variant-[a-z0-9-@{}]+[^\n,{]*--(?:status|color)-[a-z0-9-@{}]+|--(?:status|color)-[a-z0-9-@{}]+[^\n,{]*--variant-[a-z0-9-@{}]+)/
+        for (const line of source.split('\n')) {
+          if (/^\s*\/\//.test(line)) continue
+          if (crossAxis.test(line)) {
+            add(
+              'error',
+              'bem/orthogonal-axis-register',
+              sourcePath,
+              `cross-axis compound selector (${line.trim()}) is forbidden; use orthogonal internal custom property registers`,
+            )
+          }
+        }
+      }
+      const firstSemanticStatus = source.search(/&--(?:info|success|warning|danger)\b(?!-)/)
+      const bareDefault = source.search(/(?<!status-default,\s*\n\s*)&--default\s*\{/)
+      if (firstSemanticStatus !== -1 && bareDefault > firstSemanticStatus && !source.includes('&--status-default')) {
+        add(
+          'error',
+          'bem/status-default-order',
+          sourcePath,
+          'bare &--default modifier declared after semantic status modifiers causes equal-specificity cascade bugs',
+        )
       }
     }
   }

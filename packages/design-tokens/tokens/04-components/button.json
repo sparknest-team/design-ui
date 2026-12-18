@@ -1,0 +1,344 @@
+{
+  "comp": {
+    "button": {
+      "border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.control-radius}"
+      },
+      "content-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-3}"
+      },
+      "danger-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-danger}"
+      },
+      "danger-disabled-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.danger-color} 42%, {sys.color-surface-default})"
+      },
+      "danger-foreground-color": {
+        "$type": "color",
+        "$value": "{comp.button.danger-color}"
+      },
+      "danger-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.danger-foreground-color}"
+      },
+      "danger-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.danger-foreground-color} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "default-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-default}"
+      },
+      "default-foreground-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "default-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.default-foreground-color}"
+      },
+      "default-state-layer-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-default}"
+      },
+      "default-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-default}"
+      },
+      "default-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.default-foreground-color} {sys.recipe-tonal-neutral-default}, transparent)"
+      },
+      "disabled-color": {
+        "$type": "color",
+        "$value": "{ref.color-fill-2}"
+      },
+      "disabled-solid-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-dark}",
+        "$extensions": {
+          "sparknest": {
+            "dark": "rgba(255, 255, 255, 0.3)"
+          }
+        }
+      },
+      "disabled-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-disabled}"
+      },
+      "focus-color": {
+        "$type": "color",
+        "$value": "{sys.color-accent}"
+      },
+      "focus-ring-color": {
+        "$type": "color",
+        "$value": "{sys.focus-ring-color}"
+      },
+      "focus-ring-offset": {
+        "$type": "dimension",
+        "$value": "{sys.focus-ring-offset}"
+      },
+      "focus-ring-width": {
+        "$type": "dimension",
+        "$value": "{sys.focus-ring-width}"
+      },
+      "info-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-info}"
+      },
+      "info-disabled-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.info-color} 42%, {sys.color-surface-default})"
+      },
+      "info-foreground-color": {
+        "$type": "color",
+        "$value": "{comp.button.info-color}"
+      },
+      "info-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.info-foreground-color}"
+      },
+      "info-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.info-foreground-color} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "lg-height": {
+        "$type": "dimension",
+        "$value": "{sys.control-height-md}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.control-height-md}",
+            "maple": "{sys.control-height-lg}"
+          }
+        }
+      },
+      "lg-padding": {
+        "$type": "dimension",
+        "$value": "0 {sys.space-7}"
+      },
+      "loading-duration": {
+        "$type": "duration",
+        "$value": "1s"
+      },
+      "loading-line-height": {
+        "$type": "dimension",
+        "$value": "3px"
+      },
+      "md-height": {
+        "$type": "dimension",
+        "$value": "{sys.control-height-sm}"
+      },
+      "md-padding": {
+        "$type": "dimension",
+        "$value": "0 {sys.space-6}"
+      },
+      "plain-state-opacity-active": {
+        "$type": "number",
+        "$value": "{sys.state-plain-opacity-active}"
+      },
+      "plain-state-opacity-hover": {
+        "$type": "number",
+        "$value": "{sys.state-plain-opacity-hover}"
+      },
+      "primary-color": {
+        "$type": "color",
+        "$value": "{sys.color-action-primary}"
+      },
+      "primary-disabled-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.primary-color} 42%, {sys.color-surface-default})"
+      },
+      "primary-foreground-color": {
+        "$type": "color",
+        "$value": "{comp.button.primary-color}"
+      },
+      "primary-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.primary-foreground-color}"
+      },
+      "primary-state-layer-color": {
+        "$type": "color",
+        "$value": "{comp.button.solid-state-layer-color}"
+      },
+      "primary-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.primary-foreground-color} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "secondary-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-secondary}"
+      },
+      "secondary-foreground-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "secondary-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.secondary-foreground-color}"
+      },
+      "secondary-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.secondary-foreground-color} {sys.recipe-tonal-neutral-secondary}, transparent)"
+      },
+      "sm-height": {
+        "$type": "dimension",
+        "$value": "{sys.control-height-xs}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.control-height-xs}",
+            "maple": "calc({sys.control-height-xs} - 4px)"
+          }
+        }
+      },
+      "sm-padding": {
+        "$type": "dimension",
+        "$value": "0 {sys.space-5}"
+      },
+      "solid-state-layer-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-dark}"
+      },
+      "solid-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-action}"
+      },
+      "stacked-gap": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}"
+      },
+      "state-layer-color": {
+        "$type": "color",
+        "$value": "{sys.color-surface-page}"
+      },
+      "state-opacity-active": {
+        "$type": "number",
+        "$value": "{sys.state-opacity-active}"
+      },
+      "state-opacity-hover": {
+        "$type": "number",
+        "$value": "{sys.state-opacity-hover}"
+      },
+      "success-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-success}"
+      },
+      "success-disabled-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.success-color} 42%, {sys.color-surface-default})"
+      },
+      "success-foreground-color": {
+        "$type": "color",
+        "$value": "{comp.button.success-color}"
+      },
+      "success-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.success-foreground-color}"
+      },
+      "success-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.success-foreground-color} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "tertiary-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-tertiary}"
+      },
+      "tertiary-foreground-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-tertiary}"
+      },
+      "tertiary-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.tertiary-foreground-color}"
+      },
+      "tertiary-state-layer-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-bright}",
+        "$extensions": {
+          "sparknest": {
+            "dark": "{sys.color-content-on-dark}"
+          }
+        }
+      },
+      "tertiary-text-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-tertiary}"
+      },
+      "tertiary-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.tertiary-foreground-color} {sys.recipe-tonal-neutral-tertiary}, transparent)"
+      },
+      "warning-color": {
+        "$type": "color",
+        "$value": "{sys.color-status-warning}"
+      },
+      "warning-disabled-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.warning-color} 42%, {sys.color-surface-default})"
+      },
+      "warning-foreground-color": {
+        "$type": "color",
+        "$value": "{comp.button.warning-color}"
+      },
+      "warning-standard-text-color": {
+        "$type": "color",
+        "$value": "{comp.button.warning-foreground-color}"
+      },
+      "warning-tonal-color": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {comp.button.warning-foreground-color} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "xl-height": {
+        "$type": "dimension",
+        "$value": "{sys.control-height-xl}",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "{sys.control-height-xl}",
+            "maple": "calc({sys.control-height-xl} + 4px)"
+          }
+        }
+      },
+      "xl-padding": {
+        "$type": "dimension",
+        "$value": "0 {sys.space-8}"
+      },
+      "xs-height": {
+        "$type": "dimension",
+        "$value": "calc({sys.control-height-xs} - 4px)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "calc({sys.control-height-xs} - 4px)",
+            "maple": "calc({sys.control-height-xs} - 12px)"
+          }
+        }
+      },
+      "xs-padding": {
+        "$type": "dimension",
+        "$value": "0 {sys.space-4}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{sys.control-border-width}"
+      },
+      "outline-border-color": {
+        "$type": "color",
+        "$value": "{sys.color-border-default}"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "none"
+      },
+      "$extensions": {
+        "sparknest": {
+          "extraFooter": {
+            "cedar": "@button-font-size-xs: sys-font-size-xs;\n@button-font-size-sm: sys-font-size-md;\n@button-font-size-md: sys-font-size-md;\n@button-font-size-lg: sys-font-size-md;\n@button-font-size-xl: sys-font-size-lg;",
+            "maple": "@button-font-size-xs: sys-font-size-xs;\n@button-font-size-sm: sys-font-size-md;\n@button-font-size-md: sys-font-size-lg;\n@button-font-size-lg: sys-font-size-lg;\n@button-font-size-xl: sys-font-size-xl;"
+          }
+        }
+      }
+    }
+  }
+}

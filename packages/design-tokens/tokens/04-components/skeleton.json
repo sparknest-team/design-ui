@@ -1,0 +1,100 @@
+{
+  "comp": {
+    "skeleton": {
+      "animation-background": {
+        "$type": "color",
+        "$value": "linear-gradient(90deg, transparent, {sys.color-surface-default}, transparent)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "linear-gradient(90deg, transparent, {sys.color-surface-default}, transparent)",
+            "maple": "linear-gradient( 90deg, transparent, {sys.color-surface-default}, transparent )"
+          }
+        }
+      },
+      "animation-duration": {
+        "$type": "duration",
+        "$value": "1s"
+      },
+      "avatar-background-color": {
+        "$type": "color",
+        "$value": "{sys.color-state-hover}"
+      },
+      "avatar-border-radius": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "avatar-margin-right": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "avatar-size": {
+        "$type": "dimension",
+        "$value": "34px"
+      },
+      "card-background-color": {
+        "$type": "color",
+        "$value": "{sys.color-state-hover}"
+      },
+      "card-border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.radius-md}"
+      },
+      "card-height": {
+        "$type": "dimension",
+        "$value": "160px"
+      },
+      "card-margin-bottom": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "content-padding": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "row-border-radius": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "row-height": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "row-margin-top": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "shape-border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.radius-md}"
+      },
+      "shape-size-lg": {
+        "$type": "dimension",
+        "$value": "60px"
+      },
+      "shape-size-md": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "shape-size-sm": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "title-background-color": {
+        "$type": "color",
+        "$value": "{sys.color-state-hover}"
+      },
+      "title-border-radius": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "title-width": {
+        "$type": "dimension",
+        "$value": "50%"
+      },
+      "transition-duration": {
+        "$type": "duration",
+        "$value": "{sys.motion-duration-slow}"
+      }
+    }
+  }
+}

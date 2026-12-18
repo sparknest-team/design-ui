@@ -1,0 +1,1815 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cedar & Maple — W3C DTCG 全组件可视化主题工作台</title>
+  <link id="umd-base-css" rel="stylesheet" href="/vendor/cedar-umd.css" />
+  <link id="compiled-lib-css" rel="stylesheet" href="/api/compiled-css?platform=cedar" />
+  <link id="component-dynamic-css" rel="stylesheet" href="" />
+  <script>window.VueServerRenderer = {};</script>
+  <script src="/vendor/vue.js"></script>
+  <script src="/vendor/cedar.js"></script>
+  <script src="/vendor/maple.js"></script>
+  <style>
+    :root {
+      --st-bg: #0b0f19;
+      --st-panel: #111827;
+      --st-panel-2: #1e293b;
+      --st-border: #263248;
+      --st-text: #f1f5f9;
+      --st-muted: #94a3b8;
+      --st-accent: #14b8a6;
+      --st-accent-soft: rgba(20, 184, 166, 0.16);
+      --st-warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", sans-serif;
+      background: var(--st-bg);
+      color: var(--st-text);
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 380px;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Left Navigation Sidebar */
+    .nav-pane {
+      background: var(--st-panel);
+      border-right: 1px solid var(--st-border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .nav-top {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--st-border);
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .brand-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--st-accent-soft);
+      color: #2dd4bf;
+      font-weight: 600;
+    }
+    .env-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .st-select, .st-input {
+      width: 100%;
+      background: var(--st-panel-2);
+      color: var(--st-text);
+      border: 1px solid var(--st-border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    .st-select:focus, .st-input:focus {
+      border-color: var(--st-accent);
+    }
+    .nav-modes {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+    .nav-item.active {
+      background: var(--st-accent-soft);
+      border-color: rgba(20, 184, 166, 0.45);
+      color: #5eead4;
+      font-weight: 600;
+    }
+    .nav-item.unsupported {
+      opacity: 0.42;
+    }
+    .comp-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 20px;
+    }
+    .cat-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--st-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 6px 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .slot-dots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .slot-pill {
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+    .slot-pill.on {
+      color: #99f6e4;
+      border-color: rgba(45, 212, 191, 0.35);
+      background: rgba(20, 184, 166, 0.12);
+    }
+    .count-tag {
+      font-size: 10px;
+      color: var(--st-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Center Canvas */
+    .canvas-pane {
+      height: 100vh;
+      overflow-y: auto;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+    }
+    .canvas-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--st-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .canvas-toolbar h1 {
+      font-size: 15px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .arch-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #38bdf8;
+      font-weight: 500;
+    }
+    .toolbar-meta {
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    #preview-root {
+      flex: 1;
+      padding: 24px 28px 48px;
+      transition: background-color 0.2s, color 0.2s;
+      min-height: calc(100vh - 50px);
+    }
+    .preview-card {
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(128, 128, 128, 0.18);
+      background: rgba(128, 128, 128, 0.03);
+    }
+    .preview-card h2 {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .variant-label {
+      width: 78px;
+      font-size: 11.5px;
+      opacity: 0.65;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      flex-shrink: 0;
+    }
+    .alert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .kitchen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    /* Anatomy visual slots & variable table in Single Component Workbench */
+    .slot-visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .slot-visual-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .slot-visual-box:hover {
+      transform: translateY(-1px);
+      border-color: #14b8a6;
+    }
+    .slot-swatch {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border: 1px solid rgba(128, 128, 128, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-family: monospace;
+    }
+    .slot-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .slot-meta .k {
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-meta .v {
+      font-size: 10.5px;
+      opacity: 0.68;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .token-table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.2);
+    }
+    table.token-ref {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.token-ref th, table.token-ref td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+    }
+    table.token-ref th {
+      font-size: 11px;
+      opacity: 0.7;
+      background: rgba(128, 128, 128, 0.07);
+    }
+    table.token-ref tr:hover {
+      background: rgba(20, 184, 166, 0.08);
+      cursor: pointer;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+    .inherit-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #0284c7;
+      font-weight: 600;
+    }
+    [data-c-theme="dark"] .inherit-badge, [data-mp-theme="dark"] .inherit-badge {
+      color: #38bdf8;
+    }
+    .override-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #d97706;
+      font-weight: 700;
+    }
+
+    /* Right Inspector Panel */
+    .inspector-pane {
+      background: var(--st-panel);
+      border-left: 1px solid var(--st-border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .insp-header {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--st-border);
+    }
+    .insp-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .group-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .g-tab {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--st-border);
+      background: var(--st-panel-2);
+      color: var(--st-muted);
+      cursor: pointer;
+    }
+    .g-tab.active {
+      background: var(--st-accent);
+      border-color: var(--st-accent);
+      color: #042f2e;
+      font-weight: 700;
+    }
+    .insp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+    }
+    .insp-section {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--st-border);
+    }
+    .insp-sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .preset-btn {
+      background: var(--st-panel-2);
+      border: 1px solid var(--st-border);
+      color: #e2e8f0;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .preset-btn:hover { border-color: #475569; }
+    .preset-btn.active {
+      background: var(--st-accent-soft);
+      border-color: var(--st-accent);
+      color: #5eead4;
+      font-weight: 600;
+    }
+    .seed-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field-mini label {
+      display: block;
+      font-size: 11px;
+      color: var(--st-muted);
+      margin-bottom: 3px;
+    }
+    .color-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .color-row input[type="color"] {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--st-border);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .token-editor-item {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--st-border);
+      border-radius: 7px;
+      padding: 8px 9px;
+      margin-bottom: 7px;
+    }
+    .token-editor-item.modified {
+      border-color: var(--st-warn);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .te-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .te-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+    .te-reset {
+      background: transparent;
+      border: none;
+      color: var(--st-warn);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 0 4px;
+    }
+    .te-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .te-controls input[type="range"] {
+      width: 85px;
+      accent-color: var(--st-accent);
+      flex-shrink: 0;
+    }
+    .te-sub {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Footer Actions */
+    .insp-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--st-border);
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .override-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--st-muted);
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 6px;
+    }
+    .btn-act {
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--st-border);
+      background: var(--st-panel-2);
+      color: #f8fafc;
+    }
+    .btn-act.primary {
+      background: var(--st-accent);
+      border-color: var(--st-accent);
+      color: #042f2e;
+    }
+    .btn-act:hover { filter: brightness(1.08); }
+    .toast-msg {
+      font-size: 11px;
+      color: #34d399;
+      min-height: 15px;
+    }
+
+    /* Export Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      width: 680px;
+      max-width: 92vw;
+      background: var(--st-panel);
+      border: 1px solid var(--st-border);
+      border-radius: 12px;
+      padding: 18px;
+      color: var(--st-text);
+    }
+    .modal-box pre {
+      background: #090d16;
+      border: 1px solid var(--st-border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 380px;
+      overflow: auto;
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+  </style>
+</head>
+<body>
+  <!-- LEFT NAVIGATION -->
+  <aside class="nav-pane">
+    <div class="nav-top">
+      <div class="brand-title">
+        <span>DTCG Theme Studio</span>
+        <span class="brand-badge" id="total-stat-badge">104 组件</span>
+      </div>
+      <div class="env-bar">
+        <select class="st-select" id="platform-select">
+          <option value="cedar">Cedar 桌面端 (--c-*)</option>
+          <option value="maple">Maple 移动端 (--mp-*)</option>
+        </select>
+        <select class="st-select" id="mode-select">
+          <option value="light">☀️ Light 亮色</option>
+          <option value="dark">🌙 Dark 暗色</option>
+        </select>
+      </div>
+      <div class="nav-modes">
+        <button class="nav-item active" id="nav-global">
+          <span>🌍 全局总览 & AI 一键成肤</span>
+          <span class="count-tag">110 sys</span>
+        </button>
+        <button class="nav-item" id="nav-archetypes">
+          <span>🧩 六大原型家族统调</span>
+          <span class="count-tag">6 族</span>
+        </button>
+      </div>
+      <input class="st-input" id="comp-search" placeholder="🔍 搜索 104 个组件名称 (如 button, table)..." />
+    </div>
+    <div class="comp-tree" id="comp-tree"></div>
+  </aside>
+
+  <!-- CENTER WORKBENCH -->
+  <main class="canvas-pane">
+    <header class="canvas-toolbar">
+      <h1 id="canvas-title">🌍 全局跨组件总览 (Kitchen Sink)</h1>
+      <div class="toolbar-meta" id="canvas-meta"></div>
+    </header>
+    <div id="preview-root" data-c-theme="light"></div>
+  </main>
+
+  <!-- RIGHT INSPECTOR -->
+  <aside class="inspector-pane">
+    <div class="insp-header">
+      <div class="insp-title">
+        <span id="insp-heading">全局种子与系统变量</span>
+        <label style="font-size:11px;color:var(--st-muted);font-weight:400;cursor:pointer;">
+          <input type="checkbox" id="toggle-internal" style="vertical-align:middle;" /> 显示 internal
+        </label>
+      </div>
+      <input class="st-input" id="token-filter" placeholder="过滤当前面板 CSS 变量 (如 radius, border)..." style="margin-bottom:8px;" />
+      <div class="group-tabs" id="group-tabs">
+        <button class="g-tab active" data-group="all">全部</button>
+        <button class="g-tab" data-group="radius">圆角</button>
+        <button class="g-tab" data-group="border">边框</button>
+        <button class="g-tab" data-group="shadow">阴影/滤镜</button>
+        <button class="g-tab" data-group="color">颜色</button>
+        <button class="g-tab" data-group="spacing">尺寸/间距</button>
+        <button class="g-tab" data-group="typography">字号/动效</button>
+      </div>
+    </div>
+
+    <div class="insp-body" id="insp-body"></div>
+
+    <div class="insp-footer">
+      <div class="override-summary">
+        <span id="override-count">当前自定义覆盖：0 项</span>
+        <button class="te-reset" id="reset-all-btn">↺ 清空全部修改</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-act" id="export-btn">📋 导出皮肤 JSON/CSS</button>
+        <button class="btn-act primary" id="save-dtcg-btn">💾 写回 DTCG 真源</button>
+      </div>
+      <div class="toast-msg" id="toast-msg"></div>
+    </div>
+  </aside>
+
+  <!-- EXPORT MODAL -->
+  <div class="modal-mask" id="export-modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>导出当前主题配置（可直接传给 ThemeProvider 或业务 CSS）</strong>
+        <button class="btn-act" id="close-modal-btn">关闭</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="g-tab active" id="exp-tab-json">StyleVars JSON (ThemeProvider / AI)</button>
+        <button class="g-tab" id="exp-tab-css">标准 CSS (:root 变量表)</button>
+        <button class="btn-act primary" id="copy-export-btn" style="margin-left:auto;padding:4px 12px;">复制内容</button>
+      </div>
+      <pre id="export-pre"></pre>
+    </div>
+  </div>
+
+  <!-- Hidden color probe for resolving CSS vars to #hex -->
+  <div id="color-probe" style="display:none;"></div>
+
+  <script>
+    const CATEGORY_LABELS = {
+      general: '通用 General',
+      layout: '布局 Layout',
+      navigation: '导航 Navigation',
+      dataEntry: '数据录入 Data Entry',
+      dataDisplay: '数据展示 Data Display',
+      feedback: '反馈 Feedback',
+    };
+    const ARCH_LABELS = {
+      control: 'Control 交互控件原型（必配圆角/边框色/线宽/底色/字色，等高对齐）',
+      toggle: 'Toggle 开关选择原型（必配边框色/线宽/底色/激活选中色）',
+      surface: 'Surface 容器表面原型（必配底色/圆角/边框色/线宽/阴影）',
+      popup: 'Popup 浮层弹窗原型（必配底色/圆角/边框色/线宽/阴影/毛玻璃）',
+      indicator: 'Indicator 状态与复合原型（必配圆角/边框/状态底色与前景配对色）',
+      flow: 'Flow 排版与流式结构原型（天然无外框圆角与盒阴影，保持排版纯粹性）',
+    };
+    const GROUP_LABELS = {
+      radius: '圆角 Radius',
+      border: '边框 Border',
+      shadow: '阴影/滤镜 Shadow',
+      color: '颜色 Color',
+      spacing: '尺寸/间距 Size',
+      typography: '字号/动效 Font',
+    };
+    const STATUSES = ['default', 'primary', 'secondary', 'tertiary', 'info', 'success', 'warning', 'danger'];
+    const ALERT_STATUSES = ['default', 'info', 'success', 'warning', 'danger'];
+
+    const state = {
+      platform: 'cedar',
+      prefix: 'c',
+      mode: 'light',
+      view: 'global', // 'global' | 'archetypes' | 'component'
+      activeComp: null,
+      groupFilter: 'all',
+      tokenSearch: '',
+      compSearch: '',
+      showInternal: false,
+      catalog: null,
+      activePreset: 'defaultLight',
+      seedVars: {},        // CSS vars generated by AI seed / preset
+      manualOverrides: {}, // Explicit per-token user edits { '--c-...': value }
+      dtcgEdits: { system: {}, components: {} }, // Structured edits for saving back to DTCG JSON
+      seedForm: {
+        primary: '#00bebe',
+        accent: '#00bebe',
+        surface: '#ffffff',
+        content: '#1d2129',
+        radius: 'sm',
+        borderWidth: '1px',
+        shadow: 'soft',
+        backdropBlur: 'none',
+        density: 'default',
+      },
+      exportFormat: 'json',
+    };
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast-msg');
+      el.style.color = isErr ? '#f87171' : '#34d399';
+      el.textContent = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.textContent = ''; }, 4500);
+    }
+
+    function rgbStrToHex(rgbStr) {
+      const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(rgbStr || '');
+      if (!m) return '#00bebe';
+      const toH = (n) => Number(n).toString(16).padStart(2, '0');
+      return `#${toH(m[1])}${toH(m[2])}${toH(m[3])}`;
+    }
+
+    function getComputedVar(cssVar) {
+      const root = document.getElementById('preview-root');
+      return getComputedStyle(root).getPropertyValue(cssVar).trim();
+    }
+
+    function resolveColorHex(cssVar) {
+      const raw = getComputedVar(cssVar);
+      if (/^#[0-9a-f]{6}$/i.test(raw)) return raw;
+      const probe = document.getElementById('color-probe');
+      const root = document.getElementById('preview-root');
+      root.appendChild(probe);
+      probe.style.color = `var(${cssVar})`;
+      const resolved = getComputedStyle(probe).color;
+      return rgbStrToHex(resolved);
+    }
+
+    function syncPreviewStyles() {
+      const root = document.getElementById('preview-root');
+      const p = state.prefix;
+      root.removeAttribute('data-c-theme');
+      root.removeAttribute('data-mp-theme');
+      root.setAttribute(`data-${p}-theme`, state.mode);
+      root.removeAttribute('style');
+
+      const merged = { ...state.seedVars, ...state.manualOverrides };
+      for (const [k, v] of Object.entries(merged)) {
+        root.style.setProperty(k, v);
+      }
+      root.style.background = `var(--${p}-sys-color-surface-page)`;
+      root.style.color = `var(--${p}-sys-color-content-primary)`;
+
+      const count = Object.keys(merged).length;
+      document.getElementById('override-count').textContent = `当前活跃覆盖：${count} 项变量`;
+    }
+
+    async function loadCatalog() {
+      const res = await fetch(`/api/catalog?platform=${state.platform}`);
+      state.catalog = await res.json();
+      state.prefix = state.catalog.prefix;
+      document.getElementById('umd-base-css').href =
+        state.platform === 'maple' ? '/vendor/maple-umd.css' : '/vendor/cedar-umd.css';
+      document.getElementById('compiled-lib-css').href = `/api/compiled-css?platform=${state.platform}&t=${Date.now()}`;
+      const supportedCount = state.catalog.components.filter(c => c.supportedOnCurrentPlatform).length;
+      document.getElementById('total-stat-badge').textContent = `${supportedCount}/${state.catalog.components.length} 组件`;
+
+      if (state.view === 'component' && state.activeComp) {
+        await loadComponentCss(state.activeComp);
+      }
+      renderNavTree();
+      syncPreviewStyles();
+      // Allow stylesheet to settle before reading computed styles
+      setTimeout(() => {
+        renderCenterCanvas();
+        renderInspector();
+      }, 60);
+    }
+
+    async function loadComponentCss(compId) {
+      document.getElementById('component-dynamic-css').href =
+        `/api/component-css?platform=${state.platform}&component=${encodeURIComponent(compId)}&t=${Date.now()}`;
+    }
+
+    function renderNavTree() {
+      document.getElementById('nav-global').classList.toggle('active', state.view === 'global');
+      document.getElementById('nav-archetypes').classList.toggle('active', state.view === 'archetypes');
+
+      const q = state.compSearch.trim().toLowerCase();
+      const byCat = {};
+      for (const comp of state.catalog.components) {
+        if (q && !comp.id.includes(q) && !comp.tokens.some(t => t.cssVar.includes(q))) continue;
+        (byCat[comp.category] ??= []).push(comp);
+      }
+
+      const html = Object.entries(CATEGORY_LABELS).map(([catKey, catTitle]) => {
+        const list = byCat[catKey] || [];
+        if (!list.length) return '';
+        return `
+          <div class="cat-header"><span>${catTitle}</span><span>${list.length}</span></div>
+          ${list.map(c => `
+            <button class="nav-item ${state.view === 'component' && state.activeComp === c.id ? 'active' : ''} ${c.supportedOnCurrentPlatform ? '' : 'unsupported'}"
+                    data-comp="${c.id}" title="${c.supportedOnCurrentPlatform ? '' : '另一端专属组件（仍可查看与编辑其 DTCG 变量）'}">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.id}</span>
+              <span class="slot-dots">
+                <span class="slot-pill ${c.hasRadius ? 'on' : ''}" title="圆角可调">R</span>
+                <span class="slot-pill ${c.hasBorder ? 'on' : ''}" title="边框可调">B</span>
+                <span class="slot-pill ${c.hasShadow ? 'on' : ''}" title="阴影可调">S</span>
+                <span class="count-tag">${c.publicCount}</span>
+              </span>
+            </button>
+          `).join('')}
+        `;
+      }).join('');
+
+      document.getElementById('comp-tree').innerHTML = html || '<div style="padding:14px;font-size:12px;color:#64748b;">无匹配组件</div>';
+    }
+
+    let activeVueApps = [];
+    function unmountAllVueSpecimens() {
+      for (const app of activeVueApps) {
+        try { app.unmount(); } catch {}
+      }
+      activeVueApps = [];
+    }
+
+    function toPascal(id) {
+      return id.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('');
+    }
+
+    /* 100% REAL Vue 3 component templates mounted via Cedar / Maple UMD runtimes (zero fake HTML class guessing!) */
+    function buildRealVueTemplate(comp) {
+      const tagPfx = state.prefix === 'mp' ? 'mp' : 'c';
+      const id = comp.id;
+
+      if (id === 'button' || id === 'split-button' || id === 'fab') {
+        return `
+          <div>
+            <div v-for="v in ['default','standard','tonal','outline','text']" :key="v" class="row-wrap">
+              <span class="variant-label">{{ v }}</span>
+              <${tagPfx}-button v-for="s in statuses" :key="s" :variant="v" :status="s" size="md">{{ s }}</${tagPfx}-button>
+              <${tagPfx}-button :variant="v" status="primary" size="md" disabled>disabled</${tagPfx}-button>
+            </div>
+            <div class="row-wrap" style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(128,128,128,0.2);">
+              <span class="variant-label">5 档尺寸</span>
+              <${tagPfx}-button v-for="sz in ['xs','sm','md','lg','xl']" :key="sz" :size="sz" status="primary">Size {{ sz.toUpperCase() }}</${tagPfx}-button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'alert') {
+        return `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div v-for="v in ['default','standard','tonal','outline','text']" :key="v">
+              <div style="font-size:11.5px;opacity:0.65;margin-bottom:6px;font-family:monospace;">variant="{{ v }}"</div>
+              <div class="alert-grid">
+                <${tagPfx}-alert v-for="s in alertStatuses" :key="s" :variant="v" :status="s" :title="v + ' / ' + s" message="真实 Vue Alert 组件渲染（含真实 SVG 图标与语义状态）" show-icon closable />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'tag') {
+        return `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div v-for="v in ['default','standard','tonal','outline','text']" :key="v" class="row-wrap">
+              <span class="variant-label">{{ v }}</span>
+              <${tagPfx}-tag v-for="s in statuses" :key="s" :variant="v" :status="s" closable>{{ s }}</${tagPfx}-tag>
+            </div>
+            <div class="row-wrap" style="margin-top:6px;padding-top:10px;border-top:1px dashed rgba(128,128,128,0.2);">
+              <span class="variant-label">色板轴</span>
+              <${tagPfx}-tag v-for="c in ['brand','blue','green','gold','purple','magenta','cyan']" :key="c" :color="c" variant="tonal" closable>color={{ c }}</${tagPfx}-tag>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'badge') {
+        return `
+          <div>
+            <div v-for="v in ['default','tonal','outline']" :key="v" class="row-wrap" style="gap:18px;margin-bottom:14px;">
+              <span class="variant-label">{{ v }}</span>
+              <${tagPfx}-badge v-for="s in statuses" :key="s" :variant="v" :status="s" :content="28" mode="inline" />
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'message') {
+        return `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div v-for="v in ['default','standard','tonal','outline','text']" :key="v" class="row-wrap" style="gap:10px;">
+              <span class="variant-label">{{ v }}</span>
+              <${tagPfx}-message v-for="s in ['default','primary','info','success','warning','danger']" :key="s" :open="true" :popup-container="false" :duration="0" :variant="v" :status="s" :content="v + ' / ' + s" closable />
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'switch') {
+        return `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div v-for="v in ['default','tonal','outline','line']" :key="v" class="row-wrap" style="gap:14px;">
+              <span class="variant-label">{{ v }}</span>
+              <div v-for="s in statuses" :key="s" style="display:inline-flex;align-items:center;gap:6px;">
+                <${tagPfx}-switch v-model="swVal" :variant="v" :status="s" checked-text="ON" unchecked-text="OFF" />
+                <span style="font-size:11px;opacity:0.65;font-family:monospace;">{{ s }}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'section') {
+        return `
+          <div class="kitchen-grid">
+            <${tagPfx}-section v-for="v in ['heading-line','plain','tonal','outline']" :key="v" :variant="v" status="info" :title="'Section (' + v + ' / info)'" description="正交 --variant-* × --status-* 与内部中转变量驱动" show-marker>
+              <div style="font-size:12px;opacity:0.8;">区块正文内容区域（支持圆角、线宽、标记色联动）</div>
+            </${tagPfx}-section>
+          </div>
+        `;
+      }
+
+      if (['input', 'field-decorator', 'textarea', 'input-number', 'input-tag', 'search', 'auto-complete'].includes(id)) {
+        return `
+          <div class="kitchen-grid">
+            <div v-for="v in ['outline','filled','standard']" :key="v" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="font-size:11.5px;opacity:0.65;font-family:monospace;">variant="{{ v }}"</div>
+              <${tagPfx}-input v-model="textVal" :variant="v" placeholder="真实 Input 输入框..." clearable />
+              <${tagPfx}-select v-model="selVal" :variant="v" :options="selectOpts" placeholder="请选择..." />
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'select' || id === 'cascader' || id === 'tree-select' || id === 'people-select') {
+        return `
+          <div class="kitchen-grid">
+            <${tagPfx}-select v-model="selVal" variant="outline" :options="selectOpts" placeholder="点击展开真实下拉浮层..." clearable />
+            <${tagPfx}-select v-model="selVal" variant="filled" :options="selectOpts" placeholder="Filled 变体下拉框..." />
+          </div>
+        `;
+      }
+
+      if (['checkbox', 'radio', 'switch', 'slider', 'rate'].includes(id)) {
+        return `
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="row-wrap" style="gap:20px;">
+              <${tagPfx}-checkbox v-model="chkVal">真实 Checkbox 复选框</${tagPfx}-checkbox>
+              <${tagPfx}-checkbox :model-value="false">未选中项</${tagPfx}-checkbox>
+              <${tagPfx}-radio v-model="radVal" value="a">真实 Radio 单选 A</${tagPfx}-radio>
+              <${tagPfx}-radio v-model="radVal" value="b">单选 B</${tagPfx}-radio>
+              <${tagPfx}-switch v-model="swVal" />
+              <${tagPfx}-rate v-model="rateVal" />
+            </div>
+            <div style="max-width:420px;">
+              <${tagPfx}-slider v-model="sliderVal" />
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'tabs') {
+        return `
+          <${tagPfx}-tabs v-model="tabVal">
+            <${tagPfx}-tab-pane title="总览 Overview" value="1">真实 Tabs 组件渲染（支持点击切换激活态与滑块动画）</${tagPfx}-tab-pane>
+            <${tagPfx}-tab-pane title="令牌配置 Tokens" value="2">激活色与胶囊圆角自动跟随系统与组件变量</${tagPfx}-tab-pane>
+            <${tagPfx}-tab-pane title="禁用项 Disabled" value="3" disabled>禁用内容</${tagPfx}-tab-pane>
+          </${tagPfx}-tabs>
+        `;
+      }
+
+      if (id === 'card' || id === 'paper' || id === 'section') {
+        return `
+          <div class="kitchen-grid">
+            <${tagPfx}-card title="真实 Card 容器 (Outline)" subtitle="Surface 原型家族" description="圆角、描边颜色、线宽与阴影全部来自真实组件渲染。" variant="outline">
+              <template #actions>
+                <${tagPfx}-button status="primary" size="sm">确认操作</${tagPfx}-button>
+                <${tagPfx}-button variant="tonal" size="sm">次要操作</${tagPfx}-button>
+              </template>
+            </${tagPfx}-card>
+            <${tagPfx}-card title="真实 Card 容器 (Elevated)" subtitle="默认阴影态" description="切换右侧阴影风格或卡片变量实时查看变化。" :elevation="2" />
+          </div>
+        `;
+      }
+
+      if (id === 'table') {
+        return `
+          <${tagPfx}-table :data="tableData" :columns="tableCols" border stripe />
+        `;
+      }
+
+      if (id === 'pagination') {
+        return `<${tagPfx}-pagination v-model:current="pageVal" :total="120" :page-size="10" show-total />`;
+      }
+
+      if (id === 'progress' || id === 'progress-group') {
+        return `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div v-for="s in ['default','primary','info','success','warning','danger']" :key="s" style="display:flex;align-items:center;gap:12px;">
+              <span class="variant-label">{{ s }}</span>
+              <div style="flex:1;"><${tagPfx}-progress :percent="s === 'success' ? 100 : 68" :status="s" /></div>
+            </div>
+            <div class="row-wrap" style="gap:18px;margin-top:6px;">
+              <${tagPfx}-progress mode="circle" :percent="72" status="primary" />
+              <${tagPfx}-progress mode="circle" :percent="100" status="success" />
+              <${tagPfx}-progress mode="circle" :percent="45" status="danger" />
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'steps') {
+        return `
+          <${tagPfx}-steps :active="1">
+            <${tagPfx}-step title="提取品牌种子" description="OKLCH 感知色阶" />
+            <${tagPfx}-step title="原型家族传导" description="6 大解剖学契约" />
+            <${tagPfx}-step title="单组件精修" description="DTCG 一键回写" />
+          </${tagPfx}-steps>
+        `;
+      }
+
+      if (id === 'collapse') {
+        return `
+          <${tagPfx}-collapse v-model="colVal">
+            <${tagPfx}-collapse-item title="折叠面板第一项 (点击可展开/收起)" name="1">真实 Collapse 组件：圆角、边框与底色实时受 Token 控制。</${tagPfx}-collapse-item>
+            <${tagPfx}-collapse-item title="折叠面板第二项" name="2">更多详情内容区域。</${tagPfx}-collapse-item>
+          </${tagPfx}-collapse>
+        `;
+      }
+
+      if (id === 'popover' || id === 'tooltip' || id === 'popconfirm') {
+        return `
+          <div class="row-wrap" style="gap:16px;">
+            <${tagPfx}-popover title="真实 Popover 浮层" content="点击或悬停触发真实浮层，支持圆角、阴影与毛玻璃滤镜。">
+              <${tagPfx}-button status="primary">点击/悬停打开真实 Popover</${tagPfx}-button>
+            </${tagPfx}-popover>
+            <${tagPfx}-tooltip content="真实 Tooltip 提示气泡">
+              <${tagPfx}-button variant="outline">悬停查看真实 Tooltip</${tagPfx}-button>
+            </${tagPfx}-tooltip>
+          </div>
+        `;
+      }
+
+      if (id === 'dialog' || id === 'drawer' || id === 'popup' || id === 'action-sheet') {
+        return `
+          <div class="row-wrap" style="gap:12px;">
+            <${tagPfx}-button status="primary" @click="dlgOpen = true">点击打开真实 ${id} 模态层</${tagPfx}-button>
+            <${tagPfx}-dialog v-model:show="dlgOpen" v-model:visible="dlgOpen" title="真实 Dialog 模态弹窗" message="所有圆角、边框、遮罩与阴影均由真实组件渲染。" />
+          </div>
+        `;
+      }
+
+      if (id === 'avatar') {
+        return `
+          <div class="row-wrap" style="gap:14px;">
+            <${tagPfx}-avatar size="sm">SN</${tagPfx}-avatar>
+            <${tagPfx}-avatar size="md">CD</${tagPfx}-avatar>
+            <${tagPfx}-avatar size="lg" shape="square">MP</${tagPfx}-avatar>
+          </div>
+        `;
+      }
+
+      if (id === 'breadcrumb') {
+        return `
+          <${tagPfx}-breadcrumb>
+            <${tagPfx}-breadcrumb-item>设计系统</${tagPfx}-breadcrumb-item>
+            <${tagPfx}-breadcrumb-item>DTCG 令牌</${tagPfx}-breadcrumb-item>
+            <${tagPfx}-breadcrumb-item>当前组件</${tagPfx}-breadcrumb-item>
+          </${tagPfx}-breadcrumb>
+        `;
+      }
+
+      if (id === 'notice-bar' && state.prefix === 'mp') {
+        return `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div v-for="v in ['default','standard','tonal','outline','text']" :key="v" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+              <mp-notice-bar v-for="s in ['info','success','warning','danger']" :key="v + s" :variant="v" :status="s" :text="v + ' / ' + s + ' — 正交寄存器实时驱动'" closable />
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === 'empty' || id === 'result' || id === 'skeleton' || id === 'divider' || id === 'verification-code') {
+        const tag = `${tagPfx}-${id}`;
+        if (id === 'divider') return `<div>上方内容<${tag}>分割线文字</${tag}>下方内容</div>`;
+        if (id === 'skeleton') return `<${tag} :rows="3" title avatar loading />`;
+        if (id === 'result') return `<${tag} status="success" title="操作成功" description="真实 Result 结果页组件" />`;
+        return `<${tag} />`;
+      }
+
+      // Dynamic real Vue component lookup for any remaining component!
+      const lib = state.prefix === 'mp' ? window.Maple : window.Cedar;
+      const pascalName = (state.prefix === 'mp' ? 'Mp' : 'C') + toPascal(id);
+      if (lib && (lib[pascalName] || lib.default?.[pascalName])) {
+        return `<${tagPfx}-${id}>${id} 真实组件实例</${tagPfx}-${id}>`;
+      }
+      return `<div style="font-size:12.5px;opacity:0.75;">该组件为另一端专属或纯指令/结构容器，请在下方查看其实时解剖学视觉槽位与全量 CSS 变量。</div>`;
+    }
+
+    function renderComponentSpecimenHtml(comp) {
+      return `<div class="vue-specimen-mount" data-vue-comp="${comp.id}"></div>`;
+    }
+
+    function mountAllVueSpecimens() {
+      unmountAllVueSpecimens();
+      if (!window.Vue) return;
+      const mounts = document.querySelectorAll('.vue-specimen-mount[data-vue-comp]');
+      for (const el of mounts) {
+        const compId = el.dataset.vueComp;
+        const comp = state.catalog.components.find(c => c.id === compId) || { id: compId, tokens: [] };
+        const tpl = buildRealVueTemplate(comp);
+        try {
+          const app = window.Vue.createApp({
+            template: tpl,
+            data() {
+              return {
+                statuses: STATUSES,
+                alertStatuses: ALERT_STATUSES,
+                textVal: 'SparkNest Design Tokens',
+                selVal: 'oklch',
+                selectOpts: [
+                  { label: 'OKLCH 感知色空间', value: 'oklch' },
+                  { label: 'W3C DTCG 2025.10', value: 'dtcg' },
+                  { label: '六大解剖学原型', value: 'archetype' },
+                ],
+                chkVal: true,
+                radVal: 'a',
+                swVal: true,
+                rateVal: 4,
+                sliderVal: 62,
+                tabVal: '1',
+                pageVal: 2,
+                colVal: ['1'],
+                dlgOpen: false,
+                tableCols: [
+                  { title: '节点实例', dataIndex: 'name', key: 'name' },
+                  { title: '架构原型', dataIndex: 'arch', key: 'arch' },
+                  { title: '健康状态', dataIndex: 'status', key: 'status' },
+                ],
+                tableData: [
+                  { id: 1, name: 'sparknest-token-core', arch: 'Surface / Control', status: 'Healthy (99.99%)' },
+                  { id: 2, name: 'oklch-seed-engine', arch: 'Auto-Contrast', status: 'Active' },
+                ],
+              };
+            },
+          });
+          app.config.warnHandler = () => {};
+          if (window.Cedar) app.use(window.Cedar.default || window.Cedar);
+          if (window.Maple) app.use(window.Maple.default || window.Maple);
+          app.mount(el);
+          activeVueApps.push(app);
+        } catch (err) {
+          el.innerHTML = `<div style="font-size:12px;color:#ef4444;">组件挂载提示: ${err.message}</div>`;
+        }
+      }
+    }
+
+    function renderCenterCanvas() {
+      const p = state.prefix;
+      const root = document.getElementById('preview-root');
+
+      if (state.view === 'global') {
+        document.getElementById('canvas-title').innerHTML = `🌍 全局跨组件总览 (Kitchen Sink) <span class="arch-tag">110 System Tokens → 104 组件联动</span>`;
+        document.getElementById('canvas-meta').innerHTML = `<span>提示：点击左侧任意具体组件可进入单组件专属精修工作台</span>`;
+
+        const compSpecimen = (id) => renderComponentSpecimenHtml(state.catalog.components.find(c => c.id === id) || { id, tokens: [] });
+        root.innerHTML = `
+          <div class="preview-card">
+            <h2><span>1. Button 正交全矩阵 (8 Status + 5 Variant = 13 段规则驱动 40 种组合)</span><button class="g-tab" onclick="jumpComp('button')">进入 Button 单组件精修 →</button></h2>
+            ${compSpecimen('button')}
+          </div>
+          <div class="preview-card">
+            <h2><span>2. Alert 状态反馈正交矩阵 (5 Variant × 5 Status · 顺序零耦合)</span><button class="g-tab" onclick="jumpComp('alert')">进入 Alert 单组件精修 →</button></h2>
+            ${compSpecimen('alert')}
+          </div>
+          <div class="preview-card">
+            <h2><span>3. Tag 徽标正交矩阵 (5 Variant × 8 Status + 13 色板轴)</span><button class="g-tab" onclick="jumpComp('tag')">进入 Tag 单组件精修 →</button></h2>
+            ${compSpecimen('tag')}
+          </div>
+          <div class="preview-card">
+            <h2><span>4. 表单控件 / 开关 / 导航标签 / 数据表格 跨家族对齐验证</span></h2>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              ${compSpecimen('input')}
+              ${compSpecimen('checkbox')}
+              ${compSpecimen('tabs')}
+              ${compSpecimen('table')}
+            </div>
+          </div>
+          <div class="preview-card">
+            <h2><span>5. Surface 卡片容器 & Popup 浮层弹窗家族 (圆角 / 线宽 / 阴影 / 毛玻璃联动)</span></h2>
+            <div class="kitchen-grid">
+              ${compSpecimen('card')}
+              ${compSpecimen('popover')}
+            </div>
+          </div>
+        `;
+        mountAllVueSpecimens();
+        return;
+      }
+
+      if (state.view === 'archetypes') {
+        document.getElementById('canvas-title').innerHTML = `🧩 六大解剖学原型家族 (Anatomical Archetypes)`;
+        document.getElementById('canvas-meta').innerHTML = `<span>规定“哪些组件必须能改圆角/边框/阴影，哪些流式组件不该有外框”的设计契约</span>`;
+
+        root.innerHTML = Object.entries(state.catalog.archetypes).map(([archKey, info]) => `
+          <div class="preview-card">
+            <h2>
+              <span>${ARCH_LABELS[archKey] || archKey}</span>
+              <span class="mono" style="font-size:11px;opacity:0.7;">${info.components.length} 个组件</span>
+            </h2>
+            <div style="font-size:12.5px;opacity:0.8;margin-bottom:10px;">
+              ${info.requiredSlots ? `强制具备定制槽位：${info.requiredSlots.map(s => `<code class="mono" style="padding:2px 6px;border-radius:4px;background:rgba(20,184,166,0.14);margin-right:4px;">${s}</code>`).join('')}` : `禁止冗余外盒槽位：<code class="mono">box-shadow</code>（保持流式/线条组件纯净）`}
+            </div>
+            <div class="row-wrap" style="margin-bottom:0;">
+              ${info.components.map(cid => `
+                <button class="g-tab" style="background:rgba(128,128,128,0.12);color:inherit;border-color:rgba(128,128,128,0.25);" onclick="jumpComp('${cid}')">
+                  ${cid} →
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      // SINGLE COMPONENT WORKBENCH
+      const comp = state.catalog.components.find(c => c.id === state.activeComp);
+      if (!comp) return;
+
+      document.getElementById('canvas-title').innerHTML = `
+        <span>📦 ${comp.id}</span>
+        <span class="arch-tag">${comp.archetype.toUpperCase()} 原型</span>
+        <span style="font-size:12px;font-weight:400;color:#94a3b8;">支持端: ${comp.platforms.join(' + ')}</span>
+      `;
+      document.getElementById('canvas-meta').innerHTML = `
+        <span>公开变量: <b>${comp.publicCount}</b></span>
+        <span>内部变量: <b>${comp.internalCount}</b></span>
+        <span>圆角: <b>${comp.hasRadius ? '✅ 可调' : '⚪ 无外框圆角'}</b></span>
+        <span>边框: <b>${comp.hasBorder ? '✅ 可调' : '⚪ 无外框描边'}</b></span>
+      `;
+
+      const visibleTokens = comp.tokens.filter(t => state.showInternal || t.visibility === 'public');
+
+      // Visual anatomy slot cards
+      const slotCards = visibleTokens.slice(0, 36).map(t => {
+        const computed = getComputedVar(t.cssVar) || t.cssLight;
+        let swatchStyle = 'background:rgba(128,128,128,0.1);';
+        let swatchText = '';
+        if (t.group === 'color') {
+          swatchStyle = `background:var(${t.cssVar});`;
+        } else if (t.group === 'radius') {
+          swatchStyle = `background:var(--${p}-sys-color-action-primary);border-radius:var(${t.cssVar});opacity:0.85;`;
+        } else if (t.group === 'border') {
+          swatchStyle = /width|size/.test(t.key)
+            ? `border:var(${t.cssVar}) solid var(--${p}-sys-color-action-primary);`
+            : `border:2px solid var(${t.cssVar});`;
+        } else if (t.group === 'shadow') {
+          swatchStyle = `background:var(--${p}-sys-color-surface-raised);box-shadow:var(${t.cssVar});`;
+        } else {
+          swatchText = computed.replace(/px|rem|ms|s/, '');
+        }
+        return `
+          <div class="slot-visual-box" onclick="focusTokenInInspector('${t.cssVar}')" title="点击在右侧定位编辑 ${t.cssVar}">
+            <div class="slot-swatch" style="${swatchStyle}">${swatchText.slice(0, 5)}</div>
+            <div class="slot-meta">
+              <div class="k">${t.key}</div>
+              <div class="v">${computed || t.cssLight}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const tableRows = visibleTokens.map(t => {
+        const isOverridden = t.cssVar in state.manualOverrides;
+        const computed = getComputedVar(t.cssVar);
+        return `
+          <tr onclick="focusTokenInInspector('${t.cssVar}')">
+            <td class="mono" style="font-weight:600;">${t.cssVar}</td>
+            <td>${GROUP_LABELS[t.group] || t.group}</td>
+            <td>
+              ${isOverridden
+                ? '<span class="override-badge">★ 已手动覆盖</span>'
+                : t.inheritsSystem
+                  ? `<span class="inherit-badge">继承 ${t.dtcgLight}</span>`
+                  : '<span style="opacity:0.65;font-size:11px;">组件默认值</span>'}
+            </td>
+            <td class="mono" style="opacity:0.8;">${state.manualOverrides[t.cssVar] || t.cssLight}</td>
+            <td class="mono">${computed || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const ORTHOGONAL_CONTRACTS = {
+        button: 'DOM: --variant-{5} × --status-{8} × --size-{5}  ➔  CSS 内部中转: --' + p + '-internal-button-* (8+5=13 段正交规则驱动 40 组合)',
+        alert: 'DOM: --variant-{5} × --status-{5} (default 不省略)  ➔  CSS 内部中转: --' + p + '-internal-alert-* (彻底消除等权重覆盖隐患)',
+        tag: 'DOM: --variant-{5} × (--status-{8} | --color-{13})  ➔  CSS 内部中转: --' + p + '-internal-tag-* (21+5=26 段正交规则驱动 105 组合)',
+        badge: 'DOM: --variant-{3} × --status-{8}  ➔  CSS 内部中转: --' + p + '-internal-badge-* (8+3=11 段正交规则驱动 24 组合)',
+        'notice-bar': 'DOM: --variant-{5} × --status-{4}  ➔  CSS 内部中转: --mp-internal-notice-bar-* (4+5=9 段正交规则驱动 20 组合)',
+        message: 'DOM: --variant-{5} × --status-{6}  ➔  CSS 内部中转: --' + p + '-internal-message-* (6+5=11 段正交规则驱动 30 组合)',
+        switch: 'DOM: --variant-{4} × --status-{8}  ➔  CSS 内部中转: --' + p + '-internal-switch-* (消除 16 段复合选择器)',
+        section: 'DOM: --variant-{4} × --status-{5}  ➔  CSS 内部中转: --' + p + '-internal-section-{accent|fill|outline}',
+        progress: 'DOM: --mode-{2} × --size-{5} × --status-{8}  ➔  CSS 内部中转: --' + p + '-internal-progress-color',
+        'progress-group': 'DOM: --mode-{2} × --orientation-{2} × --size-{5}  ➔  CSS 内部中转: --' + p + '-internal-progress-group-thickness',
+      };
+      const orthoBanner = ORTHOGONAL_CONTRACTS[comp.id]
+        ? `<div style="margin-bottom:14px;padding:9px 12px;border-radius:8px;background:rgba(20,184,166,0.10);border:1px solid rgba(20,184,166,0.32);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+             <span><b>⚡ 正交类名 + 中转寄存器架构已启用</b>：<code class="mono">${ORTHOGONAL_CONTRACTS[comp.id]}</code></span>
+           </div>`
+        : '';
+
+      root.innerHTML = `
+        <div class="preview-card">
+          <h2>
+            <span>1. ${comp.id} 实时组件预览</span>
+            <span style="font-size:11.5px;font-weight:400;opacity:0.7;">${ARCH_LABELS[comp.archetype] || ''}</span>
+          </h2>
+          ${orthoBanner}
+          ${renderComponentSpecimenHtml(comp)}
+        </div>
+
+        <div class="preview-card">
+          <h2><span>2. 解剖学视觉槽位实时映射（点击任意卡片在右侧编辑）</span><span style="font-size:11px;opacity:0.65;">前 ${Math.min(36, visibleTokens.length)} 项可视化槽位</span></h2>
+          <div class="slot-visual-grid">${slotCards || '<div style="font-size:12px;opacity:0.65;">该组件复用子组件或无独立视觉变量</div>'}</div>
+        </div>
+
+        <div class="preview-card">
+          <h2><span>3. ${comp.id} 全量 CSS 变量清单（共 ${visibleTokens.length} 项，100% 列举）</span><span style="font-size:11px;opacity:0.65;">点击任意行可在右侧调音台定位修改</span></h2>
+          <div class="token-table-wrap">
+            <table class="token-ref">
+              <thead>
+                <tr>
+                  <th>CSS 变量名</th>
+                  <th>属性分类</th>
+                  <th>继承/覆盖状态</th>
+                  <th>当前声明表达式</th>
+                  <th>浏览器实时计算值</th>
+                </tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      mountAllVueSpecimens();
+    }
+
+    function buildTokenEditorRow(t, scopeType, compId = '') {
+      const currentVal = state.manualOverrides[t.cssVar] ?? state.seedVars[t.cssVar] ?? (state.mode === 'dark' && t.cssDark ? t.cssDark : t.cssLight);
+      const isModified = t.cssVar in state.manualOverrides;
+      const computed = getComputedVar(t.cssVar);
+
+      let extraControl = '';
+      if (t.group === 'color' && !/mix|opacity/.test(t.key)) {
+        const hex = resolveColorHex(t.cssVar);
+        extraControl = `<input type="color" value="${hex}" data-color-for="${t.cssVar}" data-scope="${scopeType}" data-comp="${compId}" data-tkey="${t.key}" />`;
+      } else {
+        const pxMatch = /^(-?\d+(?:\.\d+)?)(px|%)$/.exec(computed || currentVal);
+        if (pxMatch) {
+          const num = Number(pxMatch[1]);
+          const unit = pxMatch[2];
+          const max = unit === '%' ? 100 : /height|width|size/.test(t.key) ? 120 : 40;
+          extraControl = `<input type="range" min="0" max="${max}" step="${num % 1 !== 0 ? 0.5 : 1}" value="${Math.max(0, Math.min(max, num))}" data-range-for="${t.cssVar}" data-unit="${unit}" data-scope="${scopeType}" data-comp="${compId}" data-tkey="${t.key}" />`;
+        }
+      }
+
+      return `
+        <div class="token-editor-item ${isModified ? 'modified' : ''}" id="te-${t.cssVar}">
+          <div class="te-head">
+            <span class="te-name">${t.cssVar}</span>
+            ${isModified ? `<button class="te-reset" data-reset-var="${t.cssVar}" data-scope="${scopeType}" data-comp="${compId}" data-tkey="${t.key}">↺ 重置</button>` : ''}
+          </div>
+          <div class="te-controls color-row">
+            ${extraControl}
+            <input class="st-input mono" value="${currentVal.replaceAll('"', '&quot;')}" data-input-for="${t.cssVar}" data-scope="${scopeType}" data-comp="${compId}" data-tkey="${t.key}" />
+          </div>
+          <div class="te-sub">
+            <span>DTCG: ${t.dtcgLight}</span>
+            <span>计算值: ${computed ? computed.slice(0, 26) : '-'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspector() {
+      const body = document.getElementById('insp-body');
+      const q = state.tokenSearch.trim().toLowerCase();
+      const matchFilter = (t) =>
+        (state.groupFilter === 'all' || t.group === state.groupFilter) &&
+        (!q || t.cssVar.toLowerCase().includes(q) || t.dtcgLight.toLowerCase().includes(q));
+
+      if (state.view === 'component' && state.activeComp) {
+        const comp = state.catalog.components.find(c => c.id === state.activeComp);
+        document.getElementById('insp-heading').textContent = `${comp.id} 变量精修 (${comp.publicCount})`;
+        const list = comp.tokens
+          .filter(t => state.showInternal || t.visibility === 'public')
+          .filter(matchFilter);
+
+        body.innerHTML = `
+          <div class="insp-section">
+            <div class="insp-sec-title">
+              <span>📦 ${comp.id} 专属 CSS 变量 (${list.length} 项)</span>
+            </div>
+            ${list.map(t => buildTokenEditorRow(t, 'component', comp.id)).join('') || '<div style="font-size:12px;color:#64748b;">当前筛选条件下无变量</div>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === 'archetypes') {
+        document.getElementById('insp-heading').textContent = '六大原型家族总控变量';
+        const archSys = state.catalog.systemTokens
+          .filter(t => /^(control-|popup-|option-|surface-card-|radius-|border-width|shadow-|backdrop-filter|focus-ring-)/.test(t.key))
+          .filter(matchFilter);
+        body.innerHTML = `
+          <div class="insp-section">
+            <div class="insp-sec-title"><span>🧩 家族共享槽位 (${archSys.length} 项，改一处统管整族)</span></div>
+            ${archSys.map(t => buildTokenEditorRow(t, 'system')).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // GLOBAL & AI SEED INSPECTOR
+      document.getElementById('insp-heading').textContent = 'AI 种子与 110 项系统总控';
+      const presetNames = [
+        ['defaultLight', '默认青绿 (Default)'],
+        ['firefly', '荧光双品牌 (Firefly)'],
+        ['linearDark', '极简深邃 (Linear)'],
+        ['neoBrutal', '新粗野主义 (Brutal)'],
+        ['glassLight', '亮色毛玻璃 (Glass)'],
+        ['glassDark', '暗黑毛玻璃 (Glass Dark)'],
+        ['warmLuxury', '暖金高奢 (Luxury)'],
+        ['emeraldEnterprise', '紧凑翡翠 (Enterprise)'],
+      ];
+      const sysList = state.catalog.systemTokens.filter(matchFilter);
+
+      body.innerHTML = `
+        <div class="insp-section">
+          <div class="insp-sec-title"><span>✨ 一键异构皮肤预设 (Themes.fromSeed)</span></div>
+          <div class="preset-grid" id="preset-grid">
+            ${presetNames.map(([k, label]) => `
+              <button class="preset-btn ${state.activePreset === k ? 'active' : ''}" data-preset="${k}">${label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-sec-title"><span>🤖 AI / 截图高层种子生成器 (自动传导 104 组件)</span></div>
+          <div class="seed-grid">
+            <div class="field-mini">
+              <label>主行动色 Primary</label>
+              <div class="color-row">
+                <input type="color" id="sf-primary" value="${state.seedForm.primary}" />
+                <input class="st-input mono" id="sf-primary-txt" value="${state.seedForm.primary}" />
+              </div>
+            </div>
+            <div class="field-mini">
+              <label>选中/焦点色 Accent</label>
+              <div class="color-row">
+                <input type="color" id="sf-accent" value="${state.seedForm.accent}" />
+                <input class="st-input mono" id="sf-accent-txt" value="${state.seedForm.accent}" />
+              </div>
+            </div>
+            <div class="field-mini">
+              <label>页面背景 Surface</label>
+              <div class="color-row">
+                <input type="color" id="sf-surface" value="${state.seedForm.surface}" />
+                <input class="st-input mono" id="sf-surface-txt" value="${state.seedForm.surface}" />
+              </div>
+            </div>
+            <div class="field-mini">
+              <label>主文字色 Content</label>
+              <div class="color-row">
+                <input type="color" id="sf-content" value="${state.seedForm.content}" />
+                <input class="st-input mono" id="sf-content-txt" value="${state.seedForm.content}" />
+              </div>
+            </div>
+            <div class="field-mini">
+              <label>全局圆角风格 Radius</label>
+              <select class="st-select" id="sf-radius">
+                ${['none', 'sharp', 'sm', 'md', 'lg', 'xl', 'pill'].map(r => `<option value="${r}" ${state.seedForm.radius === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-mini">
+              <label>全局线宽 BorderWidth</label>
+              <select class="st-select" id="sf-bw">
+                ${['0px', '1px', '1.5px', '2px', '3px'].map(b => `<option value="${b}" ${state.seedForm.borderWidth === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-mini">
+              <label>全局阴影质感 Shadow</label>
+              <select class="st-select" id="sf-shadow">
+                ${['none', 'crisp', 'soft', 'brutal'].map(s => `<option value="${s}" ${state.seedForm.shadow === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-mini">
+              <label>浮层毛玻璃 Blur</label>
+              <select class="st-select" id="sf-blur">
+                ${['none', 'sm', 'md', 'lg'].map(b => `<option value="${b}" ${state.seedForm.backdropBlur === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <button class="btn-act primary" id="run-seed-btn" style="width:100%;margin-top:10px;">⚡ 用以上 AI 种子重新派生全套色阶与对比度</button>
+        </div>
+
+        <div class="insp-section" style="border-bottom:none;">
+          <div class="insp-sec-title"><span>🎛️ 全部系统级变量 (--${state.prefix}-sys-* · ${sysList.length} 项)</span></div>
+          ${sysList.map(t => buildTokenEditorRow(t, 'system')).join('')}
+        </div>
+      `;
+    }
+
+    window.jumpComp = async function (compId) {
+      state.view = 'component';
+      state.activeComp = compId;
+      await loadComponentCss(compId);
+      renderNavTree();
+      setTimeout(() => {
+        renderCenterCanvas();
+        renderInspector();
+      }, 50);
+    };
+
+    window.focusTokenInInspector = function (cssVar) {
+      state.groupFilter = 'all';
+      document.querySelectorAll('#group-tabs .g-tab').forEach(b => b.classList.toggle('active', b.dataset.group === 'all'));
+      renderInspector();
+      const target = document.getElementById(`te-${cssVar}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.style.outline = '2px solid #14b8a6';
+        setTimeout(() => { target.style.outline = ''; }, 1400);
+      }
+    };
+
+    function applySingleTokenEdit(cssVar, newVal, scope, compId, tKey) {
+      state.manualOverrides[cssVar] = newVal;
+      if (scope === 'system') {
+        state.dtcgEdits.system[tKey] = { ...(state.dtcgEdits.system[tKey] || {}), [state.mode]: newVal };
+      } else if (scope === 'component' && compId) {
+        state.dtcgEdits.components[compId] ??= {};
+        state.dtcgEdits.components[compId][tKey] = {
+          ...(state.dtcgEdits.components[compId][tKey] || {}),
+          [state.mode]: newVal,
+        };
+      }
+      // Update CSS variable in place at 60fps so real mounted Vue components stay live and interactive!
+      syncPreviewStyles();
+      const editorCard = document.getElementById(`te-${cssVar}`);
+      if (editorCard) editorCard.classList.add('modified');
+    }
+
+    // Event Delegation
+    document.getElementById('platform-select').addEventListener('change', (e) => {
+      state.platform = e.target.value;
+      state.seedVars = {};
+      state.manualOverrides = {};
+      loadCatalog();
+    });
+
+    document.getElementById('mode-select').addEventListener('change', (e) => {
+      state.mode = e.target.value;
+      syncPreviewStyles();
+      setTimeout(() => {
+        renderCenterCanvas();
+        renderInspector();
+      }, 40);
+    });
+
+    document.getElementById('nav-global').addEventListener('click', () => {
+      state.view = 'global';
+      renderNavTree();
+      renderCenterCanvas();
+      renderInspector();
+    });
+
+    document.getElementById('nav-archetypes').addEventListener('click', () => {
+      state.view = 'archetypes';
+      renderNavTree();
+      renderCenterCanvas();
+      renderInspector();
+    });
+
+    document.getElementById('comp-search').addEventListener('input', (e) => {
+      state.compSearch = e.target.value;
+      renderNavTree();
+    });
+
+    document.getElementById('comp-tree').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-comp]');
+      if (btn) window.jumpComp(btn.dataset.comp);
+    });
+
+    document.getElementById('token-filter').addEventListener('input', (e) => {
+      state.tokenSearch = e.target.value;
+      renderInspector();
+    });
+
+    document.getElementById('toggle-internal').addEventListener('change', (e) => {
+      state.showInternal = e.target.checked;
+      renderCenterCanvas();
+      renderInspector();
+    });
+
+    document.getElementById('group-tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-group]');
+      if (!tab) return;
+      state.groupFilter = tab.dataset.group;
+      document.querySelectorAll('#group-tabs .g-tab').forEach(b => b.classList.toggle('active', b === tab));
+      renderInspector();
+    });
+
+    document.getElementById('insp-body').addEventListener('click', async (e) => {
+      const presetBtn = e.target.closest('[data-preset]');
+      if (presetBtn) {
+        const key = presetBtn.dataset.preset;
+        state.activePreset = key;
+        state.seedVars = { ...(state.catalog.presets[key] || {}) };
+        if (state.seedVars[`--${state.prefix}-color-scheme`]) {
+          state.mode = state.seedVars[`--${state.prefix}-color-scheme`];
+          document.getElementById('mode-select').value = state.mode;
+        } else if (key === 'defaultLight') {
+          state.mode = 'light';
+          document.getElementById('mode-select').value = 'light';
+        }
+        syncPreviewStyles();
+        setTimeout(() => {
+          renderCenterCanvas();
+          renderInspector();
+        }, 40);
+        return;
+      }
+
+      if (e.target.id === 'run-seed-btn') {
+        const seed = {
+          primary: document.getElementById('sf-primary-txt').value,
+          accent: document.getElementById('sf-accent-txt').value,
+          surface: document.getElementById('sf-surface-txt').value,
+          content: document.getElementById('sf-content-txt').value,
+          radius: document.getElementById('sf-radius').value,
+          borderWidth: document.getElementById('sf-bw').value,
+          shadow: document.getElementById('sf-shadow').value,
+          backdropBlur: document.getElementById('sf-blur').value,
+          mode: state.mode,
+        };
+        state.seedForm = { ...state.seedForm, ...seed };
+        const res = await fetch('/api/from-seed', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ prefix: state.prefix, seed }),
+        });
+        const data = await res.json();
+        if (data.error) {
+          showToast(data.error, true);
+          return;
+        }
+        state.activePreset = '';
+        state.seedVars = data.vars;
+        syncPreviewStyles();
+        showToast('✓ 已由 AI 种子自动派生 OKLCH 色阶与全局对比度！');
+        setTimeout(() => {
+          renderCenterCanvas();
+          renderInspector();
+        }, 40);
+        return;
+      }
+
+      const resetBtn = e.target.closest('[data-reset-var]');
+      if (resetBtn) {
+        const cssVar = resetBtn.dataset.resetVar;
+        delete state.manualOverrides[cssVar];
+        syncPreviewStyles();
+        renderCenterCanvas();
+        renderInspector();
+      }
+    });
+
+    document.getElementById('insp-body').addEventListener('input', (e) => {
+      const t = e.target;
+      // Sync seed color pickers with text fields
+      if (t.id && t.id.startsWith('sf-') && t.type === 'color') {
+        const txt = document.getElementById(`${t.id}-txt`);
+        if (txt) txt.value = t.value;
+        return;
+      }
+
+      if (t.dataset.colorFor) {
+        const cssVar = t.dataset.colorFor;
+        const txtInput = document.querySelector(`[data-input-for="${cssVar}"]`);
+        if (txtInput) txtInput.value = t.value;
+        applySingleTokenEdit(cssVar, t.value, t.dataset.scope, t.dataset.comp, t.dataset.tkey);
+        return;
+      }
+
+      if (t.dataset.rangeFor) {
+        const cssVar = t.dataset.rangeFor;
+        const val = `${t.value}${t.dataset.unit}`;
+        const txtInput = document.querySelector(`[data-input-for="${cssVar}"]`);
+        if (txtInput) txtInput.value = val;
+        applySingleTokenEdit(cssVar, val, t.dataset.scope, t.dataset.comp, t.dataset.tkey);
+        return;
+      }
+
+      if (t.dataset.inputFor) {
+        applySingleTokenEdit(t.dataset.inputFor, t.value, t.dataset.scope, t.dataset.comp, t.dataset.tkey);
+      }
+    });
+
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      state.seedVars = {};
+      state.manualOverrides = {};
+      state.dtcgEdits = { system: {}, components: {} };
+      state.activePreset = 'defaultLight';
+      syncPreviewStyles();
+      renderCenterCanvas();
+      renderInspector();
+      showToast('已恢复默认样式');
+    });
+
+    function refreshExportModalContent() {
+      const merged = { ...state.seedVars, ...state.manualOverrides };
+      const pre = document.getElementById('export-pre');
+      if (state.exportFormat === 'json') {
+        pre.textContent = JSON.stringify(merged, null, 2);
+      } else {
+        const lines = Object.entries(merged).map(([k, v]) => `  ${k}: ${v};`).join('\n');
+        pre.textContent = `:root {\n${lines || '  /* 当前为默认主题，无额外覆盖项 */'}\n}`;
+      }
+    }
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      document.getElementById('export-modal').classList.add('open');
+      refreshExportModalContent();
+    });
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      document.getElementById('export-modal').classList.remove('open');
+    });
+    document.getElementById('exp-tab-json').addEventListener('click', (e) => {
+      state.exportFormat = 'json';
+      e.target.classList.add('active');
+      document.getElementById('exp-tab-css').classList.remove('active');
+      refreshExportModalContent();
+    });
+    document.getElementById('exp-tab-css').addEventListener('click', (e) => {
+      state.exportFormat = 'css';
+      e.target.classList.add('active');
+      document.getElementById('exp-tab-json').classList.remove('active');
+      refreshExportModalContent();
+    });
+    document.getElementById('copy-export-btn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('export-pre').textContent);
+      showToast('✓ 已复制到剪贴板！');
+    });
+
+    document.getElementById('save-dtcg-btn').addEventListener('click', async () => {
+      const sysCount = Object.keys(state.dtcgEdits.system).length;
+      const compCount = Object.values(state.dtcgEdits.components).reduce((acc, m) => acc + Object.keys(m).length, 0);
+      if (!sysCount && !compCount) {
+        showToast('提示：AI 预设适合点击左侧“导出皮肤”；直接拖动或修改具体变量后可写回 DTCG 默认真源。', true);
+        return;
+      }
+      const res = await fetch('/api/save-dtcg', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          systemUpdates: state.dtcgEdits.system,
+          componentUpdates: state.dtcgEdits.components,
+        }),
+      });
+      if (res.ok) {
+        state.dtcgEdits = { system: {}, components: {} };
+        showToast(`✓ 已写回 DTCG JSON 真源（${sysCount} 项系统 + ${compCount} 项组件变量）并重编译双端样式！`);
+        await loadCatalog();
+      } else {
+        showToast('写回失败，请查看终端日志', true);
+      }
+    });
+
+    loadCatalog();
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+{
+  "comp": {
+    "alert": {
+      "action-margin-left": {
+        "$type": "dimension",
+        "$value": "{sys.space-5}"
+      },
+      "border-radius": {
+        "$type": "dimension",
+        "$value": "{sys.radius-md}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{sys.border-width}"
+      },
+      "close-duration": {
+        "$type": "duration",
+        "$value": "{sys.motion-duration-slow}"
+      },
+      "close-margin-left": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "default-danger-bg": {
+        "$type": "color",
+        "$value": "{sys.color-status-danger}"
+      },
+      "default-default-bg": {
+        "$type": "color",
+        "$value": "{sys.color-status-default}"
+      },
+      "default-default-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-default}"
+      },
+      "default-info-bg": {
+        "$type": "color",
+        "$value": "{sys.color-status-info}"
+      },
+      "default-solid-color": {
+        "$type": "color",
+        "$value": "{sys.color-content-on-action}"
+      },
+      "default-success-bg": {
+        "$type": "color",
+        "$value": "{sys.color-status-success}"
+      },
+      "default-warning-bg": {
+        "$type": "color",
+        "$value": "{sys.color-status-warning}"
+      },
+      "font-size-content": {
+        "$type": "color",
+        "$value": "{sys.font-size-md}"
+      },
+      "font-size-title": {
+        "$type": "color",
+        "$value": "{sys.font-size-lg}"
+      },
+      "font-weight-title": {
+        "$type": "fontWeight",
+        "$value": "{sys.font-weight-medium}"
+      },
+      "icon-margin-right": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "icon-size": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "1.5715"
+      },
+      "line-height-title": {
+        "$type": "number",
+        "$value": "1.5"
+      },
+      "outline-danger-border": {
+        "$type": "color",
+        "$value": "{sys.color-status-danger}"
+      },
+      "outline-danger-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "outline-danger-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-danger}"
+      },
+      "outline-danger-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "outline-default-border": {
+        "$type": "color",
+        "$value": "{sys.color-border-default}"
+      },
+      "outline-default-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "outline-default-icon": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "outline-default-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "outline-info-border": {
+        "$type": "color",
+        "$value": "{sys.color-status-info}"
+      },
+      "outline-info-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "outline-info-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-info}"
+      },
+      "outline-info-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "outline-success-border": {
+        "$type": "color",
+        "$value": "{sys.color-status-success}"
+      },
+      "outline-success-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "outline-success-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-success}"
+      },
+      "outline-success-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "outline-warning-border": {
+        "$type": "color",
+        "$value": "{sys.color-status-warning}"
+      },
+      "outline-warning-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "outline-warning-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-warning}"
+      },
+      "outline-warning-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "padding-horizontal": {
+        "$type": "dimension",
+        "$value": "{sys.space-6}"
+      },
+      "padding-horizontal-with-title": {
+        "$type": "color",
+        "$value": "{sys.space-6}"
+      },
+      "padding-vertical": {
+        "$type": "dimension",
+        "$value": "{sys.space-4}"
+      },
+      "padding-vertical-with-title": {
+        "$type": "color",
+        "$value": "{sys.space-6}"
+      },
+      "standard-danger-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-danger} {sys.recipe-standard-bg-mix}, {sys.color-surface-default})"
+      },
+      "standard-danger-border": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-danger} {sys.recipe-standard-border-mix}, {sys.color-surface-default})"
+      },
+      "standard-danger-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "standard-danger-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-danger}"
+      },
+      "standard-danger-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "standard-default-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-content-primary} 5%, {sys.color-surface-default})"
+      },
+      "standard-default-border": {
+        "$type": "color",
+        "$value": "{sys.color-border-default}"
+      },
+      "standard-default-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "standard-default-icon": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "standard-default-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "standard-info-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-info} {sys.recipe-standard-bg-mix}, {sys.color-surface-default})"
+      },
+      "standard-info-border": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-info} {sys.recipe-standard-border-mix}, {sys.color-surface-default})"
+      },
+      "standard-info-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "standard-info-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-info}"
+      },
+      "standard-info-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "standard-success-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-success} {sys.recipe-standard-bg-mix}, {sys.color-surface-default})"
+      },
+      "standard-success-border": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-success} {sys.recipe-standard-border-mix}, {sys.color-surface-default})"
+      },
+      "standard-success-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "standard-success-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-success}"
+      },
+      "standard-success-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "standard-warning-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-warning} {sys.recipe-standard-bg-mix}, {sys.color-surface-default})"
+      },
+      "standard-warning-border": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-warning} {sys.recipe-standard-border-mix}, {sys.color-surface-default})"
+      },
+      "standard-warning-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "standard-warning-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-warning}"
+      },
+      "standard-warning-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "title-margin-bottom": {
+        "$type": "dimension",
+        "$value": "{sys.space-2}"
+      },
+      "tonal-danger-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-danger} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "tonal-danger-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "tonal-danger-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-danger}"
+      },
+      "tonal-danger-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "tonal-default-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-content-primary} {sys.recipe-tonal-neutral-default}, transparent)"
+      },
+      "tonal-default-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "tonal-default-icon": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "tonal-default-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "tonal-info-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-info} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "tonal-info-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "tonal-info-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-info}"
+      },
+      "tonal-info-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "tonal-success-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-success} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "tonal-success-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "tonal-success-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-success}"
+      },
+      "tonal-success-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "tonal-warning-bg": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color-status-warning} {sys.recipe-tonal-mix}, transparent)"
+      },
+      "tonal-warning-content": {
+        "$type": "color",
+        "$value": "{sys.color-content-secondary}"
+      },
+      "tonal-warning-icon": {
+        "$type": "color",
+        "$value": "{sys.color-status-warning}"
+      },
+      "tonal-warning-title": {
+        "$type": "color",
+        "$value": "{sys.color-content-primary}"
+      },
+      "box-shadow": {
+        "$type": "shadow",
+        "$value": "none"
+      }
+    }
+  }
+}
