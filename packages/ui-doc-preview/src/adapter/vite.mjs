@@ -230,7 +230,9 @@ export function vueMarkdownDocs(options = {}) {
         path: pagePath,
         lang,
         content: resolved?.content ?? raw,
-        frontmatter: resolved?.frontmatter ?? parsed.frontmatter,
+        frontmatter:
+          resolved?.frontmatter ??
+          (resolved?.content !== undefined ? parseFrontmatter(resolved.content).frontmatter : parsed.frontmatter),
       })
     }
 

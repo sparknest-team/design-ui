@@ -254,9 +254,22 @@ export function renderMarkdownDocument({
   })
   addContainerSupport(md)
 
-  if (normalizeLink) {
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`
+  if (normalizeLink || normalizedBase !== '/') {
     const prev = md.normalizeLink.bind(md)
-    md.normalizeLink = (href) => prev(normalizeLink(href))
+    md.normalizeLink = (href) => {
+      let target = normalizeLink ? normalizeLink(href) : href
+      if (
+        normalizedBase !== '/' &&
+        typeof target === 'string' &&
+        target.startsWith('/') &&
+        !target.startsWith('//') &&
+        !target.startsWith(normalizedBase)
+      ) {
+        target = normalizedBase.slice(0, -1) + target
+      }
+      return prev(target)
+    }
   }
 
   // Track unique heading slugs and inject clickable header anchors.
