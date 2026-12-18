@@ -49,7 +49,6 @@ Vue 和 React 独立维护源码、CSS、token、hooks、工具函数、构建�
 | maple-design-mobile       | `packages/touch-emulator`     | `@maple-design/touch-emulator-vue`     | 否   |
 | maple-design-mobile       | `packages/ui`                 | `@maple-design/ui-vue`                 | 否   |
 | maple-design-mobile       | `packages/use`                | `@maple-design/use-vue`                | 否   |
-| maple-design-mobile       | `packages/vite-plugins`       | `@maple-design/vite-plugins-vue`       | 否   |
 | maple-design-mobile       | `packages/vscode-extension`   | `maple-vscode-extension-vue`           | 是   |
 | cedar-design-web-react    | `.`                           | `@cedar-design/workspace-react`        | 是   |
 | cedar-design-web-react    | `packages/cli`                | `@cedar-design/cli-react`              | 是   |
