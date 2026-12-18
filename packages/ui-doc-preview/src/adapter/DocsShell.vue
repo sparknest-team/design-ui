@@ -329,7 +329,7 @@ onBeforeUnmount(() => {
         </nav>
 
         <div v-if="showSidebar" class="ds-sidebar-groups">
-          <div v-for="group in sidebar" :key="group.text" class="ds-sidebar-group">
+          <div v-for="(group, groupIndex) in sidebar" :key="`${group.text}-${groupIndex}`" class="ds-sidebar-group">
             <router-link
               v-if="group.link && !group.children?.length"
               :to="group.link"

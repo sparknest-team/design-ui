@@ -205,3 +205,78 @@ test('built package exports compiled ESM, declarations, combined CSS, and does n
   const pluginConfig = docsPlugin?.config?.()
   assert.equal(pluginConfig?.optimizeDeps?.exclude, undefined)
 })
+
+test('renderMarkdownDocument applies non-root base prefix once to root-relative markdown links', () => {
+  const workDir = join(tmpdir(), 'ds-md-base-' + process.pid)
+  return (async () => {
+    await mkdir(workDir, { recursive: true })
+    const md = '# Guide\n\n[Quickstart](/zh-CN/guide/quickstart/) · [Theme](/guide/theme.html) · [External](https://maple.show/) · [Anchor](#top)\n'
+    const rendered = renderMarkdownDocument({
+      source: md,
+      filePath: join(workDir, 'README.md'),
+      root: workDir,
+      base: '/vue/',
+      isBuild: true,
+      normalizeLink: (href) => (href === '/guide/theme.html' ? '/vue/zh-CN/guide/theme/' : href),
+      renderPreviewNode: () => '',
+    })
+    assert.match(rendered.html, /href="\/vue\/zh-CN\/guide\/quickstart\/"/)
+    assert.match(rendered.html, /href="\/vue\/zh-CN\/guide\/theme\/"/)
+    assert.match(rendered.html, /href="https:\/\/maple\.show\/"/)
+    assert.match(rendered.html, /href="#top"/)
+  })().finally(() => rm(workDir, { recursive: true, force: true }))
+})
+
+test('vueMarkdownDocs preserves frontmatter rewritten inside resolvePage content', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'ds-vite-frontmatter-'))
+  const previewRoot = fileURLToPath(new URL('..', import.meta.url))
+  try {
+    await mkdir(join(root, 'docs'), { recursive: true })
+    await writeFile(
+      join(root, 'docs', 'home.md'),
+      '---\npermalink: /\nhome: true\nactions:\n  - text: Quickstart\n    link: /guide/quickstart/\n---\n\n# Home\n',
+    )
+    await writeFile(
+      join(root, 'index.html'),
+      '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="app"></div><script type="module" src="/main.ts"></script></body></html>',
+    )
+    await writeFile(
+      join(root, 'main.ts'),
+      "import { pages } from 'virtual:docs-site'\nwindow.__PAGES__ = pages\n",
+    )
+    await build({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      resolve: {
+        alias: {
+          '@sparknest/ui-doc-preview-vue': join(previewRoot, 'dist/index.js'),
+          vue: createRequire(join(previewRoot, 'package.json')).resolve('vue'),
+          'vue-router': createRequire(join(previewRoot, 'package.json')).resolve('vue-router'),
+        },
+      },
+      plugins: [
+        vue(),
+        vueMarkdownDocs({
+          docsDir: 'docs',
+          siteTitle: 'Frontmatter Test',
+          previewPackage: '@sparknest/ui-doc-preview-vue',
+          resolvePage: (_filePath, raw) => ({
+            path: '/zh-CN/',
+            lang: 'zh-CN',
+            content: raw.replace('link: /guide/quickstart/', 'link: /zh-CN/guide/quickstart/'),
+          }),
+        }),
+      ],
+      build: { outDir: 'dist' },
+    })
+
+    const assetsDir = join(root, 'dist', 'assets')
+    const assets = await readdir(assetsDir)
+    const contents = await Promise.all(assets.map((name) => readFile(join(assetsDir, name), 'utf8')))
+    assert.equal(contents.some((text) => text.includes('/zh-CN/guide/quickstart/')), true)
+    assert.equal(contents.some((text) => text.includes('link:"/guide/quickstart/"') || text.includes('"/guide/quickstart/"')), false)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
