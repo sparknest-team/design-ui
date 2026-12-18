@@ -84,7 +84,6 @@ export function auditRuntimeDependencies(repositoryRoot, library) {
     ...toolingFiles(resolve(repositoryRoot, 'packages', config.directory, 'docs/site')),
     ...toolingFiles(resolve(repositoryRoot, 'packages', config.directory, 'docs/.vuepress')),
     ...toolingFiles(resolve(repositoryRoot, 'packages', 'cli', 'src')),
-    ...toolingFiles(resolve(repositoryRoot, 'packages', 'vite-plugins', 'src')),
   ]
   using api = new API()
   const violations = []
