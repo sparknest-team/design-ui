@@ -1,7 +1,7 @@
 {
   "comp": {
     "map": {
-      "locate-me-bg": {
+      "locate-me-background-color": {
         "$type": "color",
         "$value": "var(--c-color-bg-white)"
       },
@@ -37,7 +37,7 @@
         "$type": "dimension",
         "$value": "{sys.font-size-xs}"
       },
-      "poi-bg": {
+      "poi-background-color": {
         "$type": "color",
         "$value": "{ref.gray-10}"
       },
@@ -57,11 +57,11 @@
         "$type": "dimension",
         "$value": "{sys.font-size-md}"
       },
-      "poi-padding-x": {
+      "poi-padding-horizontal": {
         "$type": "dimension",
         "$value": "{sys.space-8}"
       },
-      "poi-padding-y": {
+      "poi-padding-vertical": {
         "$type": "dimension",
         "$value": "var(--c-spacing-5)"
       },
@@ -93,11 +93,11 @@
         "$type": "dimension",
         "$value": "var(--c-size-6)"
       },
-      "search-box-padding-x": {
+      "search-box-padding-horizontal": {
         "$type": "dimension",
         "$value": "{sys.space-5}"
       },
-      "search-box-padding-y": {
+      "search-box-padding-vertical": {
         "$type": "dimension",
         "$value": "7px"
       },
@@ -113,15 +113,15 @@
         "$type": "color",
         "$value": "{ref.color-text-1}"
       },
-      "search-item-padding-x": {
+      "search-item-padding-horizontal": {
         "$type": "dimension",
         "$value": "{sys.space-5}"
       },
-      "search-item-padding-y": {
+      "search-item-padding-vertical": {
         "$type": "dimension",
         "$value": "{sys.space-4}"
       },
-      "search-item-selected-bg": {
+      "search-item-selected-background-color": {
         "$type": "color",
         "$value": "{ref.color-fill-1}"
       },
@@ -137,7 +137,7 @@
         "$type": "color",
         "$value": "{ref.color-text-3}"
       },
-      "tips-padding-y": {
+      "tips-padding-vertical": {
         "$type": "dimension",
         "$value": "var(--c-spacing-5)"
       },

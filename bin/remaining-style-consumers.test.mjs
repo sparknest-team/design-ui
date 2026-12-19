@@ -75,11 +75,11 @@ for (const component of ['date-range', 'time-range']) {
     assert.ok(values(css, ':root', token).includes('var(--mp-sys-color-surface-overlay)'))
     assert.ok(values(css, shell, 'background').includes('var(' + token + ')'))
     for (const alias of [
-      '--mp-picker-background',
+      '--mp-picker-background-color',
       ...(component === 'date-range' ? ['--mp-date-picker-body-background-color'] : []),
     ])
       assert.ok(values(css, shell, alias).includes('var(' + token + ')'), alias)
-    assert.ok(values(css, '.mp-picker', 'background').includes('var(--mp-picker-background)'))
+    assert.ok(values(css, '.mp-picker', 'background').includes('var(--mp-picker-background-color)'))
     if (component === 'date-range')
       assert.ok(
         values(css, '.mp-date-picker__body', 'background-color').includes(
@@ -110,7 +110,7 @@ for (const [component, selectors] of [
 
 test('time uses the shared picker scroll motion rather than obsolete panel transition selectors', async () => {
   const css = await compile('time', ['picker'])
-  assert.ok(values(css, '.mp-time-picker', 'background').includes('var(--mp-time-picker-body-background)'))
+  assert.ok(values(css, '.mp-time-picker', 'background').includes('var(--mp-time-picker-body-background-color)'))
   assert.ok(
     values(css, '.mp-picker__scroller', 'transition-timing-function').includes('var(--mp-picker-scroll-easing)'),
   )

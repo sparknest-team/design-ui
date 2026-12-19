@@ -22,7 +22,7 @@
 | `--c-tree-size-xs-icon-size` | Tree size 类选择内部有效图标尺寸，供 switcher、indent 与节点 padding 计算消费。 |
 | `--c-tree-size-sm-icon-size` | Tree size 类选择内部有效图标尺寸，供 switcher、indent 与节点 padding 计算消费。 |
 | `--c-tree-size-lg-icon-size` | Tree size 类选择内部有效图标尺寸，供 switcher、indent 与节点 padding 计算消费。 |
-| `--c-page-header-back-hover-bg` | 返回按钮 hover/focus-visible 伪元素背景。 |
+| `--c-page-header-back-hover-background-color` | 返回按钮 hover/focus-visible 伪元素背景。 |
 | `--c-page-header-back-hover-size` | 返回按钮伪元素宽高，不推移标题布局。 |
 | `--c-split-trigger-size-icon-wrapper` | 水平手柄 height／竖直手柄 width。 |
 | `--c-image-preview-arrow-font-size` | PreviewGroup 两端箭头按钮 font-size。 |

@@ -5,7 +5,7 @@
         "$type": "dimension",
         "$value": "96px"
       },
-      "background": {
+      "background-color": {
         "$type": "color",
         "$value": "{ref.color-bg-2}"
       },
@@ -45,13 +45,13 @@
         "$type": "dimension",
         "$value": "3px"
       },
-      "event-background": {
+      "event-background-color": {
         "$type": "color",
         "$value": "{sys.color-state-selected}"
       },
       "event-background-image": {
         "$type": "color",
-        "$value": "linear-gradient( {comp.scheduler.event-background}, {comp.scheduler.event-background} )"
+        "$value": "linear-gradient( {comp.scheduler.event-background-color}, {comp.scheduler.event-background-color} )"
       },
       "event-color": {
         "$type": "color",
@@ -73,7 +73,7 @@
         "$type": "dimension",
         "$value": "4px"
       },
-      "event-radius": {
+      "event-border-radius": {
         "$type": "dimension",
         "$value": "4px"
       },
@@ -177,7 +177,7 @@
         "$type": "number",
         "$value": "3"
       },
-      "radius": {
+      "border-radius": {
         "$type": "dimension",
         "$value": "8px"
       },
@@ -193,7 +193,7 @@
         "$type": "number",
         "$value": "2"
       },
-      "selected-background": {
+      "selected-background-color": {
         "$type": "color",
         "$value": "{sys.color-state-selected}"
       },
@@ -209,7 +209,7 @@
         "$type": "other",
         "$value": "1"
       },
-      "subtle-background": {
+      "subtle-background-color": {
         "$type": "color",
         "$value": "{ref.color-fill-1}"
       },
@@ -217,7 +217,7 @@
         "$type": "dimension",
         "$value": "1000px"
       },
-      "today-background": {
+      "today-background-color": {
         "$type": "color",
         "$value": "{sys.color-state-selected}"
       },
@@ -225,7 +225,7 @@
         "$type": "color",
         "$value": "{sys.color-content-brand}"
       },
-      "unavailable-background": {
+      "unavailable-background-color": {
         "$type": "color",
         "$value": "{ref.color-fill-2}"
       },

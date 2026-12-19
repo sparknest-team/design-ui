@@ -59,12 +59,12 @@ try {
     results.push({ globalTheme, nestedDarkAndLight: 'passed' })
   }
   const overrides = {
-    '--c-layout-sider-background-light': 'rgb(20, 30, 40)',
+    '--c-layout-sider-background-color-light': 'rgb(20, 30, 40)',
     '--c-layout-font-color': 'rgb(210, 220, 230)',
     '--c-layout-sider-light-box-shadow': '0 3px 8px rgb(30, 40, 50)',
-    '--c-nav-menu-light-bg': 'rgb(10, 20, 30)',
-    '--c-nav-menu-light-item-bg-hover': 'rgb(40, 50, 60)',
-    '--c-nav-menu-light-item-bg-selected': 'rgb(70, 80, 90)',
+    '--c-nav-menu-light-background-color': 'rgb(10, 20, 30)',
+    '--c-nav-menu-light-item-background-color-hover': 'rgb(40, 50, 60)',
+    '--c-nav-menu-light-item-background-color-selected': 'rgb(70, 80, 90)',
     '--c-nav-menu-light-item-text-color': 'rgb(190, 200, 210)',
     '--c-nav-menu-light-item-text-color-selected': 'rgb(220, 230, 240)',
     '--c-nav-menu-light-item-text-color-disabled': 'rgb(110, 120, 130)',

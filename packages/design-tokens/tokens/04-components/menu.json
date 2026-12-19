@@ -3,25 +3,7 @@
     "menu": {
       "background-color": {
         "$type": "color",
-        "$value": "{sys.color-surface-overlay}",
-        "$extensions": {
-          "sparknest": {
-            "platforms": [
-              "maple"
-            ]
-          }
-        }
-      },
-      "bg": {
-        "$type": "other",
-        "$value": "{sys.color-surface-overlay}",
-        "$extensions": {
-          "sparknest": {
-            "platforms": [
-              "cedar"
-            ]
-          }
-        }
+        "$value": "{sys.color-surface-overlay}"
       },
       "border-color": {
         "$type": "color",
@@ -135,7 +117,7 @@
           }
         }
       },
-      "option-bg": {
+      "option-background-color": {
         "$type": "color",
         "$value": "transparent",
         "$extensions": {
@@ -146,11 +128,11 @@
           }
         }
       },
-      "option-bg-disabled": {
+      "option-background-color-disabled": {
         "$type": "color",
         "$value": "transparent"
       },
-      "option-bg-hover": {
+      "option-background-color-hover": {
         "$type": "color",
         "$value": "{ref.color-fill-2}",
         "$extensions": {
@@ -160,7 +142,7 @@
           }
         }
       },
-      "option-bg-selected": {
+      "option-background-color-selected": {
         "$type": "color",
         "$value": "{ref.color-fill-2}",
         "$extensions": {
@@ -171,13 +153,13 @@
           }
         }
       },
-      "option-bg-selected-hover": {
+      "option-background-color-selected-hover": {
         "$type": "color",
-        "$value": "{comp.menu.option-bg-selected}",
+        "$value": "{comp.menu.option-background-color-selected}",
         "$extensions": {
           "sparknest": {
-            "cedar": "{comp.menu.option-bg-selected}",
-            "maple": "{comp.menu.option-selected-background}"
+            "cedar": "{comp.menu.option-background-color-selected}",
+            "maple": "{comp.menu.option-selected-background-color}"
           }
         }
       },
@@ -290,7 +272,7 @@
           }
         }
       },
-      "option-selected-background": {
+      "option-selected-background-color": {
         "$type": "color",
         "$value": "{sys.color-state-hover}",
         "$extensions": {

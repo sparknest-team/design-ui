@@ -40,7 +40,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-presentation-edit-hover-background": {
+        "--c-field-presentation-edit-hover-background-color": {
           "visibility": "internal",
           "values": [
             "var(--c-color-fill-2)"
@@ -151,7 +151,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-presentation-radius": {
+        "--c-field-presentation-border-radius": {
           "visibility": "internal",
           "values": [
             "8px"
@@ -384,7 +384,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-selected-options-background": {
+        "--c-selected-options-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -464,7 +464,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-selected-options-radius": {
+        "--c-selected-options-border-radius": {
           "visibility": "public",
           "values": [
             "4px"
@@ -662,7 +662,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-selection-editor-radius": {
+        "--c-selection-editor-border-radius": {
           "visibility": "public",
           "values": [
             "8px"
@@ -743,7 +743,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-selection-editor-background": {
+        "--c-selection-editor-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -759,7 +759,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-selection-editor-muted-background": {
+        "--c-selection-editor-muted-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -775,7 +775,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-selection-editor-selected-background": {
+        "--c-selection-editor-selected-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-selected)"
@@ -1238,7 +1238,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-standard-info-bg": {
+        "--c-alert-standard-info-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-blue-1))"
@@ -1318,7 +1318,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-standard-success-bg": {
+        "--c-alert-standard-success-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-success-1))"
@@ -1398,7 +1398,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-standard-warning-bg": {
+        "--c-alert-standard-warning-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-warning-1))"
@@ -1478,7 +1478,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-standard-danger-bg": {
+        "--c-alert-standard-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-danger-1))"
@@ -1558,7 +1558,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-standard-default-bg": {
+        "--c-alert-standard-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -1638,7 +1638,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-tonal-info-bg": {
+        "--c-alert-tonal-info-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-blue-1))"
@@ -1702,7 +1702,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-tonal-success-bg": {
+        "--c-alert-tonal-success-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-success-1))"
@@ -1766,7 +1766,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-tonal-warning-bg": {
+        "--c-alert-tonal-warning-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-warning-1))"
@@ -1830,7 +1830,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-tonal-danger-bg": {
+        "--c-alert-tonal-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-danger-1))"
@@ -1894,7 +1894,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-alert-tonal-default-bg": {
+        "--c-alert-tonal-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -2325,7 +2325,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-anchor-color-bg-line": {
+        "--c-anchor-line-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -2341,7 +2341,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-anchor-color-bg-line-active": {
+        "--c-anchor-line-active-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -2389,7 +2389,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-anchor-title-padding-x": {
+        "--c-anchor-title-padding-horizontal": {
           "visibility": "public",
           "values": [
             "16px"
@@ -2405,7 +2405,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-anchor-title-padding-y": {
+        "--c-anchor-title-padding-vertical": {
           "visibility": "public",
           "values": [
             "4px"
@@ -2517,7 +2517,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-anchor-color-bg-title-hover": {
+        "--c-anchor-title-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -2579,15 +2579,15 @@
           ],
           "consumer": "local-css"
         },
-        "--c-auto-complete-popup-bg": {
+        "--c-auto-complete-popup-background-color": {
           "visibility": "public",
           "values": [
-            "var(--c-select-popup-bg)"
+            "var(--c-select-popup-background-color)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--c-select-popup-bg)"
+              "value": "var(--c-select-popup-background-color)"
             }
           ],
           "consumerProperties": [
@@ -2723,15 +2723,15 @@
           ],
           "consumer": "local-css"
         },
-        "--c-auto-complete-option-bg-default": {
+        "--c-auto-complete-option-background-color-default": {
           "visibility": "public",
           "values": [
-            "var(--c-select-popup-option-bg)"
+            "var(--c-select-popup-option-background-color)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--c-select-popup-option-bg)"
+              "value": "var(--c-select-popup-option-background-color)"
             }
           ],
           "consumerProperties": [
@@ -2739,15 +2739,15 @@
           ],
           "consumer": "local-css"
         },
-        "--c-auto-complete-option-bg-hover": {
+        "--c-auto-complete-option-background-color-hover": {
           "visibility": "public",
           "values": [
-            "var(--c-select-popup-option-bg-hover)"
+            "var(--c-select-popup-option-background-color-hover)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--c-select-popup-option-bg-hover)"
+              "value": "var(--c-select-popup-option-background-color-hover)"
             }
           ],
           "consumerProperties": [
@@ -2755,15 +2755,15 @@
           ],
           "consumer": "local-css"
         },
-        "--c-auto-complete-option-bg-selected": {
+        "--c-auto-complete-option-background-color-selected": {
           "visibility": "public",
           "values": [
-            "var(--c-select-popup-option-bg-selected)"
+            "var(--c-select-popup-option-background-color-selected)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--c-select-popup-option-bg-selected)"
+              "value": "var(--c-select-popup-option-background-color-selected)"
             }
           ],
           "consumerProperties": [
@@ -2771,15 +2771,15 @@
           ],
           "consumer": "local-css"
         },
-        "--c-auto-complete-option-bg-disabled": {
+        "--c-auto-complete-option-background-color-disabled": {
           "visibility": "public",
           "values": [
-            "var(--c-select-popup-option-bg-disabled)"
+            "var(--c-select-popup-option-background-color-disabled)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--c-select-popup-option-bg-disabled)"
+              "value": "var(--c-select-popup-option-background-color-disabled)"
             }
           ],
           "consumerProperties": [
@@ -2930,7 +2930,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-avatar-bg": {
+        "--c-avatar-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-4)"
@@ -3108,7 +3108,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-avatar-trigger-button-bg": {
+        "--c-avatar-trigger-button-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -3124,7 +3124,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-avatar-trigger-button-bg-hover": {
+        "--c-avatar-trigger-button-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -3156,7 +3156,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-avatar-trigger-overlay-bg": {
+        "--c-avatar-trigger-overlay-background-color": {
           "visibility": "public",
           "values": [
             "color-mix(in srgb, var(--c-color-black) 60%, transparent)"
@@ -3492,7 +3492,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-back-top-background": {
+        "--c-back-top-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-raised)"
@@ -3524,7 +3524,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-back-top-hover-background": {
+        "--c-back-top-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -4375,7 +4375,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-bg-color": {
+        "--c-badge-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-danger-7))",
@@ -4412,7 +4412,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-default-bg-color": {
+        "--c-badge-status-default-background-color": {
           "visibility": "public",
           "values": [
             "#e0e0e0"
@@ -4444,7 +4444,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-info-bg-color": {
+        "--c-badge-status-info-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-status-info)"
@@ -4476,7 +4476,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-success-bg-color": {
+        "--c-badge-status-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-status-success)"
@@ -4508,7 +4508,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-warning-bg-color": {
+        "--c-badge-status-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-status-warning)"
@@ -4540,7 +4540,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-danger-bg-color": {
+        "--c-badge-status-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-danger-7))",
@@ -4577,7 +4577,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-primary-bg-color": {
+        "--c-badge-status-primary-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-action-primary)"
@@ -4609,7 +4609,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-secondary-bg-color": {
+        "--c-badge-status-secondary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gray-6))"
@@ -4641,7 +4641,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-status-tertiary-bg-color": {
+        "--c-badge-status-tertiary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gray-7))"
@@ -4678,7 +4678,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-badge-variant-outline-bg-color": {
+        "--c-badge-variant-outline-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -5027,7 +5027,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-breadcrumb-bg-hover": {
+        "--c-breadcrumb-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -5043,7 +5043,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-breadcrumb-bg": {
+        "--c-breadcrumb-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -7299,7 +7299,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-switch-icon": {
+        "--c-calendar-background-color-switch-icon": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-5)"
@@ -7315,7 +7315,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-switch-icon-hover": {
+        "--c-calendar-background-color-switch-icon-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -7379,7 +7379,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-circle-selected": {
+        "--c-calendar-background-color-circle-selected": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -7396,7 +7396,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-cell-in-range": {
+        "--c-calendar-background-color-cell-in-range": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -7412,7 +7412,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-cell-disabled": {
+        "--c-calendar-background-color-cell-disabled": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -7444,7 +7444,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-cell-range-boundary": {
+        "--c-calendar-background-color-cell-range-boundary": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -7460,7 +7460,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-cell-hover-in-range": {
+        "--c-calendar-background-color-cell-hover-in-range": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -7492,7 +7492,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-bg-cell-hover-range-boundary": {
+        "--c-calendar-background-color-cell-hover-range-boundary": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-2)"
@@ -7524,7 +7524,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-panel-bg-cell-hover": {
+        "--c-calendar-panel-background-color-cell-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -7556,7 +7556,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-calendar-panel-bg-cell-selected": {
+        "--c-calendar-panel-background-color-cell-selected": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -7746,7 +7746,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-card-background": {
+        "--c-card-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -7762,7 +7762,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-card-filled-background": {
+        "--c-card-filled-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -8355,7 +8355,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-card-close-button-background": {
+        "--c-card-close-button-background-color": {
           "visibility": "public",
           "values": [
             "#212121"
@@ -8633,7 +8633,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-carousel-arrow-background": {
+        "--c-carousel-arrow-background-color": {
           "visibility": "public",
           "values": [
             "rgb(0 0 0 / 35%)"
@@ -8649,7 +8649,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-carousel-arrow-background-hover": {
+        "--c-carousel-arrow-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(0 0 0 / 55%)"
@@ -8903,7 +8903,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-cascader-popup-color-border": {
+        "--c-cascader-popup-border-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -9166,7 +9166,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-cascader-item-bg-active": {
+        "--c-cascader-item-background-color-active": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -9182,15 +9182,15 @@
           ],
           "consumer": "local-css"
         },
-        "--c-cascader-item-bg-hover": {
+        "--c-cascader-item-background-color-hover": {
           "visibility": "public",
           "values": [
-            "var(--c-cascader-item-bg-active)"
+            "var(--c-cascader-item-background-color-active)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--c-cascader-item-bg-active)"
+              "value": "var(--c-cascader-item-background-color-active)"
             }
           ],
           "consumerProperties": [
@@ -9198,7 +9198,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-cascader-item-bg-disabled": {
+        "--c-cascader-item-background-color-disabled": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -9214,7 +9214,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-cascader-item-bg-disabled-active": {
+        "--c-cascader-item-background-color-disabled-active": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -9230,7 +9230,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-cascader-checkbox-bg-hover": {
+        "--c-cascader-checkbox-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -9599,7 +9599,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-checkbox-action-radius": {
+        "--c-internal-checkbox-action-border-radius": {
           "visibility": "internal",
           "values": [
             "50%"
@@ -9647,7 +9647,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-checkbox-hover-background": {
+        "--c-internal-checkbox-hover-background-color": {
           "visibility": "internal",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -9663,7 +9663,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-checkbox-background": {
+        "--c-internal-checkbox-background-color": {
           "visibility": "internal",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -9679,7 +9679,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-checkbox-background-disabled": {
+        "--c-internal-checkbox-background-color-disabled": {
           "visibility": "internal",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -9728,7 +9728,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-checkbox-mark-radius": {
+        "--c-internal-checkbox-mark-border-radius": {
           "visibility": "internal",
           "values": [
             "1px"
@@ -9951,7 +9951,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-collapse-title-bg": {
+        "--c-collapse-title-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -9968,7 +9968,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-collapse-title-bg-active": {
+        "--c-collapse-title-background-color-active": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -9984,7 +9984,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-collapse-title-bg-disabled": {
+        "--c-collapse-title-background-color-disabled": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -10112,7 +10112,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-collapse-content-bg": {
+        "--c-collapse-content-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -10518,7 +10518,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-color-picker-input-bg-color": {
+        "--c-color-picker-input-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -10646,7 +10646,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-color-picker-panel-bg-color": {
+        "--c-color-picker-panel-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-1)"
@@ -10857,7 +10857,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-color-picker-panel-input-padding-x": {
+        "--c-color-picker-panel-input-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-6)"
@@ -11427,7 +11427,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-panel-background": {
+        "--c-date-picker-panel-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -11459,7 +11459,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-panel-radius": {
+        "--c-date-picker-panel-border-radius": {
           "visibility": "public",
           "values": [
             "8px"
@@ -12003,7 +12003,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-switch-icon-bg": {
+        "--c-date-picker-switch-icon-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-popup)"
@@ -12019,7 +12019,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-switch-icon-bg-hover": {
+        "--c-date-picker-switch-icon-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -12083,7 +12083,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-cell-bg-in-range": {
+        "--c-date-picker-cell-background-color-in-range": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -12099,7 +12099,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-cell-bg-disabled": {
+        "--c-date-picker-cell-background-color-disabled": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -12131,7 +12131,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-cell-range-boundary-bg": {
+        "--c-date-picker-cell-range-boundary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -12147,7 +12147,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-cell-bg-hover-in-range": {
+        "--c-date-picker-cell-background-color-hover-in-range": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -12195,7 +12195,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-cell-hover-range-boundary-bg": {
+        "--c-date-picker-cell-hover-range-boundary-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -12249,7 +12249,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-panel-cell-bg-hover": {
+        "--c-date-picker-panel-cell-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -12281,7 +12281,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-panel-cell-bg-selected": {
+        "--c-date-picker-panel-cell-background-color-selected": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -12483,7 +12483,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-date-picker-panel-label-bg-hover": {
+        "--c-date-picker-panel-label-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -13241,7 +13241,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-descriptions-border-bg-label": {
+        "--c-descriptions-border-background-color-label": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -13519,7 +13519,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-descriptions-item-label-padding-x": {
+        "--c-descriptions-item-label-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-2)"
@@ -13581,7 +13581,7 @@
       "declarations": 38,
       "localCssCandidates": [],
       "tokens": {
-        "--c-dialog-background": {
+        "--c-dialog-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-raised)"
@@ -13597,7 +13597,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-dialog-overlay-background": {
+        "--c-dialog-overlay-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-scrim)"
@@ -14831,7 +14831,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-drawer-bg": {
+        "--c-drawer-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-raised)"
@@ -14847,7 +14847,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-drawer-overlay-bg": {
+        "--c-drawer-overlay-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-scrim)"
@@ -15251,7 +15251,7 @@
       "declarations": 56,
       "localCssCandidates": [
         "--c-field-caret-color",
-        "--c-search-color-icon",
+        "--c-search-icon-color",
         "--c-search-size-icon"
       ],
       "tokens": {
@@ -15683,7 +15683,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-clear-radius": {
+        "--c-field-clear-border-radius": {
           "visibility": "public",
           "values": [
             "50%"
@@ -15889,7 +15889,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-variant-filled-background": {
+        "--c-field-variant-filled-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -15905,7 +15905,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-variant-filled-background-hover": {
+        "--c-field-variant-filled-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -15921,7 +15921,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-variant-filled-background-focus": {
+        "--c-field-variant-filled-background-color-focus": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -15937,7 +15937,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-variant-filled-background-disabled": {
+        "--c-field-variant-filled-background-color-disabled": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -15953,7 +15953,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-variant-filled-background-error": {
+        "--c-field-variant-filled-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--c-color-danger-light-1)"
@@ -15969,7 +15969,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-field-variant-outline-background": {
+        "--c-field-variant-outline-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -16162,7 +16162,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-color-icon": {
+        "--c-search-icon-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-text-2)"
@@ -16197,7 +16197,7 @@
       },
       "crossComponentCss": [
         "--c-field-caret-color",
-        "--c-search-color-icon",
+        "--c-search-icon-color",
         "--c-search-size-icon"
       ],
       "literalRuntimeReferences": {},
@@ -17045,7 +17045,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-warning-bg": {
+        "--c-form-status-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-warning-light-1)"
@@ -17061,7 +17061,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-warning-hover-bg": {
+        "--c-form-status-warning-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-warning-light-2)"
@@ -17077,7 +17077,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-warning-focus-bg": {
+        "--c-form-status-warning-focus-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -17205,7 +17205,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-success-bg": {
+        "--c-form-status-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -17221,7 +17221,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-success-hover-bg": {
+        "--c-form-status-success-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -17237,7 +17237,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-success-focus-bg": {
+        "--c-form-status-success-focus-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -17525,7 +17525,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-validating-bg": {
+        "--c-form-status-validating-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -17541,7 +17541,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-validating-hover-bg": {
+        "--c-form-status-validating-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -17557,7 +17557,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-form-status-validating-focus-bg": {
+        "--c-form-status-validating-focus-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -17806,7 +17806,7 @@
       "sharedContract": false,
       "declarations": 64,
       "localCssCandidates": [
-        "--c-image-preview-overlay-bg"
+        "--c-image-preview-overlay-background-color"
       ],
       "tokens": {
         "--c-image-border-radius": {
@@ -17953,7 +17953,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-footer-inner-bg": {
+        "--c-image-footer-inner-background-color": {
           "visibility": "public",
           "values": [
             "linear-gradient(360deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 100%)"
@@ -18049,7 +18049,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-error-bg": {
+        "--c-image-error-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-1)"
@@ -18146,7 +18146,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-loader-bg": {
+        "--c-image-loader-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-1)"
@@ -18226,7 +18226,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-overlay-bg": {
+        "--c-image-preview-overlay-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-overlay-bg)"
@@ -18258,7 +18258,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-color-toolbar-bg": {
+        "--c-image-preview-color-toolbar-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -18386,7 +18386,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-color-action-bg": {
+        "--c-image-preview-color-action-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -18402,7 +18402,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-color-action-hover-bg": {
+        "--c-image-preview-color-action-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-2)"
@@ -18434,7 +18434,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-color-action-disabled-bg": {
+        "--c-image-preview-color-action-disabled-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -18514,7 +18514,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-color-loading-bg": {
+        "--c-image-preview-color-loading-background-color": {
           "visibility": "public",
           "values": [
             "#232324"
@@ -18644,7 +18644,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-color-close-btn-bg": {
+        "--c-image-preview-color-close-btn-background-color": {
           "visibility": "public",
           "values": [
             "rgba(0, 0, 0, 0.5)"
@@ -18790,7 +18790,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-arrow-bg": {
+        "--c-image-preview-arrow-background-color": {
           "visibility": "public",
           "values": [
             "rgba(255, 255, 255, 0.3)"
@@ -18806,7 +18806,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-arrow-bg-hover": {
+        "--c-image-preview-arrow-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgba(255, 255, 255, 0.5)"
@@ -18822,7 +18822,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-image-preview-arrow-bg-disabled": {
+        "--c-image-preview-arrow-background-color-disabled": {
           "visibility": "public",
           "values": [
             "rgba(255, 255, 255, 0.2)"
@@ -18840,7 +18840,7 @@
         }
       },
       "crossComponentCss": [
-        "--c-image-preview-overlay-bg"
+        "--c-image-preview-overlay-background-color"
       ],
       "literalRuntimeReferences": {},
       "reviewedRuntimeReferences": {},
@@ -19252,7 +19252,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-number-step-button-background": {
+        "--c-input-number-step-button-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -19268,7 +19268,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-number-step-button-hover-background": {
+        "--c-input-number-step-button-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -19284,7 +19284,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-number-step-button-active-background": {
+        "--c-input-number-step-button-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-selected)"
@@ -19332,7 +19332,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-number-addon-background": {
+        "--c-input-number-addon-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -19679,7 +19679,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-color-text-default": {
+        "--c-input-tag-default-text-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-primary)"
@@ -19695,7 +19695,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-color-text-disabled": {
+        "--c-input-tag-disabled-text-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-disabled)"
@@ -19744,7 +19744,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-padding-x": {
+        "--c-input-tag-padding-horizontal": {
           "visibility": "public",
           "values": [
             "4px"
@@ -19761,7 +19761,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-size-xs-padding-y": {
+        "--c-input-tag-size-xs-padding-vertical": {
           "visibility": "public",
           "values": [
             "0px"
@@ -19778,7 +19778,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-size-sm-padding-y": {
+        "--c-input-tag-size-sm-padding-vertical": {
           "visibility": "public",
           "values": [
             "2px"
@@ -19795,7 +19795,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-size-md-padding-y": {
+        "--c-input-tag-size-md-padding-vertical": {
           "visibility": "public",
           "values": [
             "2px"
@@ -19812,7 +19812,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-size-lg-padding-y": {
+        "--c-input-tag-size-lg-padding-vertical": {
           "visibility": "public",
           "values": [
             "2px"
@@ -19829,7 +19829,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-size-xl-padding-y": {
+        "--c-input-tag-size-xl-padding-vertical": {
           "visibility": "public",
           "values": [
             "4px"
@@ -19862,7 +19862,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-tag-color-bg": {
+        "--c-input-tag-tag-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -19878,7 +19878,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-tag-color-bg-focus": {
+        "--c-input-tag-tag-focus-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -19894,7 +19894,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-tag-color-bg-disabled": {
+        "--c-input-tag-tag-disabled-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -19910,7 +19910,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-tag-color-border": {
+        "--c-input-tag-tag-border-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -19926,7 +19926,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-tag-color-border-disabled": {
+        "--c-input-tag-tag-disabled-border-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -19942,7 +19942,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-input-tag-tag-color-border-focus": {
+        "--c-input-tag-tag-focus-border-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -20089,7 +20089,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-layout-sider-background-light": {
+        "--c-layout-sider-background-color-light": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -20247,7 +20247,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-link-bg-hover": {
+        "--c-link-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -20263,7 +20263,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-link-bg-active": {
+        "--c-link-background-color-active": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -20885,7 +20885,7 @@
       "declarations": 34,
       "localCssCandidates": [],
       "tokens": {
-        "--c-list-background": {
+        "--c-list-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -21544,7 +21544,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-loading-overlay-background": {
+        "--c-loading-overlay-background-color": {
           "visibility": "public",
           "values": [
             "color-mix(in srgb, var(--c-color-bg-white) 62%, transparent)"
@@ -21590,7 +21590,7 @@
       "declarations": 35,
       "localCssCandidates": [],
       "tokens": {
-        "--c-map-tips-padding-y": {
+        "--c-map-tips-padding-vertical": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-5)"
@@ -21736,7 +21736,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-locate-me-bg": {
+        "--c-map-locate-me-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-white)"
@@ -21834,7 +21834,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-poi-padding-y": {
+        "--c-map-poi-padding-vertical": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-5)"
@@ -21850,7 +21850,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-poi-padding-x": {
+        "--c-map-poi-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-9)"
@@ -21898,7 +21898,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-poi-bg": {
+        "--c-map-poi-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gray-10))"
@@ -22043,7 +22043,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-search-box-padding-y": {
+        "--c-map-search-box-padding-vertical": {
           "visibility": "public",
           "values": [
             "7px"
@@ -22059,7 +22059,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-search-box-padding-x": {
+        "--c-map-search-box-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-6)"
@@ -22075,7 +22075,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-search-item-padding-y": {
+        "--c-map-search-item-padding-vertical": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-4)"
@@ -22091,7 +22091,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-search-item-padding-x": {
+        "--c-map-search-item-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-6)"
@@ -22107,7 +22107,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-map-search-item-selected-bg": {
+        "--c-map-search-item-selected-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -22248,7 +22248,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-menu-bg": {
+        "--c-menu-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-popup)"
@@ -22346,7 +22346,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-menu-option-bg": {
+        "--c-menu-option-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -22362,7 +22362,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-menu-option-bg-hover": {
+        "--c-menu-option-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -22378,7 +22378,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-menu-option-bg-selected": {
+        "--c-menu-option-background-color-selected": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -22394,15 +22394,15 @@
           ],
           "consumer": "local-css"
         },
-        "--c-menu-option-bg-selected-hover": {
+        "--c-menu-option-background-color-selected-hover": {
           "visibility": "public",
           "values": [
-            "var(--c-menu-option-bg-selected)"
+            "var(--c-menu-option-background-color-selected)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--c-menu-option-bg-selected)"
+              "value": "var(--c-menu-option-background-color-selected)"
             }
           ],
           "consumerProperties": [
@@ -22410,7 +22410,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-menu-option-bg-disabled": {
+        "--c-menu-option-background-color-disabled": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -23096,7 +23096,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-message-tonal-default-bg": {
+        "--c-message-tonal-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -23176,7 +23176,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-message-tonal-info-bg": {
+        "--c-message-tonal-info-background-color": {
           "visibility": "public",
           "values": [
             "rgba(var(--c-blue-6), 0.12)"
@@ -23256,7 +23256,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-message-tonal-success-bg": {
+        "--c-message-tonal-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-success-light-1)"
@@ -23336,7 +23336,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-message-tonal-warning-bg": {
+        "--c-message-tonal-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-warning-light-1)"
@@ -23416,7 +23416,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-message-tonal-danger-bg": {
+        "--c-message-tonal-danger-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-danger-light-1)"
@@ -24492,7 +24492,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-nav-menu-light-bg": {
+        "--c-nav-menu-light-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -24508,7 +24508,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-nav-menu-light-item-bg-hover": {
+        "--c-nav-menu-light-item-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -24524,7 +24524,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-nav-menu-light-item-bg-selected": {
+        "--c-nav-menu-light-item-background-color-selected": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -25432,7 +25432,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-notification-normal-bg": {
+        "--c-notification-normal-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -25512,7 +25512,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-notification-info-bg": {
+        "--c-notification-info-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -25592,7 +25592,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-notification-success-bg": {
+        "--c-notification-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -25672,7 +25672,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-notification-warning-bg": {
+        "--c-notification-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -26133,7 +26133,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-page-header-back-hover-bg": {
+        "--c-page-header-back-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -26544,7 +26544,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-pagination-item-background": {
+        "--c-pagination-item-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -26560,7 +26560,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-pagination-hover-background": {
+        "--c-pagination-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -26576,7 +26576,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-pagination-active-background": {
+        "--c-pagination-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -26624,7 +26624,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-pagination-disabled-background": {
+        "--c-pagination-disabled-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -26654,7 +26654,7 @@
       "declarations": 5,
       "localCssCandidates": [],
       "tokens": {
-        "--c-paper-background": {
+        "--c-paper-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -26765,7 +26765,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-people-select-avatar-radius": {
+        "--c-people-select-avatar-border-radius": {
           "visibility": "public",
           "values": [
             "50%"
@@ -26989,7 +26989,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-popconfirm-content-bg": {
+        "--c-popconfirm-content-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-popup)"
@@ -27147,7 +27147,7 @@
       "declarations": 16,
       "localCssCandidates": [],
       "tokens": {
-        "--c-popover-background": {
+        "--c-popover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -27770,7 +27770,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-progress-group-tooltip-radius": {
+        "--c-progress-group-tooltip-border-radius": {
           "visibility": "public",
           "values": [
             "var(--c-sys-radius-md)"
@@ -27987,7 +27987,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-progress-group-radius": {
+        "--c-progress-group-border-radius": {
           "visibility": "public",
           "values": [
             "9999px"
@@ -28069,7 +28069,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-progress-group-tooltip-bg": {
+        "--c-progress-group-tooltip-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-tooltip)"
@@ -28378,7 +28378,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-radio-segment-radius": {
+        "--c-internal-radio-segment-border-radius": {
           "visibility": "internal",
           "values": [
             "var(--c-sys-radius-md)"
@@ -28394,7 +28394,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-radio-segment-group-bg": {
+        "--c-internal-radio-segment-group-background-color": {
           "visibility": "internal",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -28410,7 +28410,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-radio-segment-bg": {
+        "--c-internal-radio-segment-background-color": {
           "visibility": "internal",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -28744,7 +28744,7 @@
       "declarations": 3,
       "localCssCandidates": [],
       "tokens": {
-        "--c-resize-box-trigger-bg": {
+        "--c-resize-box-trigger-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-3)"
@@ -28807,7 +28807,7 @@
       "declarations": 26,
       "localCssCandidates": [],
       "tokens": {
-        "--c-result-background": {
+        "--c-result-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-white)"
@@ -29368,7 +29368,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scheduler-today-background": {
+        "--c-scheduler-today-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -29414,7 +29414,7 @@
           "consumerProperties": [],
           "consumer": "literal-runtime-reference"
         },
-        "--c-scheduler-unavailable-background": {
+        "--c-scheduler-unavailable-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -29572,7 +29572,7 @@
           "consumerProperties": [],
           "consumer": "literal-runtime-reference"
         },
-        "--c-scheduler-background": {
+        "--c-scheduler-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -29662,7 +29662,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scheduler-radius": {
+        "--c-scheduler-border-radius": {
           "visibility": "public",
           "values": [
             "8px"
@@ -29876,7 +29876,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scheduler-subtle-background": {
+        "--c-scheduler-subtle-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -29892,7 +29892,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scheduler-selected-background": {
+        "--c-scheduler-selected-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -29942,7 +29942,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scheduler-event-background": {
+        "--c-scheduler-event-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -29963,12 +29963,12 @@
         "--c-scheduler-event-background-image": {
           "visibility": "public",
           "values": [
-            "linear-gradient(var(--c-scheduler-event-background), var(--c-scheduler-event-background))"
+            "linear-gradient(var(--c-scheduler-event-background-color), var(--c-scheduler-event-background-color))"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "linear-gradient(var(--c-scheduler-event-background), var(--c-scheduler-event-background))"
+              "value": "linear-gradient(var(--c-scheduler-event-background-color), var(--c-scheduler-event-background-color))"
             }
           ],
           "consumerProperties": [
@@ -29976,7 +29976,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scheduler-event-radius": {
+        "--c-scheduler-event-border-radius": {
           "visibility": "public",
           "values": [
             "4px"
@@ -30377,7 +30377,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scrollbar-track-bg-color": {
+        "--c-scrollbar-track-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -30427,7 +30427,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scrollbar-thumb-bar-bg-color": {
+        "--c-scrollbar-thumb-bar-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-border-default)"
@@ -30443,7 +30443,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-scrollbar-thumb-bar-bg-color-hover": {
+        "--c-scrollbar-thumb-bar-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-border-strong)"
@@ -30505,7 +30505,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-color-bg": {
+        "--c-search-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -30554,7 +30554,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-field-color-bg": {
+        "--c-search-field-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -30570,7 +30570,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-label-color-text": {
+        "--c-search-label-text-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-primary)"
@@ -30618,7 +30618,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-action-color-text": {
+        "--c-search-action-text-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-primary)"
@@ -30666,7 +30666,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-color-icon": {
+        "--c-search-icon-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-secondary)"
@@ -30714,7 +30714,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-history-item-color-text": {
+        "--c-search-history-item-text-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-primary)"
@@ -30730,7 +30730,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-history-item-color-border": {
+        "--c-search-history-item-border-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-border-default)"
@@ -30762,7 +30762,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-search-field-radius": {
+        "--c-search-field-border-radius": {
           "visibility": "public",
           "values": [
             "4px"
@@ -31415,7 +31415,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-select-popup-bg": {
+        "--c-select-popup-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -31514,7 +31514,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-select-popup-option-bg": {
+        "--c-select-popup-option-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -31530,7 +31530,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-select-popup-option-bg-hover": {
+        "--c-select-popup-option-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -31546,7 +31546,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-select-popup-option-bg-selected": {
+        "--c-select-popup-option-background-color-selected": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -31562,7 +31562,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-select-popup-option-bg-disabled": {
+        "--c-select-popup-option-background-color-disabled": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -31913,7 +31913,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-skeleton-animation-background": {
+        "--c-skeleton-animation-background-color": {
           "visibility": "public",
           "values": [
             "linear-gradient(90deg, transparent, var(--c-sys-color-surface-default), transparent)"
@@ -32284,7 +32284,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-slider-tooltip-background": {
+        "--c-slider-tooltip-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-tooltip)"
@@ -32439,7 +32439,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-slider-radius": {
+        "--c-slider-border-radius": {
           "visibility": "public",
           "values": [
             "var(--c-sys-radius-md)"
@@ -32747,7 +32747,7 @@
       "declarations": 4,
       "localCssCandidates": [],
       "tokens": {
-        "--c-split-trigger-bg": {
+        "--c-split-trigger-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-3)"
@@ -33416,7 +33416,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-circle-item-bg-wait": {
+        "--c-steps-circle-item-background-color-wait": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -33512,7 +33512,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-circle-item-bg-process": {
+        "--c-steps-circle-item-background-color-process": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-brand)"
@@ -33608,7 +33608,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-circle-item-bg-finish": {
+        "--c-steps-circle-item-background-color-finish": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-selected)"
@@ -33688,7 +33688,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-circle-item-bg-error": {
+        "--c-steps-circle-item-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-danger)"
@@ -33991,7 +33991,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-dot-item-bg-wait": {
+        "--c-steps-dot-item-background-color-wait": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-secondary)"
@@ -34071,7 +34071,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-dot-item-bg-process": {
+        "--c-steps-dot-item-background-color-process": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-brand)"
@@ -34151,7 +34151,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-dot-item-bg-finish": {
+        "--c-steps-dot-item-background-color-finish": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-brand)"
@@ -34215,7 +34215,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-dot-item-bg-error": {
+        "--c-steps-dot-item-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-danger)"
@@ -34424,7 +34424,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-arrow-item-bg-wait": {
+        "--c-steps-arrow-item-background-color-wait": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -34473,7 +34473,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-arrow-item-bg-process": {
+        "--c-steps-arrow-item-background-color-process": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-brand)"
@@ -34522,7 +34522,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-arrow-item-bg-finish": {
+        "--c-steps-arrow-item-background-color-finish": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-selected)"
@@ -34571,7 +34571,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-arrow-item-bg-error": {
+        "--c-steps-arrow-item-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-danger)"
@@ -34765,7 +34765,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-steps-navigation-ink-bg": {
+        "--c-steps-navigation-ink-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-brand)"
@@ -35147,7 +35147,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-switch-track-background": {
+        "--c-switch-track-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-secondary)"
@@ -35163,7 +35163,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-switch-track-active-background": {
+        "--c-switch-track-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-brand)"
@@ -35180,7 +35180,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-switch-track-error-background": {
+        "--c-switch-track-error-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-content-danger)"
@@ -35197,7 +35197,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-switch-handle-background": {
+        "--c-switch-handle-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -35460,7 +35460,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-switch-tonal-track-background": {
+        "--c-switch-tonal-track-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -36227,7 +36227,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-expand-icon-bg": {
+        "--c-table-expand-icon-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-3)"
@@ -36243,7 +36243,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-expand-icon-hover-bg": {
+        "--c-table-expand-icon-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-4)"
@@ -36275,7 +36275,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-expand-content-bg": {
+        "--c-table-expand-content-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -36291,7 +36291,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-expand-content-hover-bg": {
+        "--c-table-expand-content-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -36339,7 +36339,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-header-cell-bg": {
+        "--c-table-header-cell-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-2)"
@@ -36355,7 +36355,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-header-sorted-cell-bg": {
+        "--c-table-header-sorted-cell-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-3)"
@@ -36371,7 +36371,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-header-sorted-cell-hover-bg": {
+        "--c-table-header-sorted-cell-hover-background-color": {
           "visibility": "public",
           "values": [
             "rgba(var(--c-gray-4), 0.5)"
@@ -36499,7 +36499,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-header-filters-icon-hover-bg": {
+        "--c-table-header-filters-icon-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-4)"
@@ -36547,7 +36547,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-filters-icon-hover-bg": {
+        "--c-table-filters-icon-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-4)"
@@ -36740,7 +36740,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-body-cell-bg": {
+        "--c-table-body-cell-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -36756,7 +36756,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-body-sorted-cell-bg": {
+        "--c-table-body-sorted-cell-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -36772,7 +36772,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-body-stripe-row-bg": {
+        "--c-table-body-stripe-row-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -36788,7 +36788,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-body-row-hover-bg": {
+        "--c-table-body-row-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -36804,7 +36804,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-body-row-active-bg": {
+        "--c-table-body-row-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -36820,7 +36820,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-body-row-active-dark-bg": {
+        "--c-table-body-row-active-dark-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-2)"
@@ -36836,7 +36836,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-body-bg": {
+        "--c-table-body-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -36868,7 +36868,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-tfoot-bg": {
+        "--c-table-tfoot-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-2)"
@@ -36900,7 +36900,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-filters-popup-bg": {
+        "--c-table-filters-popup-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-5)"
@@ -37387,7 +37387,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-table-pagination-sticky-bg": {
+        "--c-table-pagination-sticky-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-1)"
@@ -37674,7 +37674,7 @@
       "declarations": 40,
       "localCssCandidates": [],
       "tokens": {
-        "--c-tabs-background": {
+        "--c-tabs-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -37740,7 +37740,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tabs-muted-background": {
+        "--c-tabs-muted-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-muted)"
@@ -37773,7 +37773,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tabs-hover-background": {
+        "--c-tabs-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -37921,7 +37921,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tabs-radius": {
+        "--c-tabs-border-radius": {
           "visibility": "public",
           "values": [
             "var(--c-sys-radius-md)"
@@ -37987,7 +37987,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tabs-indicator-radius": {
+        "--c-tabs-indicator-border-radius": {
           "visibility": "public",
           "values": [
             "1px"
@@ -38051,7 +38051,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tabs-capsule-radius": {
+        "--c-tabs-capsule-border-radius": {
           "visibility": "public",
           "values": [
             "var(--c-sys-radius-pill)"
@@ -38353,7 +38353,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-status-primary-bg-color": {
+        "--c-tag-status-primary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-1))"
@@ -38385,7 +38385,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-status-secondary-bg-color": {
+        "--c-tag-status-secondary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gray-2))"
@@ -38417,7 +38417,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-status-tertiary-bg-color": {
+        "--c-tag-status-tertiary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gray-1))"
@@ -38449,7 +38449,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-status-info-bg-color": {
+        "--c-tag-status-info-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-blue-1))"
@@ -38481,7 +38481,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-status-success-bg-color": {
+        "--c-tag-status-success-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-success-1))"
@@ -38513,7 +38513,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-status-warning-bg-color": {
+        "--c-tag-status-warning-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-warning-1))"
@@ -38545,7 +38545,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-status-danger-bg-color": {
+        "--c-tag-status-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-danger-1))"
@@ -39024,7 +39024,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-bg-not-checked-hover": {
+        "--c-tag-background-color-not-checked-hover": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -39056,7 +39056,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-default-bg": {
+        "--c-tag-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -39072,7 +39072,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-default-bg-hover": {
+        "--c-tag-default-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -39152,7 +39152,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-red-bg": {
+        "--c-tag-red-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-red-1))",
@@ -39173,7 +39173,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-red-bg-hover": {
+        "--c-tag-red-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-red-2))",
@@ -39259,7 +39259,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-orangered-bg": {
+        "--c-tag-orangered-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-orangered-1))",
@@ -39280,7 +39280,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-orangered-bg-hover": {
+        "--c-tag-orangered-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-orangered-2))",
@@ -39366,7 +39366,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-orange-bg": {
+        "--c-tag-orange-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-orange-1))",
@@ -39387,7 +39387,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-orange-bg-hover": {
+        "--c-tag-orange-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-orange-2))",
@@ -39473,7 +39473,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-gold-bg": {
+        "--c-tag-gold-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gold-1))",
@@ -39494,7 +39494,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-gold-bg-hover": {
+        "--c-tag-gold-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gold-2))",
@@ -39580,7 +39580,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-lime-bg": {
+        "--c-tag-lime-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-lime-1))",
@@ -39601,7 +39601,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-lime-bg-hover": {
+        "--c-tag-lime-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-lime-2))",
@@ -39687,7 +39687,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-green-bg": {
+        "--c-tag-green-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-green-1))",
@@ -39708,7 +39708,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-green-bg-hover": {
+        "--c-tag-green-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-green-2))",
@@ -39794,7 +39794,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-cyan-bg": {
+        "--c-tag-cyan-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-cyan-1))",
@@ -39815,7 +39815,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-cyan-bg-hover": {
+        "--c-tag-cyan-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-cyan-2))",
@@ -39901,7 +39901,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-blue-bg": {
+        "--c-tag-blue-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-blue-1))",
@@ -39922,7 +39922,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-blue-bg-hover": {
+        "--c-tag-blue-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-blue-2))",
@@ -40008,7 +40008,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-brand-bg": {
+        "--c-tag-brand-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-brand-1))",
@@ -40029,7 +40029,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-brand-bg-hover": {
+        "--c-tag-brand-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-brand-2))",
@@ -40115,7 +40115,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-purple-bg": {
+        "--c-tag-purple-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-purple-1))",
@@ -40136,7 +40136,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-purple-bg-hover": {
+        "--c-tag-purple-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-purple-2))",
@@ -40222,7 +40222,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-pinkpurple-bg": {
+        "--c-tag-pinkpurple-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-pinkpurple-1))",
@@ -40243,7 +40243,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-pinkpurple-bg-hover": {
+        "--c-tag-pinkpurple-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-pinkpurple-2))",
@@ -40329,7 +40329,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-magenta-bg": {
+        "--c-tag-magenta-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-magenta-1))",
@@ -40350,7 +40350,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-magenta-bg-hover": {
+        "--c-tag-magenta-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-magenta-2))",
@@ -40436,7 +40436,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-gray-bg": {
+        "--c-tag-gray-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gray-2))",
@@ -40457,7 +40457,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tag-gray-bg-hover": {
+        "--c-tag-gray-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-gray-3))",
@@ -40977,7 +40977,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-time-picker-cell-bg-hover": {
+        "--c-time-picker-cell-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -40993,7 +40993,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-time-picker-cell-bg-active": {
+        "--c-time-picker-cell-background-color-active": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -41263,7 +41263,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-timeline-dot-bg": {
+        "--c-timeline-dot-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -41281,7 +41281,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-timeline-line-bg": {
+        "--c-timeline-line-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-3)"
@@ -41408,7 +41408,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-timeline-dot-bg-hollow": {
+        "--c-timeline-dot-background-color-hollow": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -41658,7 +41658,7 @@
       "declarations": 23,
       "localCssCandidates": [],
       "tokens": {
-        "--c-tooltip-background": {
+        "--c-tooltip-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-tooltip)"
@@ -41690,7 +41690,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tooltip-status-primary-background": {
+        "--c-tooltip-status-primary-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-action-primary)"
@@ -41706,7 +41706,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tooltip-status-info-background": {
+        "--c-tooltip-status-info-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-status-info)"
@@ -41722,7 +41722,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tooltip-status-success-background": {
+        "--c-tooltip-status-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-status-success)"
@@ -41738,7 +41738,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tooltip-status-warning-background": {
+        "--c-tooltip-status-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-status-warning)"
@@ -41754,7 +41754,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tooltip-status-danger-background": {
+        "--c-tooltip-status-danger-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-status-danger)"
@@ -42267,7 +42267,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-icon-bg": {
+        "--c-transfer-icon-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-3)"
@@ -42283,7 +42283,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-header-bg": {
+        "--c-transfer-header-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -42363,7 +42363,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-item-bg": {
+        "--c-transfer-item-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -42379,7 +42379,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-item-bg-hover": {
+        "--c-transfer-item-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -42395,7 +42395,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-item-bg-disabled": {
+        "--c-transfer-item-background-color-disabled": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -42527,7 +42527,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-item-draggable-gap-bg": {
+        "--c-transfer-item-draggable-gap-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -42543,7 +42543,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-item-draggable-bg-dragging": {
+        "--c-transfer-item-draggable-background-color-dragging": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -42575,7 +42575,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-item-draggable-bg-blink": {
+        "--c-transfer-item-draggable-background-color-blink": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -42815,7 +42815,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-draggable-list-padding-y": {
+        "--c-transfer-draggable-list-padding-vertical": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-4)"
@@ -42911,7 +42911,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-operation-menu-button-padding-y": {
+        "--c-transfer-operation-menu-button-padding-vertical": {
           "visibility": "public",
           "values": [
             "7px"
@@ -42927,7 +42927,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-operation-menu-button-padding-x": {
+        "--c-transfer-operation-menu-button-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-6)"
@@ -42959,7 +42959,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-transfer-operation-words-button-padding-x": {
+        "--c-transfer-operation-words-button-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-6)"
@@ -43087,7 +43087,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-title-bg-hover": {
+        "--c-tree-title-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -43103,7 +43103,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-title-bg-highlight": {
+        "--c-tree-title-background-color-highlight": {
           "visibility": "public",
           "values": [
             "var(--c-color-primary-light-1)"
@@ -43135,7 +43135,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-title-bg-dragging": {
+        "--c-tree-title-background-color-dragging": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-1)"
@@ -43330,7 +43330,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-draggable-gap-bg": {
+        "--c-tree-draggable-gap-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-primary-6))"
@@ -43366,7 +43366,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-showline-line-bg": {
+        "--c-tree-showline-line-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-3)"
@@ -43382,7 +43382,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-showline-plus-icon-bg": {
+        "--c-tree-showline-plus-icon-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -43595,7 +43595,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-size-expand-icon-bg-hover": {
+        "--c-tree-size-expand-icon-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-size-4)"
@@ -43904,7 +43904,7 @@
       "declarations": 6,
       "localCssCandidates": [],
       "tokens": {
-        "--c-tree-select-option-active-background": {
+        "--c-tree-select-option-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -43920,7 +43920,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-tree-select-option-radius": {
+        "--c-tree-select-option-border-radius": {
           "visibility": "public",
           "values": [
             "var(--c-sys-radius-sm)"
@@ -44014,7 +44014,7 @@
       "declarations": 5,
       "localCssCandidates": [],
       "tokens": {
-        "--c-trigger-arrow-background": {
+        "--c-trigger-arrow-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-overlay)"
@@ -44047,7 +44047,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-trigger-arrow-radius": {
+        "--c-trigger-arrow-border-radius": {
           "visibility": "public",
           "values": [
             "var(--c-sys-radius-sm)"
@@ -44109,7 +44109,7 @@
       "declarations": 52,
       "localCssCandidates": [],
       "tokens": {
-        "--c-typography-edit-padding-x": {
+        "--c-typography-edit-padding-horizontal": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-6)"
@@ -44126,7 +44126,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-edit-padding-y": {
+        "--c-typography-edit-padding-vertical": {
           "visibility": "public",
           "values": [
             "var(--c-spacing-2)"
@@ -44418,7 +44418,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-text-bg-mark": {
+        "--c-typography-text-background-color-mark": {
           "visibility": "public",
           "values": [
             "rgb(var(--c-yellow-4))"
@@ -44482,7 +44482,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-code-bg": {
+        "--c-typography-code-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-neutral-2)"
@@ -44610,7 +44610,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-icon-copy-bg": {
+        "--c-typography-icon-copy-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -44642,7 +44642,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-icon-copy-bg-hover": {
+        "--c-typography-icon-copy-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -44690,7 +44690,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-icon-edit-bg": {
+        "--c-typography-icon-edit-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -44722,7 +44722,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-icon-edit-bg-hover": {
+        "--c-typography-icon-edit-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--c-color-fill-2)"
@@ -44802,7 +44802,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-typography-blockquote-bg": {
+        "--c-typography-blockquote-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-color-bg-2)"
@@ -45123,7 +45123,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-upload-background": {
+        "--c-upload-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-default)"
@@ -45171,7 +45171,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-upload-hover-background": {
+        "--c-upload-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-state-hover)"
@@ -45270,7 +45270,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-internal-upload-caption-background": {
+        "--c-internal-upload-caption-background-color": {
           "visibility": "internal",
           "values": [
             "rgba(0, 0, 0, 0.72)"
@@ -45302,7 +45302,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-upload-duration-background": {
+        "--c-upload-duration-background-color": {
           "visibility": "public",
           "values": [
             "var(--c-sys-color-surface-tooltip)"
@@ -45334,7 +45334,7 @@
           ],
           "consumer": "local-css"
         },
-        "--c-upload-duration-radius": {
+        "--c-upload-duration-border-radius": {
           "visibility": "public",
           "values": [
             "var(--c-sys-radius-sm)"
@@ -45545,7 +45545,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-presentation-radius": {
+        "--mp-field-presentation-border-radius": {
           "visibility": "internal",
           "values": [
             "8px"
@@ -45827,7 +45827,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-selected-options-background": {
+        "--mp-selected-options-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -45907,7 +45907,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-selected-options-radius": {
+        "--mp-selected-options-border-radius": {
           "visibility": "public",
           "values": [
             "4px"
@@ -46105,7 +46105,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-selection-editor-radius": {
+        "--mp-selection-editor-border-radius": {
           "visibility": "public",
           "values": [
             "8px"
@@ -46186,7 +46186,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-selection-editor-background": {
+        "--mp-selection-editor-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -46202,7 +46202,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-selection-editor-muted-background": {
+        "--mp-selection-editor-muted-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-1)"
@@ -46218,7 +46218,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-selection-editor-selected-background": {
+        "--mp-selection-editor-selected-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-selected)"
@@ -46329,7 +46329,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-selection-presentation-bg": {
+        "--mp-selection-presentation-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -46804,7 +46804,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-action-sheet-background": {
+        "--mp-action-sheet-background-color": {
           "visibility": "public",
           "values": [
             "#fff"
@@ -47106,7 +47106,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-standard-info-bg": {
+        "--mp-alert-standard-info-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-blue-1))"
@@ -47186,7 +47186,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-standard-success-bg": {
+        "--mp-alert-standard-success-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-success-1))"
@@ -47266,7 +47266,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-standard-warning-bg": {
+        "--mp-alert-standard-warning-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-warning-1))"
@@ -47346,7 +47346,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-standard-danger-bg": {
+        "--mp-alert-standard-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-danger-1))"
@@ -47426,7 +47426,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-standard-default-bg": {
+        "--mp-alert-standard-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -47506,7 +47506,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-tonal-info-bg": {
+        "--mp-alert-tonal-info-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-blue-1))"
@@ -47570,7 +47570,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-tonal-success-bg": {
+        "--mp-alert-tonal-success-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-success-1))"
@@ -47634,7 +47634,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-tonal-warning-bg": {
+        "--mp-alert-tonal-warning-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-warning-1))"
@@ -47698,7 +47698,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-tonal-danger-bg": {
+        "--mp-alert-tonal-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-danger-1))"
@@ -47762,7 +47762,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-alert-tonal-default-bg": {
+        "--mp-alert-tonal-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -48176,15 +48176,15 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-auto-complete-popup-bg": {
+        "--mp-auto-complete-popup-background-color": {
           "visibility": "public",
           "values": [
-            "var(--mp-select-popup-bg)"
+            "var(--mp-select-popup-background-color)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--mp-select-popup-bg)"
+              "value": "var(--mp-select-popup-background-color)"
             }
           ],
           "consumerProperties": [
@@ -48320,15 +48320,15 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-auto-complete-option-bg-default": {
+        "--mp-auto-complete-option-background-color-default": {
           "visibility": "public",
           "values": [
-            "var(--mp-select-popup-option-bg)"
+            "var(--mp-select-popup-option-background-color)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--mp-select-popup-option-bg)"
+              "value": "var(--mp-select-popup-option-background-color)"
             }
           ],
           "consumerProperties": [
@@ -48336,15 +48336,15 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-auto-complete-option-bg-hover": {
+        "--mp-auto-complete-option-background-color-hover": {
           "visibility": "public",
           "values": [
-            "var(--mp-select-popup-option-bg-hover)"
+            "var(--mp-select-popup-option-background-color-hover)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--mp-select-popup-option-bg-hover)"
+              "value": "var(--mp-select-popup-option-background-color-hover)"
             }
           ],
           "consumerProperties": [
@@ -48352,15 +48352,15 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-auto-complete-option-bg-selected": {
+        "--mp-auto-complete-option-background-color-selected": {
           "visibility": "public",
           "values": [
-            "var(--mp-select-popup-option-bg-selected)"
+            "var(--mp-select-popup-option-background-color-selected)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--mp-select-popup-option-bg-selected)"
+              "value": "var(--mp-select-popup-option-background-color-selected)"
             }
           ],
           "consumerProperties": [
@@ -48368,15 +48368,15 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-auto-complete-option-bg-disabled": {
+        "--mp-auto-complete-option-background-color-disabled": {
           "visibility": "public",
           "values": [
-            "var(--mp-select-popup-option-bg-disabled)"
+            "var(--mp-select-popup-option-background-color-disabled)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--mp-select-popup-option-bg-disabled)"
+              "value": "var(--mp-select-popup-option-background-color-disabled)"
             }
           ],
           "consumerProperties": [
@@ -48527,7 +48527,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-avatar-bg": {
+        "--mp-avatar-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-4)"
@@ -48705,7 +48705,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-avatar-trigger-button-bg": {
+        "--mp-avatar-trigger-button-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -48721,7 +48721,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-avatar-trigger-button-bg-hover": {
+        "--mp-avatar-trigger-button-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-3)"
@@ -48753,7 +48753,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-avatar-trigger-overlay-bg": {
+        "--mp-avatar-trigger-overlay-background-color": {
           "visibility": "public",
           "values": [
             "color-mix(in srgb, var(--mp-color-black) 60%, transparent)"
@@ -49089,7 +49089,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-back-top-background": {
+        "--mp-back-top-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-raised)"
@@ -49121,7 +49121,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-back-top-hover-background": {
+        "--mp-back-top-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -49972,7 +49972,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-bg-color": {
+        "--mp-badge-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-danger-7))"
@@ -50004,7 +50004,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-default-bg-color": {
+        "--mp-badge-status-default-background-color": {
           "visibility": "public",
           "values": [
             "#e0e0e0"
@@ -50036,7 +50036,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-info-bg-color": {
+        "--mp-badge-status-info-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-status-info)"
@@ -50068,7 +50068,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-success-bg-color": {
+        "--mp-badge-status-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-status-success)"
@@ -50100,7 +50100,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-warning-bg-color": {
+        "--mp-badge-status-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-status-warning)"
@@ -50132,7 +50132,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-danger-bg-color": {
+        "--mp-badge-status-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-danger-7))"
@@ -50164,7 +50164,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-primary-bg-color": {
+        "--mp-badge-status-primary-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-action-primary)"
@@ -50196,7 +50196,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-secondary-bg-color": {
+        "--mp-badge-status-secondary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gray-6))"
@@ -50228,7 +50228,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-status-tertiary-bg-color": {
+        "--mp-badge-status-tertiary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gray-7))"
@@ -50260,7 +50260,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-badge-variant-outline-bg-color": {
+        "--mp-badge-variant-outline-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -50673,7 +50673,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-breadcrumb-bg-hover": {
+        "--mp-breadcrumb-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -50689,7 +50689,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-breadcrumb-bg": {
+        "--mp-breadcrumb-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -52013,7 +52013,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-card-background": {
+        "--mp-card-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -52029,7 +52029,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-card-filled-background": {
+        "--mp-card-filled-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -52622,7 +52622,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-card-close-button-background": {
+        "--mp-card-close-button-background-color": {
           "visibility": "public",
           "values": [
             "#212121"
@@ -52900,7 +52900,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-carousel-arrow-background": {
+        "--mp-carousel-arrow-background-color": {
           "visibility": "public",
           "values": [
             "rgb(0 0 0 / 35%)"
@@ -52916,7 +52916,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-carousel-arrow-background-hover": {
+        "--mp-carousel-arrow-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(0 0 0 / 55%)"
@@ -53170,7 +53170,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-cascader-popup-color-border": {
+        "--mp-cascader-popup-border-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-3)"
@@ -53433,7 +53433,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-cascader-item-bg-active": {
+        "--mp-cascader-item-background-color-active": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -53449,15 +53449,15 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-cascader-item-bg-hover": {
+        "--mp-cascader-item-background-color-hover": {
           "visibility": "public",
           "values": [
-            "var(--mp-cascader-item-bg-active)"
+            "var(--mp-cascader-item-background-color-active)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--mp-cascader-item-bg-active)"
+              "value": "var(--mp-cascader-item-background-color-active)"
             }
           ],
           "consumerProperties": [
@@ -53465,7 +53465,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-cascader-item-bg-disabled": {
+        "--mp-cascader-item-background-color-disabled": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -53481,7 +53481,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-cascader-item-bg-disabled-active": {
+        "--mp-cascader-item-background-color-disabled-active": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -53497,7 +53497,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-cascader-checkbox-bg-hover": {
+        "--mp-cascader-checkbox-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-3)"
@@ -54072,7 +54072,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-checkbox-action-radius": {
+        "--mp-internal-checkbox-action-border-radius": {
           "visibility": "internal",
           "values": [
             "50%"
@@ -54136,7 +54136,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-checkbox-background": {
+        "--mp-internal-checkbox-background-color": {
           "visibility": "internal",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -54152,7 +54152,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-checkbox-background-disabled": {
+        "--mp-internal-checkbox-background-color-disabled": {
           "visibility": "internal",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -54201,7 +54201,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-checkbox-mark-radius": {
+        "--mp-internal-checkbox-mark-border-radius": {
           "visibility": "internal",
           "values": [
             "1px"
@@ -54470,7 +54470,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-collapse-title-bg": {
+        "--mp-collapse-title-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -54487,7 +54487,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-collapse-title-bg-active": {
+        "--mp-collapse-title-background-color-active": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -54503,7 +54503,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-collapse-title-bg-disabled": {
+        "--mp-collapse-title-background-color-disabled": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -54631,7 +54631,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-collapse-content-bg": {
+        "--mp-collapse-content-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -55160,7 +55160,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-picker-panel-background": {
+        "--mp-date-picker-panel-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -55192,7 +55192,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-picker-panel-radius": {
+        "--mp-date-picker-panel-border-radius": {
           "visibility": "public",
           "values": [
             "8px"
@@ -55224,7 +55224,7 @@
           ],
           "consumer": "cross-component-css"
         },
-        "--mp-date-picker-range-disabled-background": {
+        "--mp-date-picker-range-disabled-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-1)"
@@ -55240,7 +55240,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-picker-range-background": {
+        "--mp-date-picker-range-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-primary-light-1)"
@@ -55256,7 +55256,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-picker-range-preview-background": {
+        "--mp-date-picker-range-preview-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -55417,7 +55417,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-picker-title-background": {
+        "--mp-date-picker-title-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-date-picker-body-background-color)"
@@ -56123,7 +56123,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-calendar-selected-background": {
+        "--mp-date-calendar-selected-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-action-primary)"
@@ -56392,7 +56392,7 @@
           "consumerProperties": [],
           "consumer": "needs-review"
         },
-        "--mp-date-range-picker-summary-background": {
+        "--mp-date-range-picker-summary-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-temporal-panel-summary-background)"
@@ -56408,7 +56408,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-range-picker-summary-active-background": {
+        "--mp-date-range-picker-summary-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-temporal-panel-summary-active-background)"
@@ -56504,7 +56504,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-date-range-picker-background": {
+        "--mp-date-range-picker-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -56610,7 +56610,7 @@
       "declarations": 38,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-dialog-background": {
+        "--mp-dialog-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-raised)"
@@ -56626,7 +56626,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-dialog-overlay-background": {
+        "--mp-dialog-overlay-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-scrim)"
@@ -58735,7 +58735,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-clear-radius": {
+        "--mp-field-clear-border-radius": {
           "visibility": "public",
           "values": [
             "50%"
@@ -58847,7 +58847,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-variant-filled-background": {
+        "--mp-field-variant-filled-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -58863,7 +58863,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-variant-filled-background-hover": {
+        "--mp-field-variant-filled-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -58879,7 +58879,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-variant-filled-background-focus": {
+        "--mp-field-variant-filled-background-color-focus": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-3)"
@@ -58895,7 +58895,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-variant-filled-background-disabled": {
+        "--mp-field-variant-filled-background-color-disabled": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -58911,7 +58911,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-variant-filled-background-error": {
+        "--mp-field-variant-filled-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--mp-color-danger-light-1)"
@@ -58927,7 +58927,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-field-variant-outline-background": {
+        "--mp-field-variant-outline-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -59155,7 +59155,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-floating-panel-background": {
+        "--mp-floating-panel-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -59236,7 +59236,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-floating-panel-toolbar-background": {
+        "--mp-floating-panel-toolbar-background-color": {
           "visibility": "public",
           "values": [
             "#ddd"
@@ -59780,7 +59780,7 @@
       "sharedContract": false,
       "declarations": 8,
       "localCssCandidates": [
-        "--mp-image-preview-zoom-container-background"
+        "--mp-image-preview-zoom-container-background-color"
       ],
       "tokens": {
         "--mp-image-preview-swipe-indicators-text-color": {
@@ -59815,7 +59815,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-image-preview-zoom-container-background": {
+        "--mp-image-preview-zoom-container-background-color": {
           "visibility": "public",
           "values": [
             "#000"
@@ -59879,7 +59879,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-image-preview-arrow-background": {
+        "--mp-image-preview-arrow-background-color": {
           "visibility": "public",
           "values": [
             "rgb(38 38 0.41304348%)"
@@ -59895,7 +59895,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-image-preview-arrow-background-hover": {
+        "--mp-image-preview-arrow-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(56 56 0.58333333%)"
@@ -59913,7 +59913,7 @@
         }
       },
       "crossComponentCss": [
-        "--mp-image-preview-zoom-container-background"
+        "--mp-image-preview-zoom-container-background-color"
       ],
       "literalRuntimeReferences": {},
       "reviewedRuntimeReferences": {},
@@ -60499,7 +60499,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-input-number-step-button-background": {
+        "--mp-input-number-step-button-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -60515,7 +60515,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-input-number-step-button-hover-background": {
+        "--mp-input-number-step-button-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -60531,7 +60531,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-input-number-step-button-active-background": {
+        "--mp-input-number-step-button-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-selected)"
@@ -60579,7 +60579,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-input-number-addon-background": {
+        "--mp-input-number-addon-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -61033,7 +61033,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-link-bg-hover": {
+        "--mp-link-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-2)"
@@ -61049,7 +61049,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-link-bg-active": {
+        "--mp-link-background-color-active": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-3)"
@@ -61655,7 +61655,7 @@
       "declarations": 34,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-list-background": {
+        "--mp-list-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-bg-1)"
@@ -62298,7 +62298,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-loading-overlay-background": {
+        "--mp-loading-overlay-background-color": {
           "visibility": "public",
           "values": [
             "color-mix(in srgb, var(--mp-color-bg-white) 62%, transparent)"
@@ -62438,15 +62438,15 @@
       "declarations": 32,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-menu-option-bg-selected-hover": {
+        "--mp-menu-option-background-color-selected-hover": {
           "visibility": "public",
           "values": [
-            "var(--mp-menu-option-selected-background)"
+            "var(--mp-menu-option-selected-background-color)"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "var(--mp-menu-option-selected-background)"
+              "value": "var(--mp-menu-option-selected-background-color)"
             }
           ],
           "consumerProperties": [
@@ -62454,7 +62454,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-menu-option-bg-disabled": {
+        "--mp-menu-option-background-color-disabled": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -62710,7 +62710,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-menu-option-selected-background": {
+        "--mp-menu-option-selected-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -62742,7 +62742,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-menu-option-bg-hover": {
+        "--mp-menu-option-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -63672,7 +63672,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-message-tonal-default-bg": {
+        "--mp-message-tonal-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -63752,7 +63752,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-message-tonal-info-bg": {
+        "--mp-message-tonal-info-background-color": {
           "visibility": "public",
           "values": [
             "rgba(var(--mp-blue-6), 0.12)"
@@ -63832,7 +63832,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-message-tonal-success-bg": {
+        "--mp-message-tonal-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-success-light-1)"
@@ -63912,7 +63912,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-message-tonal-warning-bg": {
+        "--mp-message-tonal-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-warning-light-1)"
@@ -63992,7 +63992,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-message-tonal-danger-bg": {
+        "--mp-message-tonal-danger-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-danger-light-1)"
@@ -64758,7 +64758,7 @@
       "declarations": 16,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-nav-menu-background": {
+        "--mp-nav-menu-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -65175,7 +65175,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-notice-bar-info-background": {
+        "--mp-notice-bar-info-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-info)"
@@ -65207,7 +65207,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-notice-bar-success-background": {
+        "--mp-notice-bar-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-success)"
@@ -65239,7 +65239,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-notice-bar-warning-background": {
+        "--mp-notice-bar-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-warning)"
@@ -65271,7 +65271,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-notice-bar-danger-background": {
+        "--mp-notice-bar-danger-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-danger)"
@@ -65301,7 +65301,7 @@
       "declarations": 15,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-number-keyboard-background": {
+        "--mp-number-keyboard-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-bg-1)"
@@ -65398,7 +65398,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-number-keyboard-key-background": {
+        "--mp-number-keyboard-key-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-3)"
@@ -65747,7 +65747,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-page-header-back-hover-bg": {
+        "--mp-page-header-back-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -66157,7 +66157,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-pagination-item-background": {
+        "--mp-pagination-item-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -66173,7 +66173,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-pagination-hover-background": {
+        "--mp-pagination-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-1)"
@@ -66189,7 +66189,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-pagination-active-background": {
+        "--mp-pagination-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-primary-light-1)"
@@ -66237,7 +66237,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-pagination-disabled-background": {
+        "--mp-pagination-disabled-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-1)"
@@ -66267,7 +66267,7 @@
       "declarations": 5,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-paper-background": {
+        "--mp-paper-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -66378,7 +66378,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-people-select-avatar-radius": {
+        "--mp-people-select-avatar-border-radius": {
           "visibility": "public",
           "values": [
             "50%"
@@ -66440,7 +66440,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-picker-background": {
+        "--mp-picker-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-body)"
@@ -66605,12 +66605,12 @@
         "--mp-picker-mask-background-image": {
           "visibility": "public",
           "values": [
-            "linear-gradient(180deg, color-mix(in srgb, var(--mp-picker-background) 90%, transparent), color-mix(in srgb, var(--mp-picker-background) 40%, transparent)),\n    linear-gradient(\n      0deg,\n      color-mix(in srgb, var(--mp-picker-background) 90%, transparent),\n      color-mix(in srgb, var(--mp-picker-background) 40%, transparent)\n    )"
+            "linear-gradient(180deg, color-mix(in srgb, var(--mp-picker-background-color) 90%, transparent), color-mix(in srgb, var(--mp-picker-background-color) 40%, transparent)),\n    linear-gradient(\n      0deg,\n      color-mix(in srgb, var(--mp-picker-background-color) 90%, transparent),\n      color-mix(in srgb, var(--mp-picker-background-color) 40%, transparent)\n    )"
           ],
           "definitions": [
             {
               "selector": ":root",
-              "value": "linear-gradient(180deg, color-mix(in srgb, var(--mp-picker-background) 90%, transparent), color-mix(in srgb, var(--mp-picker-background) 40%, transparent)),\n    linear-gradient(\n      0deg,\n      color-mix(in srgb, var(--mp-picker-background) 90%, transparent),\n      color-mix(in srgb, var(--mp-picker-background) 40%, transparent)\n    )"
+              "value": "linear-gradient(180deg, color-mix(in srgb, var(--mp-picker-background-color) 90%, transparent), color-mix(in srgb, var(--mp-picker-background-color) 40%, transparent)),\n    linear-gradient(\n      0deg,\n      color-mix(in srgb, var(--mp-picker-background-color) 90%, transparent),\n      color-mix(in srgb, var(--mp-picker-background-color) 40%, transparent)\n    )"
             }
           ],
           "consumerProperties": [
@@ -66728,7 +66728,7 @@
       "declarations": 16,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-popover-background": {
+        "--mp-popover-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -67445,7 +67445,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-progress-group-tooltip-radius": {
+        "--mp-progress-group-tooltip-border-radius": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-radius-md)"
@@ -67662,7 +67662,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-progress-group-radius": {
+        "--mp-progress-group-border-radius": {
           "visibility": "public",
           "values": [
             "9999px"
@@ -67744,7 +67744,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-progress-group-tooltip-bg": {
+        "--mp-progress-group-tooltip-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-tooltip)"
@@ -67807,7 +67807,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-pull-refresh-background": {
+        "--mp-pull-refresh-background-color": {
           "visibility": "public",
           "values": [
             "#fff"
@@ -68131,7 +68131,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-radio-segment-radius": {
+        "--mp-internal-radio-segment-border-radius": {
           "visibility": "internal",
           "values": [
             "var(--mp-sys-radius-md)"
@@ -68147,7 +68147,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-radio-segment-group-bg": {
+        "--mp-internal-radio-segment-group-background-color": {
           "visibility": "internal",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -68163,7 +68163,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-radio-segment-bg": {
+        "--mp-internal-radio-segment-background-color": {
           "visibility": "internal",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -68497,7 +68497,7 @@
       "declarations": 26,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-result-background": {
+        "--mp-result-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-color-bg-white)"
@@ -69124,7 +69124,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-color-bg": {
+        "--mp-search-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -69174,7 +69174,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-field-color-bg": {
+        "--mp-search-field-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -69190,7 +69190,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-label-color-text": {
+        "--mp-search-label-text-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-primary)"
@@ -69238,7 +69238,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-action-color-text": {
+        "--mp-search-action-text-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-primary)"
@@ -69286,7 +69286,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-color-icon": {
+        "--mp-search-icon-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-secondary)"
@@ -69334,7 +69334,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-history-item-color-text": {
+        "--mp-search-history-item-text-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-primary)"
@@ -69350,7 +69350,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-history-item-color-border": {
+        "--mp-search-history-item-border-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-border-default)"
@@ -69382,7 +69382,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-search-field-radius": {
+        "--mp-search-field-border-radius": {
           "visibility": "public",
           "values": [
             "4px"
@@ -69573,7 +69573,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-select-popup-bg": {
+        "--mp-select-popup-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -69672,7 +69672,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-select-popup-option-bg": {
+        "--mp-select-popup-option-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -69688,7 +69688,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-select-popup-option-bg-hover": {
+        "--mp-select-popup-option-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -69704,7 +69704,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-select-popup-option-bg-selected": {
+        "--mp-select-popup-option-background-color-selected": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -69720,7 +69720,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-select-popup-option-bg-disabled": {
+        "--mp-select-popup-option-background-color-disabled": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -70149,7 +70149,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-skeleton-animation-background": {
+        "--mp-skeleton-animation-background-color": {
           "visibility": "public",
           "values": [
             "linear-gradient(90deg, transparent, var(--mp-sys-color-surface-default), transparent)"
@@ -70520,7 +70520,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-slider-tooltip-background": {
+        "--mp-slider-tooltip-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-tooltip)"
@@ -70675,7 +70675,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-slider-radius": {
+        "--mp-slider-border-radius": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-radius-md)"
@@ -71572,7 +71572,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-circle-item-bg-wait": {
+        "--mp-steps-circle-item-background-color-wait": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -71668,7 +71668,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-circle-item-bg-process": {
+        "--mp-steps-circle-item-background-color-process": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-brand)"
@@ -71764,7 +71764,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-circle-item-bg-finish": {
+        "--mp-steps-circle-item-background-color-finish": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-selected)"
@@ -71844,7 +71844,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-circle-item-bg-error": {
+        "--mp-steps-circle-item-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-danger)"
@@ -72147,7 +72147,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-dot-item-bg-wait": {
+        "--mp-steps-dot-item-background-color-wait": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-secondary)"
@@ -72227,7 +72227,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-dot-item-bg-process": {
+        "--mp-steps-dot-item-background-color-process": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-brand)"
@@ -72307,7 +72307,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-dot-item-bg-finish": {
+        "--mp-steps-dot-item-background-color-finish": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-brand)"
@@ -72371,7 +72371,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-dot-item-bg-error": {
+        "--mp-steps-dot-item-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-danger)"
@@ -72580,7 +72580,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-arrow-item-bg-wait": {
+        "--mp-steps-arrow-item-background-color-wait": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -72629,7 +72629,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-arrow-item-bg-process": {
+        "--mp-steps-arrow-item-background-color-process": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-brand)"
@@ -72678,7 +72678,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-arrow-item-bg-finish": {
+        "--mp-steps-arrow-item-background-color-finish": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-selected)"
@@ -72727,7 +72727,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-arrow-item-bg-error": {
+        "--mp-steps-arrow-item-background-color-error": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-danger)"
@@ -72921,7 +72921,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-steps-navigation-ink-bg": {
+        "--mp-steps-navigation-ink-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-brand)"
@@ -73159,7 +73159,7 @@
       "declarations": 2,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-swipe-cell-background": {
+        "--mp-swipe-cell-background-color": {
           "visibility": "public",
           "values": [
             "transparent"
@@ -73349,7 +73349,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-switch-track-background": {
+        "--mp-switch-track-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-secondary)"
@@ -73365,7 +73365,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-switch-track-active-background": {
+        "--mp-switch-track-active-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-brand)"
@@ -73382,7 +73382,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-switch-track-error-background": {
+        "--mp-switch-track-error-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-content-danger)"
@@ -73399,7 +73399,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-switch-handle-background": {
+        "--mp-switch-handle-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -73678,7 +73678,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-switch-tonal-track-background": {
+        "--mp-switch-tonal-track-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -74445,7 +74445,7 @@
       "declarations": 40,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-tabs-background": {
+        "--mp-tabs-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -74511,7 +74511,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tabs-muted-background": {
+        "--mp-tabs-muted-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-muted)"
@@ -74544,7 +74544,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tabs-hover-background": {
+        "--mp-tabs-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -74692,7 +74692,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tabs-radius": {
+        "--mp-tabs-border-radius": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-radius-md)"
@@ -74758,7 +74758,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tabs-indicator-radius": {
+        "--mp-tabs-indicator-border-radius": {
           "visibility": "public",
           "values": [
             "1px"
@@ -74822,7 +74822,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tabs-capsule-radius": {
+        "--mp-tabs-capsule-border-radius": {
           "visibility": "public",
           "values": [
             "12px"
@@ -75124,7 +75124,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-status-primary-bg-color": {
+        "--mp-tag-status-primary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-primary-1))"
@@ -75156,7 +75156,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-status-secondary-bg-color": {
+        "--mp-tag-status-secondary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gray-2))"
@@ -75188,7 +75188,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-status-tertiary-bg-color": {
+        "--mp-tag-status-tertiary-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gray-1))"
@@ -75220,7 +75220,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-status-info-bg-color": {
+        "--mp-tag-status-info-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-blue-1))"
@@ -75252,7 +75252,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-status-success-bg-color": {
+        "--mp-tag-status-success-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-success-1))"
@@ -75284,7 +75284,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-status-warning-bg-color": {
+        "--mp-tag-status-warning-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-warning-1))"
@@ -75316,7 +75316,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-status-danger-bg-color": {
+        "--mp-tag-status-danger-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-danger-1))"
@@ -75795,7 +75795,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-bg-not-checked-hover": {
+        "--mp-tag-background-color-not-checked-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -75827,7 +75827,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-default-bg": {
+        "--mp-tag-default-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -75843,7 +75843,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-default-bg-hover": {
+        "--mp-tag-default-background-color-hover": {
           "visibility": "public",
           "values": [
             "var(--mp-color-fill-3)"
@@ -75923,7 +75923,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-red-bg": {
+        "--mp-tag-red-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-red-1))",
@@ -75944,7 +75944,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-red-bg-hover": {
+        "--mp-tag-red-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-red-2))",
@@ -76030,7 +76030,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-orangered-bg": {
+        "--mp-tag-orangered-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-orangered-1))",
@@ -76051,7 +76051,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-orangered-bg-hover": {
+        "--mp-tag-orangered-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-orangered-2))",
@@ -76137,7 +76137,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-orange-bg": {
+        "--mp-tag-orange-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-orange-1))",
@@ -76158,7 +76158,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-orange-bg-hover": {
+        "--mp-tag-orange-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-orange-2))",
@@ -76244,7 +76244,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-gold-bg": {
+        "--mp-tag-gold-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gold-1))",
@@ -76265,7 +76265,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-gold-bg-hover": {
+        "--mp-tag-gold-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gold-2))",
@@ -76351,7 +76351,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-lime-bg": {
+        "--mp-tag-lime-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-lime-1))",
@@ -76372,7 +76372,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-lime-bg-hover": {
+        "--mp-tag-lime-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-lime-2))",
@@ -76458,7 +76458,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-green-bg": {
+        "--mp-tag-green-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-green-1))",
@@ -76479,7 +76479,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-green-bg-hover": {
+        "--mp-tag-green-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-green-2))",
@@ -76565,7 +76565,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-cyan-bg": {
+        "--mp-tag-cyan-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-cyan-1))",
@@ -76586,7 +76586,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-cyan-bg-hover": {
+        "--mp-tag-cyan-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-cyan-2))",
@@ -76672,7 +76672,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-blue-bg": {
+        "--mp-tag-blue-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-blue-1))",
@@ -76693,7 +76693,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-blue-bg-hover": {
+        "--mp-tag-blue-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-blue-2))",
@@ -76779,7 +76779,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-brand-bg": {
+        "--mp-tag-brand-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-brand-1))",
@@ -76800,7 +76800,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-brand-bg-hover": {
+        "--mp-tag-brand-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-brand-2))",
@@ -76886,7 +76886,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-purple-bg": {
+        "--mp-tag-purple-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-purple-1))",
@@ -76907,7 +76907,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-purple-bg-hover": {
+        "--mp-tag-purple-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-purple-2))",
@@ -76993,7 +76993,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-pinkpurple-bg": {
+        "--mp-tag-pinkpurple-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-pinkpurple-1))",
@@ -77014,7 +77014,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-pinkpurple-bg-hover": {
+        "--mp-tag-pinkpurple-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-pinkpurple-2))",
@@ -77100,7 +77100,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-magenta-bg": {
+        "--mp-tag-magenta-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-magenta-1))",
@@ -77121,7 +77121,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-magenta-bg-hover": {
+        "--mp-tag-magenta-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-magenta-2))",
@@ -77207,7 +77207,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-gray-bg": {
+        "--mp-tag-gray-background-color": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gray-2))",
@@ -77228,7 +77228,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tag-gray-bg-hover": {
+        "--mp-tag-gray-background-color-hover": {
           "visibility": "public",
           "values": [
             "rgb(var(--mp-gray-3))",
@@ -77615,7 +77615,7 @@
           "consumerProperties": [],
           "consumer": "needs-review"
         },
-        "--mp-time-picker-body-background": {
+        "--mp-time-picker-body-background-color": {
           "visibility": "public",
           "values": [
             "#fff"
@@ -77760,7 +77760,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-time-panel-background": {
+        "--mp-time-panel-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -77793,7 +77793,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-time-panel-radius": {
+        "--mp-time-panel-border-radius": {
           "visibility": "public",
           "values": [
             "8px"
@@ -77995,7 +77995,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-time-range-picker-background": {
+        "--mp-time-range-picker-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -78098,7 +78098,7 @@
       "declarations": 23,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-tooltip-background": {
+        "--mp-tooltip-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-tooltip)"
@@ -78130,7 +78130,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tooltip-status-primary-background": {
+        "--mp-tooltip-status-primary-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-action-primary)"
@@ -78146,7 +78146,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tooltip-status-info-background": {
+        "--mp-tooltip-status-info-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-status-info)"
@@ -78162,7 +78162,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tooltip-status-success-background": {
+        "--mp-tooltip-status-success-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-status-success)"
@@ -78178,7 +78178,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tooltip-status-warning-background": {
+        "--mp-tooltip-status-warning-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-status-warning)"
@@ -78194,7 +78194,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-tooltip-status-danger-background": {
+        "--mp-tooltip-status-danger-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-status-danger)"
@@ -78480,7 +78480,7 @@
       "declarations": 5,
       "localCssCandidates": [],
       "tokens": {
-        "--mp-trigger-arrow-background": {
+        "--mp-trigger-arrow-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-overlay)"
@@ -78513,7 +78513,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-trigger-arrow-radius": {
+        "--mp-trigger-arrow-border-radius": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-radius-sm)"
@@ -78738,7 +78738,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-upload-background": {
+        "--mp-upload-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-default)"
@@ -78786,7 +78786,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-upload-hover-background": {
+        "--mp-upload-hover-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-state-hover)"
@@ -78885,7 +78885,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-internal-upload-caption-background": {
+        "--mp-internal-upload-caption-background-color": {
           "visibility": "internal",
           "values": [
             "rgba(0, 0, 0, 0.72)"
@@ -78917,7 +78917,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-upload-duration-background": {
+        "--mp-upload-duration-background-color": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-color-surface-tooltip)"
@@ -78949,7 +78949,7 @@
           ],
           "consumer": "local-css"
         },
-        "--mp-upload-duration-radius": {
+        "--mp-upload-duration-border-radius": {
           "visibility": "public",
           "values": [
             "var(--mp-sys-radius-sm)"

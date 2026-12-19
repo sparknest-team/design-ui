@@ -1,15 +1,15 @@
 {
   "comp": {
     "input-tag": {
-      "color-text-default": {
+      "default-text-color": {
         "$type": "color",
         "$value": "{sys.color-content-primary}"
       },
-      "color-text-disabled": {
+      "disabled-text-color": {
         "$type": "color",
         "$value": "{sys.color-content-disabled}"
       },
-      "padding-x": {
+      "padding-horizontal": {
         "$type": "dimension",
         "$value": "4px"
       },
@@ -17,7 +17,7 @@
         "$type": "dimension",
         "$value": "14px"
       },
-      "size-lg-padding-y": {
+      "size-lg-padding-vertical": {
         "$type": "dimension",
         "$value": "2px"
       },
@@ -29,7 +29,7 @@
         "$type": "dimension",
         "$value": "14px"
       },
-      "size-md-padding-y": {
+      "size-md-padding-vertical": {
         "$type": "dimension",
         "$value": "2px"
       },
@@ -41,7 +41,7 @@
         "$type": "dimension",
         "$value": "14px"
       },
-      "size-sm-padding-y": {
+      "size-sm-padding-vertical": {
         "$type": "dimension",
         "$value": "2px"
       },
@@ -53,7 +53,7 @@
         "$type": "dimension",
         "$value": "16px"
       },
-      "size-xl-padding-y": {
+      "size-xl-padding-vertical": {
         "$type": "dimension",
         "$value": "4px"
       },
@@ -65,7 +65,7 @@
         "$type": "dimension",
         "$value": "12px"
       },
-      "size-xs-padding-y": {
+      "size-xs-padding-vertical": {
         "$type": "dimension",
         "$value": "0px"
       },
@@ -73,27 +73,27 @@
         "$type": "dimension",
         "$value": "20px"
       },
-      "tag-color-bg": {
+      "tag-background-color": {
         "$type": "color",
         "$value": "{sys.color-surface-default}"
       },
-      "tag-color-bg-disabled": {
+      "tag-disabled-background-color": {
         "$type": "color",
         "$value": "{sys.color-state-hover}"
       },
-      "tag-color-bg-focus": {
+      "tag-focus-background-color": {
         "$type": "color",
         "$value": "{sys.color-state-hover}"
       },
-      "tag-color-border": {
+      "tag-border-color": {
         "$type": "color",
         "$value": "{ref.color-fill-3}"
       },
-      "tag-color-border-disabled": {
+      "tag-disabled-border-color": {
         "$type": "color",
         "$value": "{ref.color-fill-3}"
       },
-      "tag-color-border-focus": {
+      "tag-focus-border-color": {
         "$type": "color",
         "$value": "{sys.color-state-hover}"
       },

@@ -128,7 +128,7 @@
           {
             "file": "cedar-design-web/packages/ui/src/anchor/style/index.less",
             "line": 52,
-            "text": "padding-left: var(~'--c-anchor-title-padding-x');"
+            "text": "padding-left: var(~'--c-anchor-title-padding-horizontal');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/anchor/style/index.less",
@@ -791,7 +791,7 @@
           {
             "file": "cedar-design-web/packages/ui/src/cascader/style/index.less",
             "line": 51,
-            "text": "border-right: 1px solid var(~'--c-cascader-popup-color-border');"
+            "text": "border-right: 1px solid var(~'--c-cascader-popup-border-color');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/cascader/style/index.less",
@@ -2445,12 +2445,12 @@
           {
             "file": "cedar-design-web/packages/ui/src/input-tag/style/input-tag.less",
             "line": 42,
-            "text": "padding-right: var(~\"--c-input-tag-padding-x\");"
+            "text": "padding-right: var(~\"--c-input-tag-padding-horizontal\");"
           },
           {
             "file": "cedar-design-web/packages/ui/src/input-tag/style/input-tag.less",
             "line": 43,
-            "text": "padding-left: var(~\"--c-input-tag-padding-x\");"
+            "text": "padding-left: var(~\"--c-input-tag-padding-horizontal\");"
           },
           {
             "file": "cedar-design-web/packages/ui/src/input-tag/style/input-tag.less",
@@ -4330,7 +4330,7 @@
           {
             "file": "cedar-design-web/packages/ui/src/search/style/index.less",
             "line": 35,
-            "text": "&__action { margin-inline-start: var(--c-search-action-spacing-inline-start); color: var(--c-search-action-color-text); font-size: var(--c-search-action-font-size); }"
+            "text": "&__action { margin-inline-start: var(--c-search-action-spacing-inline-start); color: var(--c-search-action-text-color); font-size: var(--c-search-action-font-size); }"
           },
           {
             "file": "cedar-design-web/packages/ui/src/search/style/index.less",
@@ -4340,7 +4340,7 @@
           {
             "file": "cedar-design-web/packages/ui/src/search/style/index.less",
             "line": 46,
-            "text": "background: transparent; color: var(--c-search-history-item-color-text); font: inherit; text-align: start; cursor: pointer;"
+            "text": "background: transparent; color: var(--c-search-history-item-text-color); font: inherit; text-align: start; cursor: pointer;"
           }
         ],
         "physical": [],
@@ -4517,7 +4517,7 @@
           {
             "file": "cedar-design-web/packages/ui/src/slider/style/index.less",
             "line": 13,
-            "text": "&__tooltip { position: absolute; left: 50%; bottom: calc(100% + var(--c-slider-gap)); transform: translateX(-50%); width: max-content; pointer-events: none; padding: var(--c-slider-gap); background: var(--c-slider-tooltip-background); color"
+            "text": "&__tooltip { position: absolute; left: 50%; bottom: calc(100% + var(--c-slider-gap)); transform: translateX(-50%); width: max-content; pointer-events: none; padding: var(--c-slider-gap); background: var(--c-slider-tooltip-background-color); color"
           },
           {
             "file": "cedar-design-web/packages/ui/src/slider/style/index.less",
@@ -4564,7 +4564,7 @@
           {
             "file": "cedar-design-web/packages/ui/src/slider/style/index.less",
             "line": 13,
-            "text": "&__tooltip { position: absolute; left: 50%; bottom: calc(100% + var(--c-slider-gap)); transform: translateX(-50%); width: max-content; pointer-events: none; padding: var(--c-slider-gap); background: var(--c-slider-tooltip-background); color"
+            "text": "&__tooltip { position: absolute; left: 50%; bottom: calc(100% + var(--c-slider-gap)); transform: translateX(-50%); width: max-content; pointer-events: none; padding: var(--c-slider-gap); background: var(--c-slider-tooltip-background-color); color"
           },
           {
             "file": "cedar-design-web/packages/ui/src/slider/style/index.less",
@@ -4781,22 +4781,22 @@
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 133,
-            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-wait');"
+            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-wait');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 137,
-            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-process');"
+            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-process');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 141,
-            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-error');"
+            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-error');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 145,
-            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-finish');"
+            "text": "border-left: calc(var(~'--c-steps-size-md-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-finish');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
@@ -4811,7 +4811,7 @@
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 172,
-            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-wait');"
+            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-wait');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
@@ -4826,22 +4826,22 @@
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 186,
-            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-error');"
+            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-error');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 191,
-            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-wait');"
+            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-wait');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 195,
-            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-process');"
+            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-process');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/arrow.less",
             "line": 199,
-            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-bg-finish');"
+            "text": "border-left: calc(var(~'--c-steps-size-sm-arrow') / 2) solid var(~'--c-steps-arrow-item-background-color-finish');"
           },
           {
             "file": "cedar-design-web/packages/ui/src/steps/style/circle.less",
@@ -5488,12 +5488,12 @@
           {
             "file": "cedar-design-web/packages/ui/src/tabs/style/index.less",
             "line": 32,
-            "text": "&--variant-line &--tab-active::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--c-tabs-indicator-size); background: var(--c-tabs-title-text-color-active); border-radius: var(--c-tabs-indicator-radius); poin"
+            "text": "&--variant-line &--tab-active::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: var(--c-tabs-indicator-size); background: var(--c-tabs-title-text-color-active); border-radius: var(--c-tabs-indicator-border-radius); poin"
           },
           {
             "file": "cedar-design-web/packages/ui/src/tabs/style/index.less",
             "line": 38,
-            "text": "&--variant-outline &--tab-active::after { content: ''; position: absolute; inset-inline: 0; bottom: calc(-1 * var(--c-tabs-border-width)); height: var(--c-tabs-border-width); background: var(--c-tabs-background); pointer-events: none; }"
+            "text": "&--variant-outline &--tab-active::after { content: ''; position: absolute; inset-inline: 0; bottom: calc(-1 * var(--c-tabs-border-width)); height: var(--c-tabs-border-width); background: var(--c-tabs-background-color); pointer-events: none; }"
           },
           {
             "file": "cedar-design-web/packages/ui/src/tabs/style/index.less",
@@ -6634,12 +6634,12 @@
           {
             "file": "cedar-design-web/packages/ui/src/typography/style/index.less",
             "line": 202,
-            "text": "left: calc(0px - var(~'--c-typography-edit-padding-x') + var(~'--c-typography-edit-border-width'));"
+            "text": "left: calc(0px - var(~'--c-typography-edit-padding-horizontal') + var(~'--c-typography-edit-border-width'));"
           },
           {
             "file": "cedar-design-web/packages/ui/src/typography/style/index.less",
             "line": 204,
-            "text": "margin-right: calc(0px - var(~'--c-typography-edit-padding-x') + var(~'--c-typography-edit-border-width'));"
+            "text": "margin-right: calc(0px - var(~'--c-typography-edit-padding-horizontal') + var(~'--c-typography-edit-border-width'));"
           },
           {
             "file": "cedar-design-web/packages/ui/src/typography/style/index.less",
@@ -7338,7 +7338,7 @@
           {
             "file": "maple-design-mobile/packages/ui/src/cascader/style/index.less",
             "line": 51,
-            "text": "border-right: 1px solid var(~'--mp-cascader-popup-color-border');"
+            "text": "border-right: 1px solid var(~'--mp-cascader-popup-border-color');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/cascader/style/index.less",
@@ -10701,22 +10701,22 @@
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 133,
-            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-wait');"
+            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-wait');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 137,
-            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-process');"
+            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-process');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 141,
-            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-error');"
+            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-error');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 145,
-            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-finish');"
+            "text": "border-left: calc(var(~'--mp-steps-size-md-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-finish');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
@@ -10731,7 +10731,7 @@
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 172,
-            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-wait');"
+            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-wait');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
@@ -10746,22 +10746,22 @@
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 186,
-            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-error');"
+            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-error');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 191,
-            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-wait');"
+            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-wait');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 195,
-            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-process');"
+            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-process');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/arrow.less",
             "line": 199,
-            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-bg-finish');"
+            "text": "border-left: calc(var(~'--mp-steps-size-sm-arrow') / 2) solid var(~'--mp-steps-arrow-item-background-color-finish');"
           },
           {
             "file": "maple-design-mobile/packages/ui/src/steps/style/circle.less",

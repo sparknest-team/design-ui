@@ -29,10 +29,10 @@ Video duration is expressed in seconds and rendered as mm:ss or h:mm:ss. Local f
 | --c-upload-thumb-size | var(--c-sys-control-height-lg) |
 | --c-upload-border-radius | var(--c-sys-radius-md) |
 | --c-upload-border-color | var(--c-sys-color-border-default) |
-| --c-upload-background | var(--c-sys-color-surface-default) |
+| --c-upload-background-color | var(--c-sys-color-surface-default) |
 | --c-upload-text-color | var(--c-sys-color-content-primary) |
 | --c-upload-secondary-text-color | var(--c-sys-color-content-secondary) |
-| --c-upload-hover-background | var(--c-sys-color-state-hover) |
+| --c-upload-hover-background-color | var(--c-sys-color-state-hover) |
 | --c-upload-active-color | var(--c-sys-color-action-primary) |
 | --c-upload-error-color | var(--c-sys-color-content-danger) |
 | --c-upload-action-size | var(--c-sys-control-touch-target) |

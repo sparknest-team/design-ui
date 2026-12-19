@@ -89,19 +89,19 @@ test('Maple Menu current row states, group geometry and overlay tokens reach act
   const row = '.mp-menu-option'
   for (const [selector, property, value] of [
     [row, 'color', 'var(--mp-menu-option-text-color)'],
-    [row + '--selected-color', 'background-color', 'var(--mp-menu-option-selected-background)'],
+    [row + '--selected-color', 'background-color', 'var(--mp-menu-option-selected-background-color)'],
     [row + '--selected-color', 'color', 'var(--mp-menu-option-selected-text-color)'],
     [
       row + '--selected-color:not(' + row + '--disabled):hover',
       'background-color',
-      'var(--mp-menu-option-bg-selected-hover)',
+      'var(--mp-menu-option-background-color-selected-hover)',
     ],
     [
       row + ':hover:not(' + row + '--disabled):not(' + row + '--selected-color)',
       'background-color',
-      'var(--mp-menu-option-bg-hover)',
+      'var(--mp-menu-option-background-color-hover)',
     ],
-    [row + '--disabled', 'background', 'var(--mp-menu-option-bg-disabled)'],
+    [row + '--disabled', 'background', 'var(--mp-menu-option-background-color-disabled)'],
     ['.mp-menu-group__title', 'line-height', 'var(--mp-menu-group-title-height)'],
     ['.mp-menu-group__title', 'padding', 'var(--mp-menu-group-title-padding)'],
     ['.mp-menu-group + .mp-menu-group', 'margin-top', 'calc(2 * var(--mp-menu-padding-vertical))'],
@@ -113,10 +113,10 @@ test('Maple Menu current row states, group geometry and overlay tokens reach act
 })
 test('Maple FloatingPanel surface alias reaches panel background and bottom shadow mask', async () => {
   const css = await compile('maple-design-mobile', 'floating-panel')
-  assert.ok(values(css, ':root', '--mp-floating-panel-background').includes('var(--mp-sys-color-surface-overlay)'))
-  assert.ok(values(css, '.mp-floating-panel', 'background-color').includes('var(--mp-floating-panel-background)'))
+  assert.ok(values(css, ':root', '--mp-floating-panel-background-color').includes('var(--mp-sys-color-surface-overlay)'))
+  assert.ok(values(css, '.mp-floating-panel', 'background-color').includes('var(--mp-floating-panel-background-color)'))
   assert.ok(
-    values(css, '.mp-floating-panel::after', 'box-shadow').includes('0 -1px var(--mp-floating-panel-background)'),
+    values(css, '.mp-floating-panel::after', 'box-shadow').includes('0 -1px var(--mp-floating-panel-background-color)'),
   )
 })
 
