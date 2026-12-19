@@ -121,6 +121,27 @@ for (const component of components) {
         if (!token.startsWith(config.tokenPrefix)) {
           add('error', 'token/prefix', sourcePath, `custom property ${token} must start with ${config.tokenPrefix}`)
         }
+        if (sourcePath.endsWith('token.less') || token.startsWith(`${config.tokenPrefix}internal-`)) {
+          const rest = token.slice(config.tokenPrefix.length).replace(/^internal-/, '')
+          if (/(^|-)(bg|fg|bdr|br|rad|fz|fs|lh|fw|pad|mar|px|py)(-|$)/.test(rest)) {
+            add('error', 'token/no-abbreviation', sourcePath, `custom property ${token} uses forbidden abbreviation; use full CSS property words`)
+          }
+          if (/(^|-)padding-(x|y)(-|$)/.test(rest)) {
+            add('error', 'token/padding-direction', sourcePath, `custom property ${token} must use padding-horizontal / padding-vertical`)
+          }
+          if (/(^|-)color-(bg|text|border|icon|fill|background|foreground)(-|$)/.test(rest)) {
+            add('error', 'token/property-suffix-order', sourcePath, `custom property ${token} must place property word as suffix`)
+          }
+          if (/(^|-)background(?!-(?:color|image|size|position|repeat|clip|mix|opacity|gradient)\b)(?=-|$)/.test(rest)) {
+            add('error', 'token/explicit-background-color', sourcePath, `custom property ${token} must use background-color instead of bare background`)
+          }
+          if (/(^|(?<!border)-)radius(-|$)/.test(rest)) {
+            add('error', 'token/explicit-border-radius', sourcePath, `custom property ${token} must use border-radius instead of bare radius`)
+          }
+          if (token.startsWith(`${config.tokenPrefix}internal-`) && /(^|-)border$/.test(rest)) {
+            add('error', 'token/internal-register-full-name', sourcePath, `internal register ${token} must use border-color instead of bare border`)
+          }
+        }
       }
       const wrongBem = new RegExp(`&--${config.classPrefix}-[a-z]`)
       if (wrongBem.test(source)) {

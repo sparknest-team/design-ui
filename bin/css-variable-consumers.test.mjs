@@ -109,7 +109,7 @@ function cssValues(css, selector, property) {
 test('Layout shadow and theme-aware background reach the real Sider properties', async () => {
   const css = await compileCedar('layout')
   assert.ok(cssValues(css, '.c-layout-sider', 'box-shadow').includes('var(--c-layout-sider-light-box-shadow)'))
-  assert.ok(cssValues(css, '.c-layout-sider', 'background').includes('var(--c-layout-sider-background-light)'))
+  assert.ok(cssValues(css, '.c-layout-sider', 'background').includes('var(--c-layout-sider-background-color-light)'))
   assert.ok(cssValues(css, '.c-layout-sider-trigger', 'color').includes('var(--c-layout-font-color)'))
 })
 test('NavMenu theme variables reach root, popup and interaction-state properties through their aliases', async () => {

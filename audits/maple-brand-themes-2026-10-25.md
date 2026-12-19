@@ -6,7 +6,7 @@
 
 - `Themes.alps.light`、`Themes.firefly.light`。每品牌 182 项可追溯来源映射及少量 Maple 尺寸/状态适配，保持 `StyleProvider.setStyleVars()` 使用方式。主动作、文字、辅助选择色分别映射，不把品牌色表的第 6 档直接当成主按钮。
 - 文档站、手机示例、Playground 的两个品牌入口；亮色外壳继承文档站现有亮色配置，避免从暗色切换后留下暗色背景。
-- `--mp-field-variant-outline-background`、`--mp-checkbox-control-border-radius` 两个公开样式入口；Cedar 对应 Token、实现及共享契约同步，默认外观保持透明背景和 2px Checkbox 圆角。
+- `--mp-field-variant-outline-background-color`、`--mp-checkbox-control-border-radius` 两个公开样式入口；Cedar 对应 Token、实现及共享契约同步，默认外观保持透明背景和 2px Checkbox 圆角。
 - 同一份完整预约表单：文本、手机号、数字、Select、Cascader、日期、时间、Radio、Checkbox、Switch、Textarea、Upload、必填校验、disabled、readonly、readPretty、popup 草稿事务、重置、底部 SafeArea。附件仅本地预览。
 - [主题文档](../../maple-design-mobile/packages/ui/src/themes/docs/zh-CN.md) 解释主题覆盖、真实值、字体加载和视觉边界；[App 安全区入口](../../maple-design-mobile/packages/ui/src/safe-area/docs/zh-CN.md) 解释宿主注入、0 覆盖、横屏、嵌套消费和 Teleport。
 

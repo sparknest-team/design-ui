@@ -91,7 +91,7 @@ test('preserves semantic-role and purpose tables alongside generated defaults', 
     '# Switch\n\n## CSS Variables\n\n### Track and handle colors\n\n| Variable suffix (`--c-switch-`) | Default system role | Purpose |\n| --- | --- | --- |\n| track-background | content-secondary | Unchecked track |\n'
   const block = renderComponentVariables(
     {
-      '--c-switch-track-background': {
+      '--c-switch-track-background-color': {
         visibility: 'public',
         values: ['gray'],
         consumer: 'local-css',

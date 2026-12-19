@@ -167,7 +167,7 @@
         "$type": "dimension",
         "$value": "{sys.border-width}"
       },
-      "control-background": {
+      "control-background-color": {
         "$type": "color",
         "$value": "{sys.color-surface-default}"
       },
@@ -180,15 +180,15 @@
   },
   "internal": {
     "checkbox": {
-      "action-radius": {
+      "action-border-radius": {
         "$type": "dimension",
         "$value": "50%"
       },
-      "background": {
+      "background-color": {
         "$type": "color",
-        "$value": "{comp.checkbox.control-background}"
+        "$value": "{comp.checkbox.control-background-color}"
       },
-      "background-disabled": {
+      "background-color-disabled": {
         "$type": "color",
         "$value": "{sys.color-surface-muted}",
         "$extensions": {
@@ -210,7 +210,7 @@
         "$type": "dimension",
         "$value": "2px"
       },
-      "hover-background": {
+      "hover-background-color": {
         "$type": "color",
         "$value": "{sys.color-surface-muted}",
         "$extensions": {
@@ -229,7 +229,7 @@
         "$type": "dimension",
         "$value": "2px"
       },
-      "mark-radius": {
+      "mark-border-radius": {
         "$type": "dimension",
         "$value": "1px"
       },

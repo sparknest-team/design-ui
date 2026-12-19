@@ -78,7 +78,7 @@ function scopedModalCases(name, prefix) {
   const vars = (background, foreground) =>
     prefix === 'c'
       ? {
-          '--c-drawer-bg': background,
+          '--c-drawer-background-color': background,
           '--c-drawer-header-text-color': foreground,
           '--c-drawer-content-text-color': foreground,
         }

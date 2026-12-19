@@ -49,6 +49,27 @@ export function validateDtcgTree(tree) {
           errors.push(`${tokenPath}: segment "${seg}" must be lowercase kebab-case`)
         }
       }
+      if (pathParts[0] === 'comp' || pathParts[0] === 'internal') {
+        const namePart = pathParts.slice(2).join('-')
+        if (/(^|-)(bg|fg|bdr|br|rad|fz|fs|lh|fw|pad|mar|px|py)(-|$)/.test(namePart)) {
+          errors.push(`${tokenPath}: abbreviated segment in "${namePart}" is forbidden; use full CSS property words`)
+        }
+        if (/(^|-)padding-(x|y)(-|$)/.test(namePart)) {
+          errors.push(`${tokenPath}: use padding-horizontal / padding-vertical instead of padding-x / padding-y`)
+        }
+        if (/(^|-)color-(bg|text|border|icon|fill|background|foreground)(-|$)/.test(namePart)) {
+          errors.push(`${tokenPath}: property-prefix naming in "${namePart}" is forbidden; place property word as suffix`)
+        }
+        if (/(^|-)background(?!-(?:color|image|size|position|repeat|clip|mix|opacity|gradient)\b)(?=-|$)/.test(namePart)) {
+          errors.push(`${tokenPath}: bare "background" in "${namePart}" is forbidden; use "background-color"`)
+        }
+        if (/(^|(?<!border)-)radius(-|$)/.test(namePart)) {
+          errors.push(`${tokenPath}: bare "radius" in "${namePart}" is forbidden; use "border-radius"`)
+        }
+        if (pathParts[0] === 'internal' && /(^|-)border$/.test(namePart)) {
+          errors.push(`${tokenPath}: internal register "${namePart}" must use "border-color" instead of bare "border"`)
+        }
+      }
       const valuesToCheck = [node.$value]
       const ext = node.$extensions?.sparknest
       if (ext) {

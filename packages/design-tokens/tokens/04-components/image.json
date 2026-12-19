@@ -34,7 +34,7 @@
           }
         }
       },
-      "error-bg": {
+      "error-background-color": {
         "$type": "color",
         "$value": "var(--c-color-neutral-1)",
         "$extensions": {
@@ -133,7 +133,7 @@
           }
         }
       },
-      "footer-inner-bg": {
+      "footer-inner-background-color": {
         "$type": "color",
         "$value": "linear-gradient( 360deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 100% )",
         "$extensions": {
@@ -177,7 +177,7 @@
           }
         }
       },
-      "loader-bg": {
+      "loader-background-color": {
         "$type": "color",
         "$value": "var(--c-color-neutral-1)",
         "$extensions": {
@@ -232,53 +232,9 @@
           }
         }
       },
-      "preview-arrow-background": {
-        "$type": "color",
-        "$value": "rgb(38 38 38 / 92%)",
-        "$extensions": {
-          "sparknest": {
-            "platforms": [
-              "maple"
-            ]
-          }
-        }
-      },
-      "preview-arrow-background-hover": {
-        "$type": "color",
-        "$value": "rgb(56 56 56 / 96%)",
-        "$extensions": {
-          "sparknest": {
-            "platforms": [
-              "maple"
-            ]
-          }
-        }
-      },
-      "preview-arrow-bg": {
-        "$type": "color",
-        "$value": "rgba(255, 255, 255, 0.3)",
-        "$extensions": {
-          "sparknest": {
-            "platforms": [
-              "cedar"
-            ]
-          }
-        }
-      },
-      "preview-arrow-bg-disabled": {
+      "preview-arrow-background-color-disabled": {
         "$type": "color",
         "$value": "rgba(255, 255, 255, 0.2)",
-        "$extensions": {
-          "sparknest": {
-            "platforms": [
-              "cedar"
-            ]
-          }
-        }
-      },
-      "preview-arrow-bg-hover": {
-        "$type": "color",
-        "$value": "rgba(255, 255, 255, 0.5)",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -408,7 +364,7 @@
           }
         }
       },
-      "preview-color-action-bg": {
+      "preview-color-action-background-color": {
         "$type": "color",
         "$value": "transparent",
         "$extensions": {
@@ -419,7 +375,7 @@
           }
         }
       },
-      "preview-color-action-disabled-bg": {
+      "preview-color-action-disabled-background-color": {
         "$type": "color",
         "$value": "transparent",
         "$extensions": {
@@ -441,7 +397,7 @@
           }
         }
       },
-      "preview-color-action-hover-bg": {
+      "preview-color-action-hover-background-color": {
         "$type": "color",
         "$value": "var(--c-color-neutral-2)",
         "$extensions": {
@@ -474,7 +430,7 @@
           }
         }
       },
-      "preview-color-close-btn-bg": {
+      "preview-color-close-btn-background-color": {
         "$type": "color",
         "$value": "rgba(0, 0, 0, 0.5)",
         "$extensions": {
@@ -496,7 +452,7 @@
           }
         }
       },
-      "preview-color-loading-bg": {
+      "preview-color-loading-background-color": {
         "$type": "color",
         "$value": "#232324",
         "$extensions": {
@@ -529,7 +485,7 @@
           }
         }
       },
-      "preview-color-toolbar-bg": {
+      "preview-color-toolbar-background-color": {
         "$type": "color",
         "$value": "{ref.color-bg-2}",
         "$extensions": {
@@ -573,7 +529,7 @@
           }
         }
       },
-      "preview-overlay-bg": {
+      "preview-overlay-background-color": {
         "$type": "color",
         "$value": "var(--c-color-overlay-bg)",
         "$extensions": {
@@ -727,7 +683,7 @@
           }
         }
       },
-      "preview-zoom-container-background": {
+      "preview-zoom-container-background-color": {
         "$type": "color",
         "$value": "#000",
         "$extensions": {
@@ -790,6 +746,26 @@
             "platforms": [
               "cedar"
             ]
+          }
+        }
+      },
+      "preview-arrow-background-color": {
+        "$type": "color",
+        "$value": "rgba(255, 255, 255, 0.3)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "rgba(255, 255, 255, 0.3)",
+            "maple": "rgb(38 38 38 / 92%)"
+          }
+        }
+      },
+      "preview-arrow-background-color-hover": {
+        "$type": "color",
+        "$value": "rgba(255, 255, 255, 0.5)",
+        "$extensions": {
+          "sparknest": {
+            "cedar": "rgba(255, 255, 255, 0.5)",
+            "maple": "rgb(56 56 56 / 96%)"
           }
         }
       }

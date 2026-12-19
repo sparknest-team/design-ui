@@ -13,7 +13,7 @@
         "$type": "dimension",
         "$value": "32px"
       },
-      "card-background": {
+      "card-background-color": {
         "$type": "color",
         "$value": "{sys.color-surface-default}"
       },
@@ -21,7 +21,7 @@
         "$type": "dimension",
         "$value": "16px"
       },
-      "card-radius": {
+      "card-border-radius": {
         "$type": "dimension",
         "$value": "{sys.surface-card-radius}"
       },
@@ -73,7 +73,7 @@
         "$type": "dimension",
         "$value": "calc(100% - 1lh + 1em)"
       },
-      "marker-radius": {
+      "marker-border-radius": {
         "$type": "dimension",
         "$value": "2px"
       },
@@ -181,9 +181,9 @@
         "$type": "other",
         "$value": "600"
       },
-      "tonal-background": {
+      "tonal-background-color": {
         "$type": "color",
-        "$value": "color-mix( in srgb, {sys.color-surface-muted} 60%, {comp.section.card-background} )"
+        "$value": "color-mix( in srgb, {sys.color-surface-muted} 60%, {comp.section.card-background-color} )"
       },
       "card-box-shadow": {
         "$type": "shadow",

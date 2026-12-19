@@ -1,13 +1,13 @@
 {
   "comp": {
     "picker": {
-      "background": {
+      "background-color": {
         "$type": "color",
         "$value": "var(--mp-color-body)"
       },
       "mask-background-image": {
         "$type": "color",
-        "$value": "linear-gradient( 180deg, color-mix(in srgb, {comp.picker.background} 90%, transparent), color-mix(in srgb, {comp.picker.background} 40%, transparent) ), linear-gradient( 0deg, color-mix(in srgb, {comp.picker.background} 90%, transparent), color-mix(in srgb, {comp.picker.background} 40%, transparent) )"
+        "$value": "linear-gradient( 180deg, color-mix(in srgb, {comp.picker.background-color} 90%, transparent), color-mix(in srgb, {comp.picker.background-color} 40%, transparent) ), linear-gradient( 0deg, color-mix(in srgb, {comp.picker.background-color} 90%, transparent), color-mix(in srgb, {comp.picker.background-color} 40%, transparent) )"
       },
       "option-active-text-color": {
         "$type": "color",
