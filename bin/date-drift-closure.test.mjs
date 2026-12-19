@@ -57,11 +57,11 @@ for (const [repo, entry, consumers] of [
     'cedar-design-web',
     'date/picker/style/index.less',
     [
-      ['.c-picker-cell-hover-in-range .c-picker-date', 'background-color', '--c-date-picker-cell-bg-hover-in-range'],
+      ['.c-picker-cell-hover-in-range .c-picker-date', 'background-color', '--c-date-picker-cell-background-color-hover-in-range'],
       [
         '.c-picker-cell-hover-range-start .c-picker-date-value',
         'background-color',
-        '--c-date-picker-cell-hover-range-boundary-bg',
+        '--c-date-picker-cell-hover-range-boundary-background-color',
       ],
       ['.c-picker-cell-hover-range-start .c-picker-date-value', 'outline', '--c-date-picker-preview-outline'],
     ],
@@ -73,12 +73,12 @@ for (const [repo, entry, consumers] of [
       [
         '.mp-date-picker .mp-year-picker li.mp-year-picker__range::before',
         'background',
-        '--mp-date-picker-range-background',
+        '--mp-date-picker-range-background-color',
       ],
       [
         '.mp-date-picker .mp-year-picker li[class*="__range--preview"]::before',
         'background',
-        '--mp-date-picker-range-preview-background',
+        '--mp-date-picker-range-preview-background-color',
       ],
       [
         '.mp-date-picker .mp-year-picker li[class*="__range--preview"][class*="__range--start"] button',
@@ -88,7 +88,7 @@ for (const [repo, entry, consumers] of [
       [
         '.mp-date-picker .mp-year-picker li.mp-year-picker__range--disabled::before',
         'background',
-        '--mp-date-picker-range-disabled-background',
+        '--mp-date-picker-range-disabled-background-color',
       ],
     ],
   ],

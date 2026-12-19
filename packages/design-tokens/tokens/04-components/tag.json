@@ -1,15 +1,15 @@
 {
   "comp": {
     "tag": {
-      "bg-not-checked-hover": {
+      "background-color-not-checked-hover": {
         "$type": "other",
         "$value": "{sys.color-state-hover}"
       },
-      "blue-bg": {
+      "blue-background-color": {
         "$type": "color",
         "$value": "{ref.blue-1}"
       },
-      "blue-bg-hover": {
+      "blue-background-color-hover": {
         "$type": "color",
         "$value": "{ref.blue-2}"
       },
@@ -41,11 +41,11 @@
         "$type": "dimension",
         "$value": "{sys.border-width}"
       },
-      "brand-bg": {
+      "brand-background-color": {
         "$type": "color",
         "$value": "{ref.brand-1}"
       },
-      "brand-bg-hover": {
+      "brand-background-color-hover": {
         "$type": "color",
         "$value": "{ref.brand-2}"
       },
@@ -89,11 +89,11 @@
         "$type": "color",
         "$value": "{sys.color-content-on-dark}"
       },
-      "cyan-bg": {
+      "cyan-background-color": {
         "$type": "color",
         "$value": "{ref.cyan-1}"
       },
-      "cyan-bg-hover": {
+      "cyan-background-color-hover": {
         "$type": "color",
         "$value": "{ref.cyan-2}"
       },
@@ -113,11 +113,11 @@
         "$type": "color",
         "$value": "{ref.cyan-6}"
       },
-      "default-bg": {
+      "default-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-primary} {sys.recipe-tonal-neutral-default}, transparent)"
       },
-      "default-bg-hover": {
+      "default-background-color-hover": {
         "$type": "color",
         "$value": "{ref.color-fill-3}"
       },
@@ -141,11 +141,11 @@
         "$type": "duration",
         "$value": "{sys.motion-duration-fast}"
       },
-      "gold-bg": {
+      "gold-background-color": {
         "$type": "color",
         "$value": "{ref.gold-1}"
       },
-      "gold-bg-hover": {
+      "gold-background-color-hover": {
         "$type": "color",
         "$value": "{ref.gold-2}"
       },
@@ -165,11 +165,11 @@
         "$type": "color",
         "$value": "{ref.gold-6}"
       },
-      "gray-bg": {
+      "gray-background-color": {
         "$type": "color",
         "$value": "{ref.gray-2}"
       },
-      "gray-bg-hover": {
+      "gray-background-color-hover": {
         "$type": "color",
         "$value": "{ref.gray-3}"
       },
@@ -189,11 +189,11 @@
         "$type": "color",
         "$value": "{sys.color-content-secondary}"
       },
-      "green-bg": {
+      "green-background-color": {
         "$type": "color",
         "$value": "{ref.green-1}"
       },
-      "green-bg-hover": {
+      "green-background-color-hover": {
         "$type": "color",
         "$value": "{ref.green-2}"
       },
@@ -223,11 +223,11 @@
           }
         }
       },
-      "lime-bg": {
+      "lime-background-color": {
         "$type": "color",
         "$value": "{ref.lime-1}"
       },
-      "lime-bg-hover": {
+      "lime-background-color-hover": {
         "$type": "color",
         "$value": "{ref.lime-2}"
       },
@@ -247,11 +247,11 @@
         "$type": "color",
         "$value": "{ref.lime-6}"
       },
-      "magenta-bg": {
+      "magenta-background-color": {
         "$type": "color",
         "$value": "{ref.magenta-1}"
       },
-      "magenta-bg-hover": {
+      "magenta-background-color-hover": {
         "$type": "color",
         "$value": "{ref.magenta-2}"
       },
@@ -271,11 +271,11 @@
         "$type": "color",
         "$value": "{ref.magenta-6}"
       },
-      "orange-bg": {
+      "orange-background-color": {
         "$type": "color",
         "$value": "{ref.orange-1}"
       },
-      "orange-bg-hover": {
+      "orange-background-color-hover": {
         "$type": "color",
         "$value": "{ref.orange-2}"
       },
@@ -295,11 +295,11 @@
         "$type": "color",
         "$value": "{ref.orange-6}"
       },
-      "orangered-bg": {
+      "orangered-background-color": {
         "$type": "color",
         "$value": "{ref.orangered-1}"
       },
-      "orangered-bg-hover": {
+      "orangered-background-color-hover": {
         "$type": "color",
         "$value": "{ref.orangered-2}"
       },
@@ -333,11 +333,11 @@
         "$type": "dimension",
         "$value": "0"
       },
-      "pinkpurple-bg": {
+      "pinkpurple-background-color": {
         "$type": "color",
         "$value": "{ref.pinkpurple-1}"
       },
-      "pinkpurple-bg-hover": {
+      "pinkpurple-background-color-hover": {
         "$type": "color",
         "$value": "{ref.pinkpurple-2}"
       },
@@ -357,11 +357,11 @@
         "$type": "color",
         "$value": "{ref.pinkpurple-6}"
       },
-      "purple-bg": {
+      "purple-background-color": {
         "$type": "color",
         "$value": "{ref.purple-1}"
       },
-      "purple-bg-hover": {
+      "purple-background-color-hover": {
         "$type": "color",
         "$value": "{ref.purple-2}"
       },
@@ -381,11 +381,11 @@
         "$type": "color",
         "$value": "{ref.purple-6}"
       },
-      "red-bg": {
+      "red-background-color": {
         "$type": "color",
         "$value": "{ref.red-1}"
       },
-      "red-bg-hover": {
+      "red-background-color-hover": {
         "$type": "color",
         "$value": "{ref.red-2}"
       },
@@ -487,7 +487,7 @@
         "$type": "dimension",
         "$value": "{sys.font-size-xs}"
       },
-      "status-danger-bg-color": {
+      "status-danger-background-color": {
         "$type": "color",
         "$value": "{sys.color-status-danger}"
       },
@@ -495,7 +495,7 @@
         "$type": "color",
         "$value": "{sys.color-content-on-danger}"
       },
-      "status-info-bg-color": {
+      "status-info-background-color": {
         "$type": "color",
         "$value": "{sys.color-status-info}"
       },
@@ -503,7 +503,7 @@
         "$type": "color",
         "$value": "{sys.color-content-on-info}"
       },
-      "status-primary-bg-color": {
+      "status-primary-background-color": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },
@@ -511,7 +511,7 @@
         "$type": "color",
         "$value": "{sys.color-content-on-action}"
       },
-      "status-secondary-bg-color": {
+      "status-secondary-background-color": {
         "$type": "color",
         "$value": "{sys.color-status-secondary}"
       },
@@ -519,7 +519,7 @@
         "$type": "color",
         "$value": "{sys.color-content-on-secondary}"
       },
-      "status-success-bg-color": {
+      "status-success-background-color": {
         "$type": "color",
         "$value": "{sys.color-status-success}"
       },
@@ -527,7 +527,7 @@
         "$type": "color",
         "$value": "{sys.color-content-on-success}"
       },
-      "status-tertiary-bg-color": {
+      "status-tertiary-background-color": {
         "$type": "color",
         "$value": "{sys.color-status-tertiary}"
       },
@@ -535,7 +535,7 @@
         "$type": "color",
         "$value": "{sys.color-content-on-tertiary}"
       },
-      "status-warning-bg-color": {
+      "status-warning-background-color": {
         "$type": "color",
         "$value": "{sys.color-status-warning}"
       },
@@ -547,7 +547,7 @@
         "$type": "fontWeight",
         "$value": "{sys.font-weight-medium}"
       },
-      "variant-default-default-bg-color": {
+      "variant-default-default-background-color": {
         "$type": "color",
         "$value": "{sys.color-status-default}"
       },
@@ -591,7 +591,7 @@
         "$type": "color",
         "$value": "{sys.color-content-warning}"
       },
-      "variant-tonal-status-danger-bg-color": {
+      "variant-tonal-status-danger-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-danger} {sys.recipe-tonal-mix}, transparent)"
       },
@@ -599,7 +599,7 @@
         "$type": "color",
         "$value": "{sys.color-content-danger}"
       },
-      "variant-tonal-status-info-bg-color": {
+      "variant-tonal-status-info-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-info} {sys.recipe-tonal-mix}, transparent)"
       },
@@ -607,7 +607,7 @@
         "$type": "color",
         "$value": "{sys.color-content-info}"
       },
-      "variant-tonal-status-primary-bg-color": {
+      "variant-tonal-status-primary-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-brand} {sys.recipe-tonal-mix}, transparent)"
       },
@@ -615,7 +615,7 @@
         "$type": "color",
         "$value": "{sys.color-content-brand}"
       },
-      "variant-tonal-status-secondary-bg-color": {
+      "variant-tonal-status-secondary-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-secondary} {sys.recipe-tonal-neutral-secondary}, transparent)"
       },
@@ -623,7 +623,7 @@
         "$type": "color",
         "$value": "{sys.color-content-secondary}"
       },
-      "variant-tonal-status-success-bg-color": {
+      "variant-tonal-status-success-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-success} {sys.recipe-tonal-mix}, transparent)"
       },
@@ -631,7 +631,7 @@
         "$type": "color",
         "$value": "{sys.color-content-success}"
       },
-      "variant-tonal-status-tertiary-bg-color": {
+      "variant-tonal-status-tertiary-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-tertiary} {sys.recipe-tonal-neutral-tertiary}, transparent)"
       },
@@ -639,7 +639,7 @@
         "$type": "color",
         "$value": "{sys.color-content-tertiary}"
       },
-      "variant-tonal-status-warning-bg-color": {
+      "variant-tonal-status-warning-background-color": {
         "$type": "color",
         "$value": "color-mix(in srgb, {sys.color-content-warning} {sys.recipe-tonal-mix}, transparent)"
       },

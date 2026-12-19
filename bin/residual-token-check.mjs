@@ -43,7 +43,7 @@ for (const component of ['carousel', 'picker', 'time-range']) {
         consume(el, 'color', '--mp-time-range-picker-next-day-color', '#123456')
         const foreground = rgba(expand(variables['--mp-time-range-picker-next-day-color']))
         const page = rgba(expand(variables['--mp-sys-color-surface-page']))
-        const background = over(rgba(expand(variables['--mp-time-range-picker-background'])), page)
+        const background = over(rgba(expand(variables['--mp-time-range-picker-background-color'])), page)
         const a = luminance(over(foreground, background)),
           b = luminance(background)
         reportContrast((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), 4.5, 'next-day small text contrast')

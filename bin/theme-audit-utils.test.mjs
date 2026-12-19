@@ -21,7 +21,7 @@ test('dynamic viewport support excludes only known Dialog geometry tokens', () =
   }
   for (const property of [
     'color',
-    '--c-dialog-background',
+    '--c-dialog-background-color',
     '--mp-dialog-title-text-color',
     '--c-sys-color-content-brand',
   ]) {

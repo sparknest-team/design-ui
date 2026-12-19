@@ -187,7 +187,7 @@ CSS env() 与 App Bridge 解决不同的信息来源。普通浏览器的已知�
 
 ### 新增的可覆盖样式角色
 
-- `--mp-date-calendar-selected-background`、`--mp-date-calendar-selected-color`、`--mp-date-calendar-today-color`：日/月/年面板共用，确认按钮不受影响。显式 color 仍可覆盖背景及当前项颜色。
+- `--mp-date-calendar-selected-background-color`、`--mp-date-calendar-selected-color`、`--mp-date-calendar-today-color`：日/月/年面板共用，确认按钮不受影响。显式 color 仍可覆盖背景及当前项颜色。
 - `--mp-picker-option-active-text-color`：滚轮当前有效项；禁用项保持禁用语义。默认回退原 option-text-color，其他主题外观保持原逻辑。
 - 上传使用原有公开 Token，没有增加一套业务上传组件。108px 和圆角来自 Horo；操作布局保留 Maple。
 - 新增日历/滚轮角色已登记为 Maple 平台扩展，Cedar 没有同构的滚轮及日/月/年 Button 面板，不向 PC 注入无消费者的变量。上传共用变量没有改默认值。

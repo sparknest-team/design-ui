@@ -46,7 +46,7 @@ Badge 默认 `status='danger'`，实心变体为红色背景、白色文字；�
 1. **皮肤 / Token 层（覆盖 90% 常规圆角）**：
    - 系统层提供 `--{c|mp}-sys-radius-sm | md | lg | pill` 四个形状角色。
    - 控件默认圆角统一消费自身的 `--{c|mp}-{component}-border-radius`（或字段级 `field-radius`），默认指向对应的 `sys-radius-*`。
-   - **品牌风格与平台默认形态差异下沉到 Token 默认值，不得写在 JS Props 默认值里**：例如品牌主题（如 Maple Firefly）通过覆写 `sys-radius-*` 或 `--mp-button-border-radius: var(--mp-sys-radius-pill)` 让全站按钮默认为胶囊形；移动端 `Search` 通过 `--mp-search-field-radius: var(--mp-sys-radius-pill)` 默认胶囊，而桌面端 `Search` 默认 `var(--c-sys-radius-md)`，两端组件的 `shape` Prop 默认值保持一致（`'default'`）。
+   - **品牌风格与平台默认形态差异下沉到 Token 默认值，不得写在 JS Props 默认值里**：例如品牌主题（如 Maple Firefly）通过覆写 `sys-radius-*` 或 `--mp-button-border-radius: var(--mp-sys-radius-pill)` 让全站按钮默认为胶囊形；移动端 `Search` 通过 `--mp-search-field-border-radius: var(--mp-sys-radius-pill)` 默认胶囊，而桌面端 `Search` 默认 `var(--c-sys-radius-md)`，两端组件的 `shape` Prop 默认值保持一致（`'default'`）。
 2. **组件 `shape` 属性层（局部几何形态双向覆盖）**：
    - 常规交互与标签控件不再提供布尔值 `round`（避免 `Button.round` 表示正圆而 `Tag.round` 表示胶囊的同名异义，也避免在默认胶囊皮肤下无法通过 `round=false` 退回常规圆角矩形）。
    - 统一使用 `shape` 枚举，全库标准词义固定，各组件按几何结构取适用子集：

@@ -30,7 +30,7 @@ Cedar DateRangePicker 存在范围预览上下文、清理接线和选点业务�
 ### 三页生成差异
 
 - Cedar date/picker：cell-bg-hover-in-range 与 cell-hover-range-boundary-bg 默认值从 primary-light 角色改为 fill-2；新增 --c-date-picker-preview-outline（1px dashed primary，消费到 outline）。
-- Maple date：新增 --mp-date-picker-range-background、range-disabled-background、range-preview-background、range-preview-outline；分别消费 background／outline。中英各 4 行。
+- Maple date：新增 --mp-date-picker-range-background-color、range-disabled-background、range-preview-background、range-preview-outline；分别消费 background／outline。中英各 4 行。
 - 总共 2 行默认值修改＋9 行新增＝11 个逻辑行；唯一新增声明为 Cedar 1＋Maple 4＝5。不是 11 个产品缺陷。
 
 生成器只输出差异供审查，未应用表格。编译报告零错误不等于日期 DOM 状态、局部覆盖、资源归属和设计变更已验收。需要日期负责人确认可交接范围，或明确允许限域审查上述两份 SFC／关联预览助手、样式与 Token 后，先核对真实消费／复现，再重验并同步登记和三页。此前授权批已关闭，不能自动将新一轮日期业务变化归为旧格式修正。

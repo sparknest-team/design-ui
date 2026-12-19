@@ -73,7 +73,7 @@ Map SDK 需正式适配器／版本、监听与销毁／异步取消契约、业
 
 本批仅同步已核实的 Select 3 处库存／hash 和 Select、Maple DropdownMenu／FloatingPanel 三页共 21 行目录（11 个唯一 Token）。Cedar Select 当前钩子与已登记 Maple 源文件逐字同 hash；6 条调用职责不变，仅格式／行号更新。保留平铺分组标题的首项零上边距、纵向 popup padding、选项水平 padding 别名，以及菜单现有行级选中／悬停背景与 overlay 表面，未修改生产源码、样式、Token 默认值或并行业务。
 
-实际 Less 入口、SelectMenu 平铺 DOM、DropdownMenu 分组／选中／焦点／禁用类及 FloatingPanel Teleport 宿主已核对。FloatingPanel 应在真实 popup 祖先覆写 --mp-floating-panel-background；不要假定传给 Teleport 组件的 style 自动转发到面板。目录属性列表表示编译符号可达性，不是每个 DOM 状态或局部派生别名重新求值的保证。
+实际 Less 入口、SelectMenu 平铺 DOM、DropdownMenu 分组／选中／焦点／禁用类及 FloatingPanel Teleport 宿主已核对。FloatingPanel 应在真实 popup 祖先覆写 --mp-floating-panel-background-color；不要假定传给 Teleport 组件的 style 自动转发到面板。目录属性列表表示编译符号可达性，不是每个 DOM 状态或局部派生别名重新求值的保证。
 
 全量 motion 门禁当前通过（88 项共享测试、196 文件库存、182/182 分类及后续编译检查）；目录 29 项及三页全量匹配、消费检查 170 文件／4552 声明／70 已分类候选／0 错误通过。33/33 运行时组件族已分类（100%），剩余 0/33（0%）；78 源码、182/182 提示（100%），待审 0，分母未变。不是全库业务或原生验收率。
 
