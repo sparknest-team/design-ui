@@ -1,5 +1,9 @@
 # @sparknest/ui-icons-vue
 
+## 1.17.0
+
+No changes in this release.
+
 ## 1.16.4
 
 No changes in this release.
