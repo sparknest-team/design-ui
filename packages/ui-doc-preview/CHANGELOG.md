@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.17.1
+
+### Patch Changes
+
+- [#107](https://github.com/sparknest-team/design-ui/pull/107) [`67176b4`](https://github.com/sparknest-team/design-ui/commit/67176b46a43f6820d0cd082d76eea0d70fb4a96c) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Align menu option state color CSS variable names in public documentation policy with zero-abbreviation naming.
+
 ## 1.17.0
 
 No changes in this release.
