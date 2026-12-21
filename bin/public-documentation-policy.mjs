@@ -276,8 +276,8 @@ export function organizePublicDocument(
       }
       if (/^(?:选项状态颜色|Option state colors)$/.test(entry.title)) {
         const prefix = source.includes('--mp-menu-') ? 'mp' : 'c'
-        const selected = prefix === 'mp' ? 'selected-background' : 'bg-selected'
-        const hover = prefix === 'mp' ? 'bg-selected-hover' : 'bg-selected-hover'
+        const selected = prefix === 'mp' ? 'selected-background-color' : 'background-color-selected'
+        const hover = 'background-color-selected-hover'
         entry.body =
           '\n' +
           (en
