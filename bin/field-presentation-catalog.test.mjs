@@ -112,29 +112,27 @@ test('legacy public style layout is preserved and missing entries remain errors'
   assert.equal(row.error, undefined)
   assert.ok(tokenStyleLayout('/fixture/src', file, graph, () => false).error)
 })
-test('catalog shows real declaration source and keeps adjacent implementation tokens internal', () => {
-  const text = renderCatalog(
-    {
-      totals: { errors: 0 },
-      components: [
-        {
-          platform: 'c',
-          component: '_components/field-presentation',
-          declarationSource: '_components/field-presentation/token.less',
-          tokens: {
-            '--c-field-presentation-gap': {
-              visibility: 'internal',
-              consumer: 'local-css',
-              values: ['var(--c-sys-space-3)'],
-              consumerProperties: ['gap'],
-            },
+test('catalog excludes private _components from public output while retaining real declaration source in internal inspection', () => {
+  const fixture = {
+    totals: { errors: 0 },
+    components: [
+      {
+        platform: 'c',
+        component: '_components/field-presentation',
+        declarationSource: '_components/field-presentation/token.less',
+        tokens: {
+          '--c-field-presentation-gap': {
+            visibility: 'internal',
+            consumer: 'local-css',
+            values: ['var(--c-sys-space-3)'],
+            consumerProperties: ['gap'],
           },
         },
-      ],
-    },
-    'c',
-    'en',
-  )
+      },
+    ],
+  }
+  assert.doesNotMatch(renderCatalog(fixture, 'c', 'en'), /_components\/field-presentation/)
+  const text = renderCatalog(fixture, 'c', 'en', { includeInternal: true })
   assert.match(text, /src\/_components\/field-presentation\/token.less/)
   assert.doesNotMatch(text, /field-presentation\/style\/token.less/)
   assert.match(text, /Internal/)

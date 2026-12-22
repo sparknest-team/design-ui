@@ -96,7 +96,7 @@ test('static FilterForm entry imports Form styles and no numeric Grid gap is cla
 
 for (const name of ['filter-form', 'form']) {
   test(`authorized generated Cedar ${name} section matches current compiled evidence`, () => {
-    const actual = readFileSync(new URL('docs/guide/design-token-reference.md', root), 'utf8')
+    const actual = readFileSync(new URL('../audits/token-catalog/cedar.zh-CN.md', import.meta.url), 'utf8')
     const expected = renderCatalog({ ...report, components: cedar }, 'c', 'zh')
     assert.equal(section(actual, name), section(expected, name))
   })

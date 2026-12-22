@@ -83,8 +83,8 @@
 - Cedar Search 关键词沿用 Input 的编辑模式与表单继承规则，直接编辑时支持行内历史菜单。Maple Search 保留 `direct | popup`，默认 `direct`。
 - `readPretty?: boolean` 独立于 `readonly`、`disabled`；字段 > FormItem > Form 继承，显式 `false` 覆盖父级。仅展示格式化值和 read 插槽，不挂载编辑器或请求搜索。
 - 异步选项字段的 `readonly` 禁止改值，但允许请求展示所需选项；`disabled` 和 `readPretty` 暂停候选请求，解除状态后可恢复。
-- Cedar 的 click/dblclick 使用 Teleport 固定定位覆盖字段原位并复用原控件，保留占位，可扩宽但不得超出视口；Enter/F2 也能进入。没有模态遮罩或 presentation=popover/dialog；悬浮/聚焦显示编辑图标及单击/双击提示，点击图标可直接编辑。
-- Maple popup 点击值区域进入，左侧默认“请输入/请选择”、右侧关闭，底部确认；inline 保留直接编辑。
+- Cedar 的 click/dblclick 使用 Teleport 固定定位覆盖字段原位并复用原控件，保留占位，可扩宽但不得超出视口；Enter/F2 也能进入。没有模态遮罩或 presentation=popover/dialog；悬浮/聚焦显示编辑图标及单击/双击提示，点击图标可直接编辑。几何对齐上，外层 `.c-field-presentation__reference-group` 保持 `100%` 宽度不偏移浮层锚点，内层 `.c-field-presentation__reference` 使用负边距外扩（`margin-inline: -8px; padding: 0 8px`）承载悬停胶囊，使值文本左边缘与 `readPretty` 严格对齐在 `0px`（详见 [容器与表单对齐契约](layout-alignment.md)）。
+- Maple popup 点击值区域进入，左侧默认“请输入/请选择”、右侧关闭，底部确认；inline 保留直接编辑。`.mp-field-presentation__reference` 水平内边距固定为 `0`，与 `Input(variant="standard")` 及 `readPretty` 保持同一文字基准线。
 - inline 即时更新；其他编辑方式隔离草稿。候选校验通过后调用 beforeCommit，成功只写回一次；拒绝/失败保留草稿。异步期间禁用编辑、确认和取消；重置、外部替换或状态变化取消事务并作废迟到结果。
 - 日期、时间在宿主事务中禁用内层确认并即时更新草稿，只有外层保存；独立面板 API 和操作区不变。
 

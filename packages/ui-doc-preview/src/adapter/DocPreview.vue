@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { DocPreviewSource } from './types'
 
 const props = withDefaults(
@@ -43,6 +43,8 @@ const fallbackLabels = {
 }
 const label = computed(() => ({ ...fallbackLabels, ...props.labels }))
 const expanded = ref(props.defaultShowCode)
+const actionsRef = ref<HTMLElement>()
+const sourcesRef = ref<HTMLElement>()
 const active = ref(0)
 const loaded = ref<Record<string, DocPreviewSource>>({})
 const failed = ref(false)
@@ -76,9 +78,62 @@ watch(
   { immediate: true },
 )
 
-function toggle() {
-  expanded.value = !expanded.value
-  emit('toggle', expanded.value)
+function findScrollableAncestor(el: HTMLElement | undefined): HTMLElement | null {
+  let node = el?.parentElement ?? null
+  while (node && node !== document.body && node !== document.documentElement) {
+    const { overflowY } = window.getComputedStyle(node)
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+      return node
+    }
+    node = node.parentElement
+  }
+  return null
+}
+
+function instantScrollBy(scroller: HTMLElement | null, delta: number) {
+  if (scroller) {
+    try {
+      scroller.scrollBy({ top: delta, behavior: 'instant' })
+    } catch {
+      scroller.scrollTop += delta
+    }
+    return
+  }
+  try {
+    window.scrollBy({ top: delta, behavior: 'instant' })
+  } catch {
+    window.scrollBy(0, delta)
+  }
+}
+
+async function toggle() {
+  if (!expanded.value) {
+    expanded.value = true
+    emit('toggle', true)
+    return
+  }
+  const actionsEl = actionsRef.value
+  const sourcesEl = sourcesRef.value
+  const actionsRect = actionsEl?.getBoundingClientRect()
+  const sourcesTopBefore = sourcesEl?.getBoundingClientRect().top
+  const naturalActionsTop =
+    actionsRect && sourcesTopBefore !== undefined ? sourcesTopBefore - actionsRect.height : undefined
+  const shouldRestoreScroll =
+    typeof window !== 'undefined' &&
+    actionsRect !== undefined &&
+    naturalActionsTop !== undefined &&
+    naturalActionsTop < actionsRect.top - 1
+
+  expanded.value = false
+  emit('toggle', false)
+
+  if (!shouldRestoreScroll || !actionsRect) return
+  await nextTick()
+  const currentActionsTop = actionsRef.value?.getBoundingClientRect().top
+  if (currentActionsTop === undefined) return
+  const delta = currentActionsTop - actionsRect.top
+  if (Math.abs(delta) <= 0.5) return
+  instantScrollBy(findScrollableAncestor(actionsRef.value), delta)
 }
 
 async function copySource() {
@@ -98,7 +153,7 @@ async function copySource() {
       <slot />
     </div>
 
-    <div class="loca-doc-preview__actions">
+    <div ref="actionsRef" class="loca-doc-preview__actions" :class="{ 'loca-doc-preview__actions--sticky': expanded }">
       <div class="loca-doc-preview__actions-group">
         <slot name="actions-left" :source="resolvedSource" />
         <button
@@ -145,7 +200,7 @@ async function copySource() {
       </div>
     </div>
 
-    <div v-if="expanded" class="loca-doc-preview__sources">
+    <div v-if="expanded" ref="sourcesRef" class="loca-doc-preview__sources">
       <div v-if="sources.length > 1" class="loca-doc-preview__tabs" role="tablist">
         <button
           v-for="(source, index) in sources"
@@ -171,7 +226,7 @@ async function copySource() {
 
 <style>
 .loca-doc-preview {
-  overflow: hidden;
+  overflow: clip;
   color: var(--loca-doc-preview-text, inherit);
   background: var(--loca-doc-preview-bg, transparent);
   border: 1px solid var(--loca-doc-preview-border, rgb(0 0 0 / 12%));
@@ -190,10 +245,21 @@ async function copySource() {
 }
 
 .loca-doc-preview__actions {
+  box-sizing: border-box;
   justify-content: space-between;
-  min-height: 40px;
+  min-height: 41px;
   padding: 0 5px;
   border-top: 1px dashed var(--loca-doc-preview-border, rgb(0 0 0 / 12%));
+}
+
+.loca-doc-preview__actions--sticky,
+.loca-doc-preview__actions:has(+ .loca-doc-preview__sources) {
+  position: sticky;
+  inset-block-start: max(0px, calc(var(--doc-source-sticky-top, var(--site-header-height, 0px)) - 1px));
+  z-index: 10;
+  min-height: 42px;
+  background: var(--loca-doc-preview-bg, var(--site-bg, light-dark(#ffffff, #17171a)));
+  border-bottom: 1px dashed var(--loca-doc-preview-border, rgb(0 0 0 / 12%));
 }
 
 .loca-doc-preview__action {
@@ -228,12 +294,22 @@ async function copySource() {
 }
 
 .loca-doc-preview__sources {
+  overflow-anchor: none;
   border-top: 1px dashed var(--loca-doc-preview-border, rgb(0 0 0 / 12%));
 }
 
+:is(.loca-doc-preview__actions--sticky, .loca-doc-preview__actions:has(+ .loca-doc-preview__sources))
+  + .loca-doc-preview__sources {
+  border-top: 0;
+}
+
 .loca-doc-preview__tabs {
+  position: sticky;
+  inset-block-start: calc(max(0px, calc(var(--doc-source-sticky-top, var(--site-header-height, 0px)) - 1px)) + 42px);
+  z-index: 9;
   display: flex;
   overflow-x: auto;
+  background: var(--loca-doc-preview-bg, var(--site-panel, light-dark(#f7f8fa, #202124)));
   border-bottom: 1px dashed var(--loca-doc-preview-border, rgb(0 0 0 / 12%));
 }
 
