@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.17.2
+
+### Patch Changes
+
+- [#109](https://github.com/sparknest-team/design-ui/pull/109) [`b0653b8`](https://github.com/sparknest-team/design-ui/commit/b0653b896af01a5fb0d3f43f188b80c2971de418) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Refine Markdown and token reference table column proportions, horizontal borders, and narrow-screen overflow styling in `ui-doc-preview`, and align date demo control policy and reading-direction harness with `interactiveMode`.
+
 ## 1.17.1
 
 ### Patch Changes
