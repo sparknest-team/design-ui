@@ -572,18 +572,103 @@ html[data-theme='light'] {
 .ds-md-table {
   width: 100%;
   border-collapse: collapse;
-  margin: 16px 0;
+  margin: 16px 0 24px;
 }
 
 .ds-md-table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
-  padding: 10px 12px;
-  border: 1px solid var(--site-line);
-  text-align: left;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--site-line);
+  text-align: start;
+  vertical-align: top;
 }
 
 .ds-md-table > thead > tr > th {
   background: var(--site-panel);
   font-weight: 600;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.ds-md-table > :is(thead, tbody, tfoot) > tr > :is(th, td):first-child,
+.ds-md-table > :is(thead, tbody, tfoot) > tr > :is(th, td):first-child .ds-md-code {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(2):last-child) > :is(th, td):first-child {
+  width: 28%;
+}
+
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(3):last-child) > :is(th, td):first-child {
+  width: 24%;
+}
+
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):first-child {
+  width: 24%;
+}
+
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(2) {
+  width: 36%;
+}
+
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(3) {
+  width: 24%;
+}
+
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(4),
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(4) .ds-md-code {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(4) {
+  width: 16%;
+}
+
+.token-reference-table > .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(3):last-child) > :is(th, td):first-child {
+  width: 38%;
+}
+
+.token-reference-table > .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):first-child {
+  width: 34%;
+}
+
+.token-reference-table > .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(2) {
+  width: 14%;
+}
+
+.token-reference-table > .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(3) {
+  width: 28%;
+}
+
+.token-reference-table > .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(4) {
+  width: 24%;
+}
+
+@media (max-width: 719px) {
+  .ds-md-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .ds-md-table > :is(thead, tbody, tfoot) > tr > :is(th, td):first-child {
+    min-width: 140px;
+  }
+
+  .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(2) {
+    min-width: 200px;
+  }
+
+  .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(3) {
+    min-width: 150px;
+  }
+
+  .ds-md-table > :is(thead, tbody) > tr:has(> :nth-child(4):last-child) > :is(th, td):nth-child(4) {
+    min-width: 96px;
+  }
 }
 
 .ds-md-code {
