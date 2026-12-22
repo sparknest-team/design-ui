@@ -65,7 +65,7 @@ createApp(
         h('section', { class: 'platform' }, [
           h('h2', p === 'c' ? 'Cedar' : 'Maple'),
           field(p + 'Date', D, {
-            presentation: 'calendar',
+            ...(p === 'm' ? { interactiveMode: 'page' } : {}),
             pickerValue: '2025-01-01',
             ...(p === 'c' ? { shortcutsPosition: side.value } : {}),
             shortcuts: [
@@ -74,7 +74,7 @@ createApp(
             ],
           }),
           field(p + 'Range', p === 'c' ? CDateRangePicker : MDateRangePicker, {
-            presentation: 'calendar',
+            ...(p === 'm' ? { interactiveMode: 'page' } : {}),
             pickerValue: ['2025-01-01', '2025-02-01'],
           }),
           ...(p === 'm'
@@ -86,7 +86,7 @@ createApp(
                     range: true,
                     options: {
                       range: true,
-                      presentation: 'calendar',
+                      interactiveMode: 'page',
                       modelValue: ['2025-01-12', '2025-01-17'],
                       pickerValue: '2025-01-01',
                     },
@@ -97,14 +97,14 @@ createApp(
           field(p + 'Time', T, { format: 'HH:mm', disabledHours: () => [10] }),
           field(p + 'Times', R, { format: 'HH:mm' }),
           field(p + 'Field', DF, {
-            presentation: 'calendar',
+            ...(p === 'm' ? { interactiveMode: 'page' } : {}),
             editMode: 'direct',
             popupContainer: '#portal',
             pickerValue: '2025-01-01',
             clearable: true,
           }),
           field(p + 'DateRangeField', p === 'c' ? CDateRange : MDateRange, {
-            presentation: 'calendar',
+            ...(p === 'm' ? { interactiveMode: 'page' } : {}),
             editMode: 'direct',
             popupContainer: '#portal',
           }),
@@ -140,12 +140,16 @@ createApp(
             h(
               'div',
               { id: 'mDateWheel', class: 'case' },
-              h(MDatePicker, { presentation: 'picker', modelValue: '2025-01-15' }),
+              h(MDatePicker, { interactiveMode: 'picker', modelValue: '2025-01-15' }),
             ),
             h(
               'div',
               { id: 'mRangeWheel', class: 'case' },
-              h(MDateRangePicker, { presentation: 'picker', modelValue: ['2025-01-12', '2025-01-17'] }),
+              h(MDateRangePicker, {
+                interactiveMode: 'picker',
+                rangeGrouping: 'endpoint',
+                modelValue: ['2025-01-12', '2025-01-17'],
+              }),
             ),
             h(
               'div',
