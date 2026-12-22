@@ -16,6 +16,7 @@
 12. [跨端契约](cross-platform-contract.md)
 13. [Dialog 组件契约](dialog.md)
 14. [表单控件契约](form-controls.md)
+15. [容器与表单对齐契约](layout-alignment.md)
 
 共享不表示文件结构必须相同；文件名、样式入口、PC/移动交互差异由 `platforms/` 覆盖。共享的是对用户可见的 API 语义和质量底线。
 

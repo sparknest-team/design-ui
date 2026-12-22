@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -130,7 +130,10 @@ loaders['/button.html']()
     assert.ok(iframeHtml.includes('<div id="app"></div>'))
     assert.match(staticHtml, /<title>Button \| Test Docs<\/title>/)
     assert.match(staticHtml, /<meta name="description" content="[^"]*Button/)
-    assert.match(staticHtml, /<div id="app"><main id="main-content" class="ds-main ds-ssr-content"><article class="ds-md-doc">/)
+    assert.match(
+      staticHtml,
+      /<div id="app"><main id="main-content" class="ds-main ds-ssr-content"><article class="ds-md-doc">/,
+    )
     assert.match(staticHtml, /<h1[^>]*>.*Button/)
     assert.match(staticHtml, /<div class="ds-ssr-demo"/)
     assert.ok(!staticHtml.includes('<DemoPreview'))
@@ -169,7 +172,10 @@ test('expandGroupedDemoMarkdown expands fenced demos, grouped example/index.vue 
     assert.match(expanded, /### 基础按钮/)
     assert.match(expanded, /<demo src="\.\.\/example\/demos\/basic\.vue"><\/demo>/)
 
-    const fenced = expandGroupedDemoMarkdown('```demo\n./demos/a.vue\n```\n\n```vue\nimport A from "./demos/b.vue"\n```\n', zhDoc)
+    const fenced = expandGroupedDemoMarkdown(
+      '```demo\n./demos/a.vue\n```\n\n```vue\nimport A from "./demos/b.vue"\n```\n',
+      zhDoc,
+    )
     assert.match(fenced, /<demo src="\.\/demos\/a\.vue"><\/demo>/)
     assert.match(fenced, /<demo inline src="\.\/demos\/b\.vue"><\/demo>/)
   } finally {
@@ -179,7 +185,17 @@ test('expandGroupedDemoMarkdown expands fenced demos, grouped example/index.vue 
 
 test('shared docs CSS uses explicit ds-md-* classes instead of bare tag selectors', async () => {
   const css = await readFile(new URL('../src/core/style.css', import.meta.url), 'utf8')
-  for (const selector of ['.ds-md-heading', '.ds-md-h1', '.ds-md-h2', '.ds-md-h3', '.ds-md-h4', '.ds-md-table', '.ds-md-code', '.ds-md-pre', '.ds-md-link']) {
+  for (const selector of [
+    '.ds-md-heading',
+    '.ds-md-h1',
+    '.ds-md-h2',
+    '.ds-md-h3',
+    '.ds-md-h4',
+    '.ds-md-table',
+    '.ds-md-code',
+    '.ds-md-pre',
+    '.ds-md-link',
+  ]) {
     assert.ok(css.includes(selector), `missing ${selector}`)
   }
   assert.doesNotMatch(css, /\.ds-md-doc\s+h[1-6]\b/)
@@ -193,7 +209,10 @@ test('built package exports compiled ESM, declarations, combined CSS, and does n
   const distIndexDts = await readFile(new URL('../dist/index.d.ts', import.meta.url), 'utf8')
   const distScrollHashDts = await readFile(new URL('../dist/scroll-hash.d.ts', import.meta.url), 'utf8')
 
-  assert.ok(distIndexJs.includes('__DEMO_PLAYGROUND__'), 'dist/index.js must preserve __DEMO_PLAYGROUND__ for consumers')
+  assert.ok(
+    distIndexJs.includes('__DEMO_PLAYGROUND__'),
+    'dist/index.js must preserve __DEMO_PLAYGROUND__ for consumers',
+  )
   assert.ok(distIndexJs.includes('import.meta.env?.BASE_URL'), 'dist/index.js must preserve import.meta.env?.BASE_URL')
   assert.ok(distStyleCss.includes('.ds-md-heading'), 'dist/style.css must include core styles')
   assert.match(distStyleCss, /\[data-v-[a-f0-9]+\]/, 'dist/style.css must include compiled Vue SFC scoped styles')
@@ -210,7 +229,8 @@ test('renderMarkdownDocument applies non-root base prefix once to root-relative 
   const workDir = join(tmpdir(), 'ds-md-base-' + process.pid)
   return (async () => {
     await mkdir(workDir, { recursive: true })
-    const md = '# Guide\n\n[Quickstart](/zh-CN/guide/quickstart/) · [Theme](/guide/theme.html) · [External](https://maple.show/) · [Anchor](#top)\n'
+    const md =
+      '# Guide\n\n[Quickstart](/zh-CN/guide/quickstart/) · [Theme](/guide/theme.html) · [External](https://maple.show/) · [Anchor](#top)\n'
     const rendered = renderMarkdownDocument({
       source: md,
       filePath: join(workDir, 'README.md'),
@@ -240,10 +260,7 @@ test('vueMarkdownDocs preserves frontmatter rewritten inside resolvePage content
       join(root, 'index.html'),
       '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="app"></div><script type="module" src="/main.ts"></script></body></html>',
     )
-    await writeFile(
-      join(root, 'main.ts'),
-      "import { pages } from 'virtual:docs-site'\nwindow.__PAGES__ = pages\n",
-    )
+    await writeFile(join(root, 'main.ts'), "import { pages } from 'virtual:docs-site'\nwindow.__PAGES__ = pages\n")
     await build({
       root,
       configFile: false,
@@ -274,8 +291,70 @@ test('vueMarkdownDocs preserves frontmatter rewritten inside resolvePage content
     const assetsDir = join(root, 'dist', 'assets')
     const assets = await readdir(assetsDir)
     const contents = await Promise.all(assets.map((name) => readFile(join(assetsDir, name), 'utf8')))
-    assert.equal(contents.some((text) => text.includes('/zh-CN/guide/quickstart/')), true)
-    assert.equal(contents.some((text) => text.includes('link:"/guide/quickstart/"') || text.includes('"/guide/quickstart/"')), false)
+    assert.equal(
+      contents.some((text) => text.includes('/zh-CN/guide/quickstart/')),
+      true,
+    )
+    assert.equal(
+      contents.some((text) => text.includes('link:"/guide/quickstart/"') || text.includes('"/guide/quickstart/"')),
+      false,
+    )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('vueMarkdownDocs resolves relative image imports from nested markdown pages against source filePath', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'ds-vite-rel-assets-'))
+  const previewRoot = fileURLToPath(new URL('..', import.meta.url))
+  // 1x1 transparent PNG
+  const tinyPng = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+    'base64',
+  )
+  try {
+    await mkdir(join(root, 'docs', 'guide', 'style'), { recursive: true })
+    await mkdir(join(root, 'docs', 'assets', 'alignment'), { recursive: true })
+    await writeFile(join(root, 'docs', 'assets', 'alignment', 'diagram.png'), tinyPng)
+    await writeFile(
+      join(root, 'docs', 'guide', 'style', 'alignment.md'),
+      '# Alignment\n\n<img src="../../assets/alignment/diagram.png" alt="Alignment diagram" />\n',
+    )
+    await writeFile(
+      join(root, 'index.html'),
+      '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="app"></div><script type="module" src="/main.ts"></script></body></html>',
+    )
+    await writeFile(
+      join(root, 'main.ts'),
+      "import { loaders } from 'virtual:docs-site'\nloaders['/guide/style/alignment.html']()\n",
+    )
+    await build({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      resolve: {
+        alias: {
+          '@sparknest/ui-doc-preview-vue': join(previewRoot, 'dist/index.js'),
+          vue: createRequire(join(previewRoot, 'package.json')).resolve('vue'),
+          'vue-router': createRequire(join(previewRoot, 'package.json')).resolve('vue-router'),
+        },
+      },
+      plugins: [
+        vue(),
+        vueMarkdownDocs({
+          docsDir: 'docs',
+          siteTitle: 'Relative Asset Test',
+          previewPackage: '@sparknest/ui-doc-preview-vue',
+        }),
+      ],
+      build: { outDir: 'dist', assetsInlineLimit: 0 },
+    })
+
+    const assets = await readdir(join(root, 'dist', 'assets'))
+    assert.equal(
+      assets.some((name) => name.startsWith('diagram') && name.endsWith('.png')),
+      true,
+    )
   } finally {
     await rm(root, { recursive: true, force: true })
   }

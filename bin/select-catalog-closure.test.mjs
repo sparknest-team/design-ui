@@ -113,7 +113,9 @@ test('Maple Menu current row states, group geometry and overlay tokens reach act
 })
 test('Maple FloatingPanel surface alias reaches panel background and bottom shadow mask', async () => {
   const css = await compile('maple-design-mobile', 'floating-panel')
-  assert.ok(values(css, ':root', '--mp-floating-panel-background-color').includes('var(--mp-sys-color-surface-overlay)'))
+  assert.ok(
+    values(css, ':root', '--mp-floating-panel-background-color').includes('var(--mp-sys-color-surface-overlay)'),
+  )
   assert.ok(values(css, '.mp-floating-panel', 'background-color').includes('var(--mp-floating-panel-background-color)'))
   assert.ok(
     values(css, '.mp-floating-panel::after', 'box-shadow').includes('0 -1px var(--mp-floating-panel-background-color)'),
@@ -132,19 +134,9 @@ const section = (text, name) =>
     ?.split('\n## ')[0]
     .trim()
 for (const [prefix, language, path, components] of [
-  ['c', 'zh', 'cedar-design-web/packages/ui/docs/guide/design-token-reference.md', ['select']],
-  [
-    'mp',
-    'zh',
-    'maple-design-mobile/packages/ui/docs/designTokenReference.zh-CN.md',
-    ['select', 'menu', 'floating-panel'],
-  ],
-  [
-    'mp',
-    'en',
-    'maple-design-mobile/packages/ui/docs/designTokenReference.en-US.md',
-    ['select', 'menu', 'floating-panel'],
-  ],
+  ['c', 'zh', 'design-ui/audits/token-catalog/cedar.zh-CN.md', ['select']],
+  ['mp', 'zh', 'design-ui/audits/token-catalog/maple.zh-CN.md', ['select', 'menu', 'floating-panel']],
+  ['mp', 'en', 'design-ui/audits/token-catalog/maple.en-US.md', ['select', 'menu', 'floating-panel']],
 ])
   for (const component of components) {
     test(prefix + '/' + language + '/' + component + ': authorized catalog matches current compiled consumers', () => {

@@ -133,12 +133,12 @@ const section = (text, name) =>
     ?.split('\n## ')[0]
     .trim()
 for (const [lang, path] of [
-  ['zh', 'docs/designTokenReference.zh-CN.md'],
-  ['en', 'docs/designTokenReference.en-US.md'],
+  ['zh', '../audits/token-catalog/maple.zh-CN.md'],
+  ['en', '../audits/token-catalog/maple.en-US.md'],
 ]) {
   for (const component of ['date-range', 'time-range']) {
     test(lang + '/' + component + ': generated authorized section matches actual consumer graph', () => {
-      const actual = readFileSync(new URL('../' + path, root), 'utf8')
+      const actual = readFileSync(new URL(path, import.meta.url), 'utf8')
       assert.equal(section(actual, component), section(renderCatalog(report, 'mp', lang), component))
     })
   }

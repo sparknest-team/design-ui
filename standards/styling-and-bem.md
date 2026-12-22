@@ -6,6 +6,7 @@
 - 组件样式只消费组件 Token 或语义 Token；新增颜色、字号、间距、圆角、阴影、动效时长常量必须先定义 Token。
 - 圆角分层遵循「Token 定默认基调、`shape` 修饰符管局部特例」：组件基础样式消费 `--{c|mp}-{component}-border-radius`（默认引用 `--{c|mp}-sys-radius-*`），跨端或品牌默认圆角差异只体现在 Token 值上；显式 `shape` 修饰类（如 `--shape-rounded`、`--shape-pill`、`--shape-circle`）直接覆盖为对应的 `sys-radius-*` 或 `50%`，不再为单个形状修饰符重复声明冗余公开组件圆角变量。
 - 不把 DOM 层级、内部 class 或生成器细节视为稳定公共 API；需要定制时提供公开 Token、part/class API。
+- **容器与表单水平对齐硬约束**：带描边或底色的表面容器（`Card`、`Section(outline|tonal)`、`List`、`Collapse`、Maple `Cell`）默认 `md` 水平内边距统一为 `16px`（`--{c|mp}-sys-space-6`，五档刻度 `8/12/16/20/24px`）；带正文内边距的容器（`Card`、`Section`、`Collapse`/`CollapseItem`、`Tabs`/`TabPane`/`TabItem`、`Dialog`、Cedar `Drawer`）统一通过显式 `flush` 属性清零正文内边距以承载满宽 `Cell` / 无边框 `List`（严禁编写跨组件负外边距选择器耦合私有 DOM）；纯流式布局层（`Form`、`Section(plain|heading-line)`、`PageHeader`）保持 `padding-inline: 0` 左右严格对称。完整规则见 [容器与表单对齐契约](layout-alignment.md)。
 
 ## 按需样式与去重
 

@@ -25,24 +25,58 @@ function systemReferences(source, prefix) {
   return new Set([...source.matchAll(pattern)].map((match) => match[1]))
 }
 
-function allDefinitions(source, prefix) {
+function publicDefinitions(source, prefix) {
   const names = new Set()
   for (const file of walk(source)) {
+    if (/\/(?:_components|themes|__tests__|__demos__|example|docs)\//.test(file)) continue
     for (const name of definitions(readFileSync(file, 'utf8'), prefix)) names.add(name)
   }
   return names
 }
 
-function checkThemeOverrides(name, source, prefix) {
-  const defined = allDefinitions(source, prefix)
+function privateComponentDefinitions(source, prefix, publicNames) {
+  const names = new Set()
+  const privRoot = resolve(source, '_components')
+  let files = []
+  try {
+    files = walk(privRoot)
+  } catch (error) {
+    if (error?.code === 'ENOENT') return names
+    throw error
+  }
+  for (const file of files) {
+    for (const name of definitions(readFileSync(file, 'utf8'), prefix)) {
+      if (!publicNames.has(name)) names.add(name)
+    }
+  }
+  return names
+}
+
+export function extractThemeOverrideKeys(text, prefix) {
+  const keys = [...text.matchAll(new RegExp(`['"](--${prefix}-[a-z0-9-]+)['"]\\s*:`, 'g'))].map((match) => match[1])
+  for (const match of text.matchAll(/\bset\(\s*['"]([a-z0-9-]+)['"]\s*,/g)) {
+    keys.push(`--${prefix}-${match[1]}`)
+  }
+  for (const block of text.matchAll(/\baliases\(\s*\[([\s\S]*?)\]\s*,/g)) {
+    for (const match of block[1].matchAll(/['"]([a-z0-9-]+)['"]/g)) {
+      keys.push(`--${prefix}-${match[1]}`)
+    }
+  }
+  return keys
+}
+
+export function checkThemeOverrides(name, source, prefix) {
+  const defined = publicDefinitions(source, prefix)
+  const privateOnly = privateComponentDefinitions(source, prefix, defined)
   const violations = []
   const themesRoot = resolve(source, 'themes')
   for (const file of walk(themesRoot)) {
     if (/\/(?:__tests__|__demos__|example|docs)\//.test(file)) continue
     const text = readFileSync(file, 'utf8')
-    const keys = [...text.matchAll(new RegExp(`['\"](--${prefix}-[a-z0-9-]+)['\"]\\s*:`, 'g'))].map((match) => match[1])
+    const keys = extractThemeOverrideKeys(text, prefix)
     for (const key of keys) {
       if (key.startsWith(`--${prefix}-internal-`)) violations.push(`${key}: internal token in ${file}`)
+      else if (privateOnly.has(key)) violations.push(`${key}: private _components token in ${file}`)
       else if (!defined.has(key)) violations.push(`${key}: undefined theme override in ${file}`)
     }
   }
@@ -135,11 +169,7 @@ export function collectThemeContract({ cedarSource, mapleSource }) {
 export function checkThemeContract(options, packageLabel = '@sparknest/theme-contract-vue') {
   const actual = collectThemeContract(options)
   assert.deepEqual(actual.system, contract.tokens.system, `System tokens differ from ${packageLabel}`)
-  assert.deepEqual(
-    actual.components,
-    contract.tokens.components,
-    `Component tokens differ from ${packageLabel}`,
-  )
+  assert.deepEqual(actual.components, contract.tokens.components, `Component tokens differ from ${packageLabel}`)
 
   for (const library of [
     { name: 'Cedar', key: 'cedar', prefix: contract.prefixes.cedar, source: options.cedarSource },
