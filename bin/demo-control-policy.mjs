@@ -26,7 +26,7 @@ const require = createRequire(path.join(root, 'cedar-design-web/packages/ui/pack
 const { parse } = require('@vue/compiler-sfc')
 const { parse: parseTemplate } = require('@vue/compiler-dom')
 const configurationNames =
-  /^(?:variant|size|mode|type|trigger|placement|placementValue|position|direction|align|justify|presentation|background|layout|shape|color|status|density|panelType|dateFields|timeFields|openTriggerTarget|duration|orientation|selectionMode|scenario|preset|fieldVariant|fieldSize|calendarMode|calendarZone|dateScenario|rangeLock|guardMode|uploadScenario|uploadLayout)$/
+  /^(?:variant|size|mode|type|trigger|placement|placementValue|position|direction|align|justify|presentation|background|layout|shape|color|status|density|interactiveMode|dateFields|timeFields|openTriggerTarget|duration|orientation|selectionMode|scenario|preset|fieldVariant|fieldSize|calendarMode|calendarZone|dateScenario|rangeLock|guardMode|uploadScenario|uploadLayout)$/
 const attribute = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
 
 function evaluateStatic(script) {
