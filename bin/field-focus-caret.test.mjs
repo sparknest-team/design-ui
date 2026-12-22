@@ -127,13 +127,13 @@ for (const [repo, pkg, p] of [
   })
 
   for (const [lang, path] of p === 'c'
-    ? [['zh', 'docs/guide/design-token-reference.md']]
+    ? [['zh', 'design-ui/audits/token-catalog/cedar.zh-CN.md']]
     : [
-        ['zh', 'docs/designTokenReference.zh-CN.md'],
-        ['en', 'docs/designTokenReference.en-US.md'],
+        ['zh', 'design-ui/audits/token-catalog/maple.zh-CN.md'],
+        ['en', 'design-ui/audits/token-catalog/maple.en-US.md'],
       ]) {
     test(p + '/' + lang + ': generated FieldDecorator section matches current evidence', () => {
-      const actual = readFileSync(new URL(path, root), 'utf8')
+      const actual = readFileSync(new URL(path, workspace), 'utf8')
       assert.equal(section(actual), section(renderCatalog(report, p, lang)))
     })
   }

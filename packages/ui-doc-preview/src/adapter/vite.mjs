@@ -1,13 +1,8 @@
 import { existsSync, globSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { extname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  expandGroupedDemoMarkdown,
-  hashDigest,
-  parseFrontmatter,
-  renderMarkdownDocument,
-} from '../core/markdown.mjs'
 import { escapeHtml } from '../core/highlight.mjs'
+import { expandGroupedDemoMarkdown, hashDigest, parseFrontmatter, renderMarkdownDocument } from '../core/markdown.mjs'
 import {
   clearPageSources,
   createSourceAssetsStore,
@@ -117,7 +112,11 @@ function createLocalPackagesMiddleware(getRootDir) {
     }
     const baseRoot = getRootDir()
     let pkgDir = resolve(baseRoot, '..', slot)
-    if (!existsSync(resolve(pkgDir, 'package.json')) && slot === 'ui' && existsSync(resolve(baseRoot, 'package.json'))) {
+    if (
+      !existsSync(resolve(pkgDir, 'package.json')) &&
+      slot === 'ui' &&
+      existsSync(resolve(baseRoot, 'package.json'))
+    ) {
       pkgDir = resolve(baseRoot)
     }
     if (subpath) {
@@ -200,7 +199,9 @@ export function vueMarkdownDocs(options = {}) {
     const files = new Set()
     const ignoredPrefixes = ['site/', '.vuepress/', 'node_modules/', 'public/llms/']
     for (const item of ignorePatterns) {
-      const clean = String(item).replace(/^\*\*\//, '').replace(/\*+$/, '')
+      const clean = String(item)
+        .replace(/^\*\*\//, '')
+        .replace(/\*+$/, '')
       if (clean) ignoredPrefixes.push(clean)
     }
     const isIgnoredRel = (rel) => {
@@ -223,7 +224,13 @@ export function vueMarkdownDocs(options = {}) {
       const parsed = parseFrontmatter(raw)
       const resolved = resolvePage ? resolvePage(filePath, raw, parsed) : undefined
       if (resolved === null) continue
-      const pagePath = resolved?.path ?? ('/' + filePath.slice(docsRoot.length + 1).replace(/\\/g, '/').replace(/\.md$/, '.html'))
+      const pagePath =
+        resolved?.path ??
+        '/' +
+          filePath
+            .slice(docsRoot.length + 1)
+            .replace(/\\/g, '/')
+            .replace(/\.md$/, '.html')
       const lang = resolved?.lang ?? parsed.frontmatter.lang ?? (/^\/en(?:-US)?\//.test(pagePath) ? 'en-US' : 'zh-CN')
       discovered.push({
         filePath,
@@ -271,10 +278,9 @@ export function vueMarkdownDocs(options = {}) {
         demoConfig,
         transformRawCode,
         normalizeLink,
-        onRegisterSource: (key, source, meta) =>
-          registerSourceAsset(sourceStore, key, source, { ...meta, base }),
+        onRegisterSource: (key, source, meta) => registerSourceAsset(sourceStore, key, source, { ...meta, base }),
         renderPreviewNode: ({ dep, props, iframeSrc, titleHtml, descHtml, sources }) => {
-          const idx = dep._sourceIdx = pageDemoIdx++
+          const idx = (dep._sourceIdx = pageDemoIdx++)
           if (dep.isGenerateIframe && !nextIframes.has(dep.compHash)) {
             nextIframes.set(dep.compHash, virtualId)
           }
@@ -291,14 +297,15 @@ export function vueMarkdownDocs(options = {}) {
             props.iframe !== undefined ? `:iframe="${escapeHtml(JSON.stringify(props.iframe))}"` : '',
             `iframe-src="${escapeHtml(iframeSrc)}"`,
             props.transform ? 'transform' : '',
-            (props.debug || props['data-debug']) ? 'debug' : '',
+            props.debug || props['data-debug'] ? 'debug' : '',
             props.title ? `title="${escapeHtml(props.title)}"` : '',
             titleSlugAttr ? `title-slug="${escapeHtml(titleSlugAttr)}"` : '',
             descConstName ? `:desc-html="${descConstName}"` : '',
           ]
             .filter(Boolean)
             .join(' ')
-          const hideActionsValue = typeof props.hideActions === 'string' ? props.hideActions : JSON.stringify(props.hideActions)
+          const hideActionsValue =
+            typeof props.hideActions === 'string' ? props.hideActions : JSON.stringify(props.hideActions)
           const sourceAttrs = [
             `id="${escapeHtml(dep.compHash)}"`,
             props.iframe !== undefined ? `:iframe="${escapeHtml(JSON.stringify(props.iframe))}"` : '',
@@ -436,8 +443,7 @@ ${constDecls.join('\n')}
       },
       transformIndexHtml() {
         if (isBuild || !definedPlayground) return
-        const serialized =
-          typeof definedPlayground === 'string' ? definedPlayground : JSON.stringify(definedPlayground)
+        const serialized = typeof definedPlayground === 'string' ? definedPlayground : JSON.stringify(definedPlayground)
         return [
           {
             tag: 'script',
@@ -467,10 +473,19 @@ ${constDecls.join('\n')}
           })
         }
       },
-      resolveId(id) {
+      resolveId(id, importer) {
         if (id === VIRTUAL_SITE) return '\0' + VIRTUAL_SITE
         if (id === VIRTUAL_IFRAMES) return '\0' + VIRTUAL_IFRAMES
         if (id.startsWith(PAGE_PREFIX)) return id
+        if (importer && id.startsWith('.')) {
+          const pageMatch = importer.match(/(\/@ds-page\/\d+\.vue)(?:$|\?)/)
+          if (pageMatch) {
+            const ownerPage = pageByVirtualId.get(pageMatch[1])
+            if (ownerPage?.filePath) {
+              return this.resolve(id, ownerPage.filePath, { skipSelf: true })
+            }
+          }
+        }
       },
       load(id) {
         if (id === '\0' + VIRTUAL_SITE) {

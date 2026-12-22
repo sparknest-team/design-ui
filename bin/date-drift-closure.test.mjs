@@ -57,7 +57,11 @@ for (const [repo, entry, consumers] of [
     'cedar-design-web',
     'date/picker/style/index.less',
     [
-      ['.c-picker-cell-hover-in-range .c-picker-date', 'background-color', '--c-date-picker-cell-background-color-hover-in-range'],
+      [
+        '.c-picker-cell-hover-in-range .c-picker-date',
+        'background-color',
+        '--c-date-picker-cell-background-color-hover-in-range',
+      ],
       [
         '.c-picker-cell-hover-range-start .c-picker-date-value',
         'background-color',
@@ -129,9 +133,9 @@ const section = (text, name) =>
     ?.split('\n## ')[0]
     .trim()
 for (const [platform, language, component, file] of [
-  ['c', 'zh', 'date/picker', 'cedar-design-web/packages/ui/docs/guide/design-token-reference.md'],
-  ['mp', 'zh', 'date', 'maple-design-mobile/packages/ui/docs/designTokenReference.zh-CN.md'],
-  ['mp', 'en', 'date', 'maple-design-mobile/packages/ui/docs/designTokenReference.en-US.md'],
+  ['c', 'zh', 'date/picker', 'design-ui/audits/token-catalog/cedar.zh-CN.md'],
+  ['mp', 'zh', 'date', 'design-ui/audits/token-catalog/maple.zh-CN.md'],
+  ['mp', 'en', 'date', 'design-ui/audits/token-catalog/maple.en-US.md'],
 ]) {
   test(`${platform}/${language}: authorized date catalog section matches compiled report`, () => {
     assert.equal(

@@ -1,7 +1,7 @@
-import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { describe, expect, it } from 'vitest'
 import DemoPreview from '../src/adapter/DemoPreview.vue'
 import DemoSource from '../src/adapter/DemoSource.vue'
 import DocsNavbarTools from '../src/adapter/DocsNavbarTools.vue'
@@ -31,14 +31,74 @@ describe('DemoPreview & DemoSource (native Vite Vue)', () => {
     expect(wrapper.find('.vmi-previewer-title').text()).toBe('Basic Demo')
     expect(wrapper.find('.vmi-previewer-sources').exists()).toBe(false)
 
+    const actions = wrapper.find('.vmi-previewer-actions')
+    expect(actions.classes()).not.toContain('vmi-previewer-actions--sticky')
+
     const toggle = wrapper.find('button[aria-expanded]')
     expect(toggle.exists()).toBe(true)
     await toggle.trigger('click')
+    expect(actions.classes()).toContain('vmi-previewer-actions--sticky')
     expect(wrapper.find('.vmi-previewer-sources').exists()).toBe(true)
     const tabs = wrapper.findAll('.vmi-previewer-tabs-tab')
     expect(tabs.map((t) => t.text())).toEqual(['basic.vue', 'helper.ts'])
     await tabs[1].trigger('click')
     expect(wrapper.find('.vmi-previewer-sources-item').text()).toContain('export const a = 1')
+
+    await toggle.trigger('click')
+    expect(actions.classes()).not.toContain('vmi-previewer-actions--sticky')
+  })
+
+  it('restores scroll position when collapsing a sticky source panel scrolled past its top', async () => {
+    const scrollBySpy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+    try {
+      const wrapper = mount(DemoSource, {
+        props: {
+          defaultShowCode: true,
+          sources: [
+            {
+              name: 'long.vue',
+              rawCode: 'const lines = 200',
+              highlightCode: '<pre><code>const lines = 200</code></pre>',
+            },
+          ],
+        },
+      })
+      const actionsEl = wrapper.find('.vmi-previewer-actions').element as HTMLElement
+      const rootEl = actionsEl.parentElement as HTMLElement
+
+      let collapsed = false
+      vi.spyOn(rootEl, 'getBoundingClientRect').mockReturnValue({
+        top: -540,
+        bottom: 660,
+        left: 0,
+        right: 800,
+        width: 800,
+        height: 1200,
+        x: 0,
+        y: -540,
+        toJSON: () => ({}),
+      })
+      vi.spyOn(actionsEl, 'getBoundingClientRect').mockImplementation(() => ({
+        top: collapsed ? -540 : 60,
+        bottom: collapsed ? -498 : 102,
+        left: 0,
+        right: 800,
+        width: 800,
+        height: 42,
+        x: 0,
+        y: collapsed ? -540 : 60,
+        toJSON: () => ({}),
+      }))
+
+      collapsed = false
+      const clickPromise = wrapper.find('button[aria-expanded]').trigger('click')
+      collapsed = true
+      await clickPromise
+      expect(scrollBySpy).toHaveBeenCalledWith({ top: -600, behavior: 'instant' })
+      wrapper.unmount()
+    } finally {
+      scrollBySpy.mockRestore()
+    }
   })
 
   it('renders DocsShell navbar, sidebar, and search modal cleanly with vue-router', async () => {
@@ -58,7 +118,9 @@ describe('DemoPreview & DemoSource (native Vite Vue)', () => {
         homePath: '/zh-CN/',
         navbar: [{ text: '组件', link: '/zh-CN/components/button/' }],
         sidebar: [{ text: '基础组件', children: [{ text: 'Button 按钮', link: '/zh-CN/components/button/' }] }],
-        searchDocs: [{ path: '/zh-CN/components/button/', title: 'Button 按钮', lang: 'zh-CN', excerpt: 'Button usage' }],
+        searchDocs: [
+          { path: '/zh-CN/components/button/', title: 'Button 按钮', lang: 'zh-CN', excerpt: 'Button usage' },
+        ],
       },
       slots: { default: '<router-view />' },
       global: { plugins: [router] },

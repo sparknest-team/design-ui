@@ -27,11 +27,14 @@ test('catalog retains conditional declarations, internal scope and actual proper
       },
     ],
   }
-  const text = renderCatalog(report, 'c', 'zh')
+  const publicText = renderCatalog(report, 'c', 'zh')
+  assert.doesNotMatch(publicText, /--c-internal-example-active/)
+  assert.doesNotMatch(publicText, /## example/)
+  const text = renderCatalog(report, 'c', 'zh', { includeInternal: true })
   assert.match(text, /内部/)
   assert.match(text, /cedar-theme=dark/)
   assert.match(text, /`opacity`/)
-  assert.doesNotMatch(renderCatalog(report, 'mp', 'en'), /--c-internal/)
+  assert.doesNotMatch(renderCatalog(report, 'mp', 'en', { includeInternal: true }), /--c-internal/)
 })
 
 test('a partial or failed scan cannot become a published reference', () => {

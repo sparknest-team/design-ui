@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tokenSelectorCondition } from './token-selector-condition.mjs'
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url))
 const require = createRequire(resolve(workspace, 'cedar-design-web/packages/ui/package.json'))
 const destinations = [
-  ['c', 'zh', 'cedar-design-web/packages/ui/docs/guide/design-token-reference.md'],
-  ['mp', 'zh', 'maple-design-mobile/packages/ui/docs/designTokenReference.zh-CN.md'],
-  ['mp', 'en', 'maple-design-mobile/packages/ui/docs/designTokenReference.en-US.md'],
+  ['c', 'zh', 'design-ui/audits/token-catalog/cedar.zh-CN.md'],
+  ['mp', 'zh', 'design-ui/audits/token-catalog/maple.zh-CN.md'],
+  ['mp', 'en', 'design-ui/audits/token-catalog/maple.en-US.md'],
 ]
 const code = (value) => {
   const text = String(value).replaceAll('\n', ' ')
@@ -36,23 +36,28 @@ const consumerLabels = {
   'needs-review': ['待审查，不应依赖', 'Needs review; do not depend on it'],
 }
 
-export function renderCatalog(report, platform, language) {
+export function renderCatalog(report, platform, language, { includeInternal = false } = {}) {
   assert.equal(report.totals.errors, 0, 'Do not publish a partial catalog after compilation errors')
   const en = language === 'en'
-  const rows = report.components.filter((row) => row.platform === platform)
+  const rows = report.components.filter(
+    (row) => row.platform === platform && (includeInternal || !row.component.startsWith('_components/')),
+  )
   const name = platform === 'c' ? 'Cedar' : 'Maple'
-  let text = platform === 'c' ? '---\npermalink: /guide/design-token-reference/\n---\n\n' : ''
-  text += `# ${name} ${en ? 'Component CSS Variable Reference' : '组件 CSS 变量参考'}\n\n`
+  let text = `# ${name} ${en ? 'Component CSS Variable Catalog' : '组件 CSS 变量审计目录'}\n\n`
   text += en
-    ? 'Generated from compiled component token declarations. Do not edit tables by hand: run `node bin/token-catalog.mjs --patch` in design-ui and apply the patch; `--check` detects drift.\n\n'
-    : '本页由组件 Token 声明编译生成，不手工维护表格。在 design-ui 运行 `node bin/token-catalog.mjs --patch` 后应用补丁；`--check` 检查源码与文档是否一致。\n\n'
+    ? 'Generated from compiled component token declarations for internal contract verification. Do not edit tables by hand: run `node bin/token-catalog.mjs --write` (or `--patch`) in design-ui; `--check` detects drift. Public user-facing component variables are embedded in each component documentation page via `bin/component-css-docs.mjs`.\n\n'
+    : '本文件由组件 Token 声明编译生成，仅用于内部契约校验，不作为公开站点独立页面发布。请勿手工维护表格：在 design-ui 运行 `node bin/token-catalog.mjs --write`（或 `--patch`）更新，`--check` 检查一致性；面向用户的公开组件变量表统一内嵌在各组件文档底部的 `CSS Variables` 章节（由 `bin/component-css-docs.mjs` 同步）。\n\n'
   text += en
-    ? 'Use this alongside Design Tokens and CSS Variable Layers: this reference lists exact names, declaration values and consumption evidence, not a claim that all components passed visual acceptance. Values are declarations, not computed pixels; multiple values retain their selector conditions. Runtime theme objects and inline props can override them. Foundation/system roles are explained in the design guide, not duplicated as component APIs here.\n\n'
-    : '与《Design Token 与 CSS 变量分层》配合阅读：这里列出准确名称、声明值与消费证据，不代表所有组件均通过视觉验收。值是声明表达式，不是最终像素；多值保留各自选择器条件，主题对象和行内属性仍可覆盖。foundation/system 的角色见设计规范，不在这里冒充组件 API。\n\n'
+    ? 'Use this alongside Design Tokens and CSS Variables: this catalog lists exact names, declaration values and consumption evidence, not a claim that all components passed visual acceptance. Values are declarations, not computed pixels; multiple values retain their selector conditions. Runtime theme objects and inline props can override them. Foundation/system roles are explained in the design guide, not duplicated as component APIs here.\n\n'
+    : '与《Design Token 与 CSS 变量》规范配合对照：这里列出准确名称、声明值与消费证据，不代表所有组件均通过视觉验收。值是声明表达式，不是最终像素；多值保留各自选择器条件，主题对象和行内属性仍可覆盖。foundation/system 的角色见设计规范，不在这里冒充组件 API。\n\n'
   text += en
-    ? 'Public variables may be overridden on the rendered component root or the real popup ancestor. Internal variables are implementation details and must not be used by applications. Size/variant/status/loading/disabled govern when a token is used; declaration does not imply every state consumes it. CSS property lists describe transitive compiled reachability, not selector visibility or precedence.\n\n'
-    : '公开变量可在组件实际根节点或弹层真实挂载祖先覆盖；内部变量只用于实现，业务禁止依赖。size / variant / status / loading / disabled 决定何时消费，不能认为一个变量在所有状态都生效。消费属性列表来自编译后的传递引用，只证明可达性，不替代选择器可见性和优先级检查。\n\n'
+    ? 'Only public component variables are published in this reference; internal implementation variables (`--*-internal-*` and private `_components/*` tokens) are omitted and must not be overridden by themes or applications. Public variables may be overridden on the rendered component root or the real popup ancestor. Size/variant/status/loading/disabled govern when a token is used; declaration does not imply every state consumes it. CSS property lists describe transitive compiled reachability, not selector visibility or precedence.\n\n'
+    : '本参考表仅收录对外公开的可覆盖组件变量；内部实现变量（`--*-internal-*` 及私有 `_components/*` 变量）不在此列出，主题与业务代码严禁覆盖或依赖。公开变量可在组件实际根节点或弹层真实挂载祖先覆盖。size / variant / status / loading / disabled 决定何时消费，不能认为一个变量在所有状态都生效。消费属性列表来自编译后的传递引用，只证明可达性，不替代选择器可见性和优先级检查。\n\n'
   for (const row of rows) {
+    const entries = Object.entries(row.tokens ?? {})
+      .filter(([, info]) => includeInternal || info.visibility !== 'internal')
+      .sort(([a], [b]) => a.localeCompare(b, 'en'))
+    if (!entries.length) continue
     text += `## ${row.component}\n\n`
     text += `${en ? 'Source' : '声明来源'}: ${code('src/' + (row.declarationSource ?? `${row.component}/style/token.less`))}\n\n`
     if (row.component === 'ripple')
@@ -63,7 +68,7 @@ export function renderCatalog(report, platform, language) {
     text += en
       ? '| Variable | Layer | Declaration / condition | Consumer / CSS properties |\n| --- | --- | --- | --- |\n'
       : '| 变量 | 层级 | 声明值／条件 | 消费路径／CSS 属性 |\n| --- | --- | --- | --- |\n'
-    for (const [token, info] of Object.entries(row.tokens ?? {}).sort(([a], [b]) => a.localeCompare(b, 'en'))) {
+    for (const [token, info] of entries) {
       const definitions = info.definitions?.length
         ? info.definitions
         : info.values.map((value) => ({ value, selector: '' }))
@@ -108,8 +113,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const actual = renderCatalog(report, platform, language)
     const absolute = resolve(workspace, path)
     const previous = existsSync(absolute) ? readFileSync(absolute, 'utf8') : null
-    if (process.argv.includes('--check')) assert.ok(previous === actual, `${path}: regenerate token reference`)
-    else if (previous !== actual) {
+    if (process.argv.includes('--check')) assert.ok(previous === actual, `${path}: regenerate token catalog`)
+    else if (process.argv.includes('--write')) {
+      if (previous !== actual) {
+        mkdirSync(dirname(absolute), { recursive: true })
+        writeFileSync(absolute, actual, 'utf8')
+      }
+    } else if (previous !== actual) {
       if (previous === null)
         patches.push(
           `*** Add File: ${absolute}\n` +

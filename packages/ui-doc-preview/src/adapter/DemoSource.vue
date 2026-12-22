@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useSlots } from 'vue'
+import { computed, nextTick, reactive, ref, useSlots } from 'vue'
 import { useDocsContext } from './docs-context'
 import { encodePlaygroundState, PLAYGROUND_HASH_PREFIX } from '../core/sandbox'
 import { loadSource } from '../core/source-data'
@@ -76,9 +76,62 @@ const state = reactive({
 })
 
 const root = ref<HTMLElement>()
+const actionsRef = ref<HTMLElement>()
 const editError = ref(false)
 const copyError = ref(false)
 const manualSource = ref('')
+
+function findScrollableAncestor(el: HTMLElement | undefined): HTMLElement | null {
+  let node = el?.parentElement ?? null
+  while (node && node !== document.body && node !== document.documentElement) {
+    const { overflowY } = window.getComputedStyle(node)
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+      return node
+    }
+    node = node.parentElement
+  }
+  return null
+}
+
+function instantScrollBy(scroller: HTMLElement | null, delta: number) {
+  if (scroller) {
+    try {
+      scroller.scrollBy({ top: delta, behavior: 'instant' })
+    } catch {
+      scroller.scrollTop += delta
+    }
+    return
+  }
+  try {
+    window.scrollBy({ top: delta, behavior: 'instant' })
+  } catch {
+    window.scrollBy(0, delta)
+  }
+}
+
+async function toggleExpand() {
+  if (!state.isExpand) {
+    state.isExpand = true
+    return
+  }
+  const panelTopBefore = root.value?.getBoundingClientRect().top
+  const actionsTopBefore = actionsRef.value?.getBoundingClientRect().top
+  const shouldRestoreScroll =
+    typeof window !== 'undefined' &&
+    panelTopBefore !== undefined &&
+    actionsTopBefore !== undefined &&
+    panelTopBefore < actionsTopBefore - 1
+
+  state.isExpand = false
+
+  if (!shouldRestoreScroll) return
+  await nextTick()
+  const currentActionsTop = (actionsRef.value ?? root.value)?.getBoundingClientRect().top
+  if (currentActionsTop === undefined) return
+  const delta = currentActionsTop - actionsTopBefore
+  if (Math.abs(delta) <= 0.5) return
+  instantScrollBy(findScrollableAncestor(root.value), delta)
+}
 
 function buildLocalPlaygroundHref(): string | undefined {
   if (typeof window === 'undefined') return undefined
@@ -159,7 +212,12 @@ function openEditor() {
 
 <template>
   <div ref="root">
-    <div v-if="!hideAllActions" class="vmi-previewer-actions">
+    <div
+      v-if="!hideAllActions"
+      ref="actionsRef"
+      class="vmi-previewer-actions"
+      :class="{ 'vmi-previewer-actions--sticky': state.isExpand }"
+    >
       <div class="vmi-previewer-actions-left">
         <button
           v-if="playgroundLibrary"
@@ -226,7 +284,7 @@ function openEditor() {
           :aria-expanded="state.isExpand"
           :aria-label="label('展开或收起源码', 'Toggle source code panel')"
           :title="label('展开或收起源码', 'Toggle source code panel')"
-          @click="state.isExpand = !state.isExpand"
+          @click="toggleExpand"
         >
           <svg v-if="!state.isExpand" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m7 8 5-5 5 5 M7 16l5 5 5-5" />
@@ -258,10 +316,7 @@ function openEditor() {
           <span>{{ item.name }}</span>
         </div>
       </div>
-      <DemoSourceItem
-        v-if="normalizedSources[state.active]"
-        v-bind="normalizedSources[state.active]"
-      />
+      <DemoSourceItem v-if="normalizedSources[state.active]" v-bind="normalizedSources[state.active]" />
     </div>
   </div>
 </template>
