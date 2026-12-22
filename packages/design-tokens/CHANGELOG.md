@@ -1,5 +1,11 @@
 # @sparknest/design-tokens-vue
 
+## 1.17.3
+
+### Patch Changes
+
+- [#111](https://github.com/sparknest-team/design-ui/pull/111) [`d1435a0`](https://github.com/sparknest-team/design-ui/commit/d1435a00e093351ccd477c2857bd33ec4a7ca57c) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Align cell, checkbox, collapse, list, and badge DTCG component tokens, enforce private `_components` and helper theme override checks with synchronized contract manifests, and add sticky demo source action bars with collapse scroll anchoring and relative markdown asset resolution in `ui-doc-preview`.
+
 ## 1.17.2
 
 No changes in this release.
