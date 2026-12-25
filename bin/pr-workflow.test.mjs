@@ -19,6 +19,8 @@ test(`${repo}: light hooks inspect staged JSON without touching unstaged edits o
   const git = (args) => execFileSync('git', args, { cwd: fixture, stdio: 'pipe' })
   try {
     git(['init', '-q'])
+    git(['config', 'user.name', 'Fixture'])
+    git(['config', 'user.email', 'fixture@qq.com'])
     writeFileSync(join(fixture, 'example.json'), '{"valid":true}\n')
     git(['add', 'example.json'])
     writeFileSync(join(fixture, 'example.json'), '{ unfinished work')
@@ -39,6 +41,46 @@ test(`${repo}: light hooks inspect staged JSON without touching unstaged edits o
     assert.doesNotMatch(source, /execFileSync\('(?:pnpm|npm|eslint|prettier)'/)
     hook.checkMessage('fix(input): correct focus\n\nDetails')
     assert.throws(() => hook.checkMessage('unstructured subject'))
+  } finally {
+    rmSync(fixture, { recursive: true, force: true })
+  }
+})
+test(`${repo}: sensitive guard blocks generic secrets, non-qq.com email, and sensitive commit message`, async () => {
+  const fixture = mkdtempSync(join(tmpdir(), 'sensitive-guard-'))
+  const git = (args) => execFileSync('git', args, { cwd: fixture, stdio: 'pipe' })
+  const guard = await import('../scripts/sensitive-guard.mjs')
+  const fakeToken = 'ghp_' + 'a'.repeat(36)
+  try {
+    git(['init', '-q'])
+    git(['config', 'user.name', 'Fixture'])
+    git(['config', 'user.email', 'fixture@qq.com'])
+    writeFileSync(join(fixture, 'clean.txt'), 'hello world\n')
+    git(['add', 'clean.txt'])
+    guard.checkStagedChanges({ cwd: fixture, configPath: 'none', env: {}, silent: true })
+
+    writeFileSync(join(fixture, 'leak.txt'), `const token = "${fakeToken}"\n`)
+    git(['add', 'leak.txt'])
+    assert.throws(
+      () => guard.checkStagedChanges({ cwd: fixture, configPath: 'none', env: {}, silent: true }),
+      /secret-github-token/,
+    )
+
+    git(['rm', '--cached', '-q', 'leak.txt'])
+    assert.throws(
+      () =>
+        guard.checkStagedChanges({
+          cwd: fixture,
+          configPath: 'none',
+          env: { GIT_AUTHOR_EMAIL: 'dev@example.test' },
+          silent: true,
+        }),
+      /git-author-email/,
+    )
+
+    assert.throws(
+      () => guard.checkCommitMessage(`feat: add token ${fakeToken}`, { configPath: 'none' }),
+      /secret-github-token/,
+    )
   } finally {
     rmSync(fixture, { recursive: true, force: true })
   }

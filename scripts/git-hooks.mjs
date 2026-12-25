@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { checkCommitMessage, checkStagedChanges } from './sensitive-guard.mjs'
 
 export function checkMessage(message) {
   const subject = message.split(/\r?\n/).find((line) => line.trim() && !line.startsWith('#')) ?? ''
@@ -31,9 +32,12 @@ export function run(mode, messageFile) {
         throw new Error(`Invalid staged JSON: ${file}`, { cause: error })
       }
     }
-    console.log('Staged whitespace, conflict markers, and JSON: OK. Full quality runs in PR CI.')
+    checkStagedChanges()
+    console.log('Staged whitespace, conflict markers, JSON, and sensitive guard: OK. Full quality runs in PR CI.')
   } else if (mode === 'commit-msg') {
-    checkMessage(readFileSync(messageFile, 'utf8'))
+    const message = readFileSync(messageFile, 'utf8')
+    checkMessage(message)
+    checkCommitMessage(message)
   } else throw new Error(`Unknown hook mode: ${mode}`)
 }
 
