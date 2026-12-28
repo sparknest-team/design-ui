@@ -1,5 +1,11 @@
 # @sparknest/design-tokens-vue
 
+## 1.18.0
+
+### Minor Changes
+
+- [#113](https://github.com/sparknest-team/design-ui/pull/113) [`b3e5bfe`](https://github.com/sparknest-team/design-ui/commit/b3e5bfe809b05b20a5a8843d9c88ca27efb2c68c) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Remove legacy pseudo-semantic `--{p}-color-*` aliases (`color-bg-*`, `color-text-*`, `color-fill-*`, `color-border-*`, `color-body`, `color-disabled`, `color-primary/info/success/warning/danger`) in favor of canonical `--{p}-sys-color-*` semantic tokens, enforce property-before-state suffix ordering and zero-abbreviation rules across all DTCG tiers, add W3C DTCG `$description` metadata (emitted as CSS comments in `system.less`), and tighten `validator.mjs` / `spec-check.mjs` governance gates.
+
 ## 1.17.3
 
 ### Patch Changes
