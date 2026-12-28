@@ -1,5 +1,11 @@
 # @sparknest/ui-build-vue
 
+## 1.19.1
+
+### Patch Changes
+
+- [#117](https://github.com/sparknest-team/design-ui/pull/117) [`57c2a86`](https://github.com/sparknest-team/design-ui/commit/57c2a861d829df7e76901bf49331123b95cdd368) Thanks [@sparknest-team](https://github.com/sparknest-team)! - fix(ui-build): support ESM-first `es/**/*.js` + `lib/**/*.cjs` entries in `published-environment-check`
+
 ## 1.19.0
 
 ### Minor Changes
