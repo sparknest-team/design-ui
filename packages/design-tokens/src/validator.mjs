@@ -49,16 +49,40 @@ export function validateDtcgTree(tree) {
           errors.push(`${tokenPath}: segment "${seg}" must be lowercase kebab-case`)
         }
       }
+      if (pathParts[0] === 'ref') {
+        const refName = pathParts.slice(1).join('-')
+        if (/^color-(bg|text|fill|border|body|disabled|primary|info|success|warning|danger)(-|$)/.test(refName)) {
+          errors.push(`${tokenPath}: legacy pseudo-semantic ref "${refName}" is removed; use sys.color-* semantic tokens`)
+        }
+      }
+      if (pathParts[0] === 'sys') {
+        const sysName = pathParts.slice(1).join('-')
+        if (/(^|-)(bg|fg|bdr|br|rad|fz|fs|lh|fw|pad|mar|px|py|btn|desc)(-|$)/.test(sysName)) {
+          errors.push(`${tokenPath}: abbreviated segment in "${sysName}" is forbidden; use full CSS property words`)
+        }
+        if (/(^|-)background(?!-(?:color|image|size|position|repeat|clip|mix|opacity|gradient)\b)(?=-|$)/.test(sysName)) {
+          errors.push(`${tokenPath}: bare "background" in "${sysName}" is forbidden; use "background-color"`)
+        }
+        if (/^[a-z0-9-]+-radius$/.test(sysName) && !/^radius-/.test(sysName) && !/-border-radius$/.test(sysName)) {
+          errors.push(`${tokenPath}: bare "radius" in "${sysName}" is forbidden; use "border-radius"`)
+        }
+      }
       if (pathParts[0] === 'comp' || pathParts[0] === 'internal') {
         const namePart = pathParts.slice(2).join('-')
-        if (/(^|-)(bg|fg|bdr|br|rad|fz|fs|lh|fw|pad|mar|px|py)(-|$)/.test(namePart)) {
+        if (/(^|-)(bg|fg|bdr|br|rad|fz|fs|lh|fw|pad|mar|px|py|btn|desc)(-|$)/.test(namePart)) {
           errors.push(`${tokenPath}: abbreviated segment in "${namePart}" is forbidden; use full CSS property words`)
         }
-        if (/(^|-)padding-(x|y)(-|$)/.test(namePart)) {
-          errors.push(`${tokenPath}: use padding-horizontal / padding-vertical instead of padding-x / padding-y`)
+        if (/(^|-)(padding|margin)-(x|y)(-|$)/.test(namePart)) {
+          errors.push(`${tokenPath}: use padding/margin-horizontal or vertical instead of -x / -y`)
         }
-        if (/(^|-)color-(bg|text|border|icon|fill|background|foreground)(-|$)/.test(namePart)) {
+        if (/(^|-)color-(bg|text|border|icon|fill|background|foreground|title)(-|$)/.test(namePart)) {
           errors.push(`${tokenPath}: property-prefix naming in "${namePart}" is forbidden; place property word as suffix`)
+        }
+        if (/(^|-)color-.*-(background-color|text-color|border-color)$/.test(namePart)) {
+          errors.push(`${tokenPath}: redundant "color-" prefix in "${namePart}" is forbidden`)
+        }
+        if (/(^|-)(hover|active|focus|disabled|checked|selected|pressed)-(background-color|text-color|border-color|icon-color|color)$/.test(namePart)) {
+          errors.push(`${tokenPath}: state segment in "${namePart}" must be placed as suffix (e.g. background-color-hover)`)
         }
         if (/(^|-)background(?!-(?:color|image|size|position|repeat|clip|mix|opacity|gradient)\b)(?=-|$)/.test(namePart)) {
           errors.push(`${tokenPath}: bare "background" in "${namePart}" is forbidden; use "background-color"`)
@@ -169,7 +193,11 @@ const SLOT_MATCHERS = {
   'text-color': (t) =>
     /(?:text-color|foreground-color|-color|-content|-title)$/.test(t),
   'checked-color': (t) =>
-    t.includes('checked') || t.includes('active-background') || t.includes('active-color'),
+    t.includes('checked') ||
+    t.includes('active-background') ||
+    t.includes('background-color-active') ||
+    t.includes('active-color') ||
+    t.includes('color-active'),
   shadow: (t) => t.includes('shadow'),
   'backdrop-filter': (t) => t.includes('backdrop-filter') || t.includes('backdrop-blur'),
 }

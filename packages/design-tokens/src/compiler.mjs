@@ -190,6 +190,9 @@ export function compileSystemLess({ flat, platform, prefix, darkAttr }) {
     const cssVar = dtcgPathToCssVar(tokenPath, prefix)
     const lightRaw = resolvePlatformValue(token, platform, 'light')
     if (lightRaw !== undefined) {
+      if (token.$description) {
+        lightLines.push(`  /* ${token.$description} */`)
+      }
       lightLines.push(`  ${cssVar}: ${compileValueExpression(lightRaw, prefix)};`)
     }
     const darkRaw = resolvePlatformValue(token, platform, 'dark')

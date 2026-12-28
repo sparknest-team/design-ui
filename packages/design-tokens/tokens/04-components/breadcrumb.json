@@ -7,14 +7,14 @@
       },
       "background-color-hover": {
         "$type": "other",
-        "$value": "{ref.color-fill-2}"
+        "$value": "{sys.color-fill-subtle}"
       },
       "dropdown-icon": {
         "$type": "color",
-        "$value": "{ref.color-text-2}",
+        "$value": "{sys.color-content-secondary}",
         "$extensions": {
           "sparknest": {
-            "cedar": "{ref.color-text-2}",
+            "cedar": "{sys.color-content-secondary}",
             "maple": "{comp.breadcrumb.item-inactive-color}"
           }
         }
@@ -31,15 +31,15 @@
       },
       "icon-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}",
+        "$value": "{sys.color-content-tertiary}",
         "$extensions": {
           "sparknest": {
-            "cedar": "{ref.color-text-3}",
+            "cedar": "{sys.color-content-tertiary}",
             "maple": "{comp.breadcrumb.item-inactive-color}"
           }
         }
       },
-      "item-active-color": {
+      "item-color-active": {
         "$type": "color",
         "$value": "{sys.color-action-primary}",
         "$extensions": {
@@ -52,7 +52,7 @@
       },
       "item-inactive-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}",
+        "$value": "{sys.color-content-secondary}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -89,7 +89,7 @@
         "$extensions": {
           "sparknest": {
             "cedar": "{sys.color-content-brand}",
-            "maple": "{comp.breadcrumb.item-active-color}"
+            "maple": "{comp.breadcrumb.item-color-active}"
           }
         }
       },
@@ -129,10 +129,10 @@
       },
       "separator-color": {
         "$type": "color",
-        "$value": "{ref.color-text-4}",
+        "$value": "{sys.color-content-decorative}",
         "$extensions": {
           "sparknest": {
-            "cedar": "{ref.color-text-4}",
+            "cedar": "{sys.color-content-decorative}",
             "maple": "{comp.breadcrumb.item-inactive-color}"
           }
         }
@@ -167,7 +167,7 @@
           }
         }
       },
-      "size-font-size": {
+      "font-size": {
         "$type": "dimension",
         "$value": "{sys.font-size-md}",
         "$extensions": {
@@ -193,17 +193,17 @@
       },
       "text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}",
+        "$value": "{sys.color-content-secondary}",
         "$extensions": {
           "sparknest": {
-            "cedar": "{ref.color-text-2}",
+            "cedar": "{sys.color-content-secondary}",
             "maple": "{comp.breadcrumb.item-inactive-color}"
           }
         }
       },
       "text-color-active": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "touch-target-size": {
         "$type": "dimension",

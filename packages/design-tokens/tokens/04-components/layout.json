@@ -3,19 +3,19 @@
     "layout": {
       "border-color": {
         "$type": "color",
-        "$value": "{ref.color-border-2}"
+        "$value": "{sys.color-border-default}"
       },
-      "focus-color": {
+      "color-focus": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },
       "font-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "sider-background-color-light": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}"
+        "$value": "{sys.color-surface-default}"
       },
       "sider-light-box-shadow": {
         "$type": "shadow",
@@ -27,7 +27,7 @@
       },
       "trigger-light-border-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-5}"
+        "$value": "{sys.color-surface-overlay}"
       },
       "$extensions": {
         "sparknest": {

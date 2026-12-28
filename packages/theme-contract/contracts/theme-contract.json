@@ -82,6 +82,7 @@
       "color-accent",
       "color-action-primary",
       "color-border-default",
+      "color-border-emphasis",
       "color-border-strong",
       "color-border-subtle",
       "color-content-accent",
@@ -106,6 +107,9 @@
       "color-content-success",
       "color-content-tertiary",
       "color-content-warning",
+      "color-fill-default",
+      "color-fill-strong",
+      "color-fill-subtle",
       "color-scrim",
       "color-state-hover",
       "color-state-selected",
@@ -117,18 +121,20 @@
       "color-status-tertiary",
       "color-status-warning",
       "color-surface-default",
+      "color-surface-disabled",
+      "color-surface-elevated",
       "color-surface-muted",
       "color-surface-overlay",
       "color-surface-page",
       "color-surface-raised",
       "color-surface-tooltip",
+      "control-border-radius",
       "control-border-width",
       "control-height-lg",
       "control-height-md",
       "control-height-sm",
       "control-height-xl",
       "control-height-xs",
-      "control-radius",
       "control-touch-target",
       "focus-ring-color",
       "focus-ring-offset",
@@ -151,18 +157,18 @@
       "motion-duration-slow",
       "motion-duration-standard",
       "motion-easing-standard",
-      "option-background-hover",
-      "option-background-selected",
-      "option-radius",
+      "option-background-color-hover",
+      "option-background-color-selected",
+      "option-border-radius",
       "popup-border-color",
+      "popup-border-radius",
       "popup-border-width",
-      "popup-radius",
       "popup-shadow",
       "radius-lg",
       "radius-md",
       "radius-pill",
       "radius-sm",
-      "recipe-standard-bg-mix",
+      "recipe-standard-background-mix",
       "recipe-standard-border-mix",
       "recipe-tonal-mix",
       "recipe-tonal-neutral-default",
@@ -184,8 +190,8 @@
       "state-plain-opacity-active",
       "state-plain-opacity-hover",
       "surface-card-border-color",
+      "surface-card-border-radius",
       "surface-card-border-width",
-      "surface-card-radius",
       "surface-card-shadow"
     ],
     "components": {
@@ -229,7 +235,11 @@
         "text-color",
         "z-index"
       ],
-      "ellipsis": ["focus-color", "focus-offset", "focus-width"],
+      "ellipsis": [
+        "focus-color",
+        "focus-offset",
+        "focus-width"
+      ],
       "alert": [
         "action-margin-left",
         "border-radius",
@@ -686,8 +696,14 @@
         "title-text-color",
         "title-text-color-disabled"
       ],
-      "count-to": ["text-color", "text-font-size"],
-      "countdown": ["text-color", "text-font-size"],
+      "count-to": [
+        "text-color",
+        "text-font-size"
+      ],
+      "countdown": [
+        "text-color",
+        "text-font-size"
+      ],
       "dialog": [
         "actions-button-gap",
         "actions-padding",
@@ -855,8 +871,15 @@
         "tooltip-text-color",
         "vertical-label-margin-bottom"
       ],
-      "hover": ["overlay-focusing-opacity", "overlay-opacity", "transition-duration"],
-      "icon": ["size", "spin-duration"],
+      "hover": [
+        "overlay-focusing-opacity",
+        "overlay-opacity",
+        "transition-duration"
+      ],
+      "icon": [
+        "size",
+        "spin-duration"
+      ],
       "input": [
         "caret-color",
         "control-font-size",
@@ -871,7 +894,11 @@
         "feedback-validating-color",
         "feedback-warning-color"
       ],
-      "overlay": ["animation-duration", "background-color", "content-z-index"],
+      "overlay": [
+        "animation-duration",
+        "background-color",
+        "content-z-index"
+      ],
       "paper": [
         "background-color",
         "border-color",
@@ -967,7 +994,12 @@
         "status-warning-color",
         "status-warning-text-color"
       ],
-      "ripple": ["color", "cubic-bezier", "expand-duration", "fade-duration"],
+      "ripple": [
+        "color",
+        "cubic-bezier",
+        "expand-duration",
+        "fade-duration"
+      ],
       "section": [
         "accent-color",
         "after-gap",
@@ -1915,7 +1947,11 @@
         "transition-duration",
         "transition-timing-function"
       ],
-      "people-select": ["avatar-border-radius", "avatar-size", "content-gap"],
+      "people-select": [
+        "avatar-border-radius",
+        "avatar-size",
+        "content-gap"
+      ],
       "breadcrumb": [
         "background-color",
         "background-color-hover",
@@ -2006,7 +2042,9 @@
         "tag-margin-right",
         "tag-margin-y"
       ],
-      "mention": ["token-color"],
+      "mention": [
+        "token-color"
+      ],
       "page-header": [
         "back-color",
         "back-hover-background-color",
@@ -2188,11 +2226,30 @@
         "vertical-margin-line-bottom",
         "vertical-margin-line-top"
       ],
-      "watermark": ["content-color"]
+      "watermark": [
+        "content-color"
+      ]
     }
   },
   "platformExtensions": {
-    "cedar": ["button", "field-decorator", "form", "link", "message", "select", "textarea", "table"],
-    "maple": ["dialog", "form", "select", "message", "link", "textarea", "breadcrumb"]
+    "cedar": [
+      "button",
+      "field-decorator",
+      "form",
+      "link",
+      "message",
+      "select",
+      "textarea",
+      "table"
+    ],
+    "maple": [
+      "dialog",
+      "form",
+      "select",
+      "message",
+      "link",
+      "textarea",
+      "breadcrumb"
+    ]
   }
 }

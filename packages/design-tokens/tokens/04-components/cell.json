@@ -3,7 +3,7 @@
     "cell": {
       "border-color": {
         "$type": "color",
-        "$value": "{ref.color-border-2}"
+        "$value": "{sys.color-border-default}"
       },
       "border-left": {
         "$type": "dimension",
@@ -15,7 +15,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "var(--mp-color-text)"
+        "$value": "{sys.color-content-primary}"
       },
       "description-color": {
         "$type": "color",
@@ -51,7 +51,9 @@
       },
       "$extensions": {
         "sparknest": {
-          "platforms": ["maple"]
+          "platforms": [
+            "maple"
+          ]
         }
       }
     }

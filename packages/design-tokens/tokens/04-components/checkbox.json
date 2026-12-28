@@ -173,11 +173,11 @@
       },
       "segment-border-radius": {
         "$type": "dimension",
-        "$value": "{sys.control-radius}"
+        "$value": "{sys.control-border-radius}"
       },
       "outline-border-radius": {
         "$type": "dimension",
-        "$value": "{sys.control-radius}"
+        "$value": "{sys.control-border-radius}"
       },
       "$extensions": {
         "sparknest": {
@@ -218,12 +218,14 @@
         "$type": "dimension",
         "$value": "2px"
       },
-      "hover-background-color": {
+      "background-color-hover": {
         "$type": "color",
         "$value": "{sys.color-surface-muted}",
         "$extensions": {
           "sparknest": {
-            "platforms": ["cedar"]
+            "platforms": [
+              "cedar"
+            ]
           }
         }
       },

@@ -1,7 +1,7 @@
 {
   "comp": {
     "nav-menu": {
-      "active-color": {
+      "color-active": {
         "$type": "color",
         "$value": "{sys.color-action-primary}",
         "$extensions": {
@@ -88,9 +88,9 @@
           }
         }
       },
-      "disabled-color": {
+      "color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-text-disabled}",
+        "$value": "{sys.color-content-disabled}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -101,7 +101,7 @@
       },
       "divider-color": {
         "$type": "color",
-        "$value": "{ref.color-border-2}",
+        "$value": "{sys.color-border-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -188,7 +188,7 @@
       },
       "light-background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}",
+        "$value": "{sys.color-surface-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -199,7 +199,7 @@
       },
       "light-item-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}",
+        "$value": "{sys.color-fill-subtle}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -210,7 +210,7 @@
       },
       "light-item-background-color-selected": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}",
+        "$value": "{sys.color-fill-subtle}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -221,7 +221,7 @@
       },
       "light-item-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}",
+        "$value": "{sys.color-content-secondary}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -232,7 +232,7 @@
       },
       "light-item-text-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-text-4}",
+        "$value": "{sys.color-content-decorative}",
         "$extensions": {
           "sparknest": {
             "platforms": [

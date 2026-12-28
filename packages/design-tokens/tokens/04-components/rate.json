@@ -11,7 +11,7 @@
           }
         }
       },
-      "active-color": {
+      "color-active": {
         "$type": "color",
         "$value": "{ref.gold-6}",
         "$extensions": {
@@ -25,17 +25,17 @@
         "$type": "number",
         "$value": "1.2"
       },
-      "disabled-color": {
+      "color-disabled": {
         "$type": "color",
         "$value": "{sys.color-content-disabled}"
       },
       "empty-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-3}",
+        "$value": "{sys.color-fill-default}",
         "$extensions": {
           "sparknest": {
-            "cedar": "{ref.color-fill-3}",
-            "maple": "var(--mp-color-text)"
+            "cedar": "{sys.color-fill-default}",
+            "maple": "{sys.color-content-primary}"
           }
         }
       },
@@ -43,7 +43,7 @@
         "$type": "color",
         "$value": "{sys.color-content-danger}"
       },
-      "focus-color": {
+      "color-focus": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },

@@ -405,9 +405,9 @@
           }
         }
       },
-      "status-danger-focus-background-color": {
+      "status-danger-background-color-focus": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}",
+        "$value": "{sys.color-surface-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -416,7 +416,7 @@
           }
         }
       },
-      "status-danger-focus-border-color": {
+      "status-danger-border-color-focus": {
         "$type": "color",
         "$value": "{sys.color-content-danger}",
         "$extensions": {
@@ -449,7 +449,7 @@
           }
         }
       },
-      "status-danger-hover-background-color": {
+      "status-danger-background-color-hover": {
         "$type": "color",
         "$value": "var(--c-color-danger-light-2)",
         "$extensions": {
@@ -460,7 +460,7 @@
           }
         }
       },
-      "status-danger-hover-border-color": {
+      "status-danger-border-color-hover": {
         "$type": "color",
         "$value": "transparent",
         "$extensions": {
@@ -495,7 +495,7 @@
       },
       "status-success-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}",
+        "$value": "{sys.color-fill-subtle}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -515,9 +515,9 @@
           }
         }
       },
-      "status-success-focus-background-color": {
+      "status-success-background-color-focus": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}",
+        "$value": "{sys.color-surface-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -526,7 +526,7 @@
           }
         }
       },
-      "status-success-focus-border-color": {
+      "status-success-border-color-focus": {
         "$type": "color",
         "$value": "{sys.color-content-success}",
         "$extensions": {
@@ -559,9 +559,9 @@
           }
         }
       },
-      "status-success-hover-background-color": {
+      "status-success-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-3}",
+        "$value": "{sys.color-fill-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -570,7 +570,7 @@
           }
         }
       },
-      "status-success-hover-border-color": {
+      "status-success-border-color-hover": {
         "$type": "color",
         "$value": "transparent",
         "$extensions": {
@@ -605,7 +605,7 @@
       },
       "status-validating-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}",
+        "$value": "{sys.color-fill-subtle}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -625,9 +625,9 @@
           }
         }
       },
-      "status-validating-focus-background-color": {
+      "status-validating-background-color-focus": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}",
+        "$value": "{sys.color-surface-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -636,7 +636,7 @@
           }
         }
       },
-      "status-validating-focus-border-color": {
+      "status-validating-border-color-focus": {
         "$type": "color",
         "$value": "{sys.color-action-primary}",
         "$extensions": {
@@ -669,9 +669,9 @@
           }
         }
       },
-      "status-validating-hover-background-color": {
+      "status-validating-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-3}",
+        "$value": "{sys.color-fill-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -680,7 +680,7 @@
           }
         }
       },
-      "status-validating-hover-border-color": {
+      "status-validating-border-color-hover": {
         "$type": "color",
         "$value": "transparent",
         "$extensions": {
@@ -735,9 +735,9 @@
           }
         }
       },
-      "status-warning-focus-background-color": {
+      "status-warning-background-color-focus": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}",
+        "$value": "{sys.color-surface-default}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -746,7 +746,7 @@
           }
         }
       },
-      "status-warning-focus-border-color": {
+      "status-warning-border-color-focus": {
         "$type": "color",
         "$value": "{sys.color-content-warning}",
         "$extensions": {
@@ -779,7 +779,7 @@
           }
         }
       },
-      "status-warning-hover-background-color": {
+      "status-warning-background-color-hover": {
         "$type": "color",
         "$value": "var(--c-color-warning-light-2)",
         "$extensions": {
@@ -790,7 +790,7 @@
           }
         }
       },
-      "status-warning-hover-border-color": {
+      "status-warning-border-color-hover": {
         "$type": "color",
         "$value": "transparent",
         "$extensions": {

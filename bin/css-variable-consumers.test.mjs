@@ -32,13 +32,13 @@ test('temporal defaults are internal, and the DateRange public alias reaches rea
   assert.ok(
     declarations.some(
       (decl) =>
-        decl.prop === '--mp-date-range-picker-value-active-color' &&
+        decl.prop === '--mp-date-range-picker-value-color-active' &&
         decl.value === 'var(--mp-internal-temporal-panel-summary-active-color)',
     ),
   )
   assert.ok(
     declarations.some(
-      (decl) => decl.prop === 'color' && decl.value === 'var(--mp-date-range-picker-value-active-color)',
+      (decl) => decl.prop === 'color' && decl.value === 'var(--mp-date-range-picker-value-color-active)',
     ),
   )
   assert.equal(declarations.filter((decl) => decl.prop.startsWith('--mp-temporal-panel-')).length, 0)

@@ -161,47 +161,34 @@ export function fromSeed(seed = {}, options = {}) {
     set(`color-neutral-${idx + 1}`, stepHex)
   })
 
-  // 5. Surfaces, Content, Fills & Borders
-  set('color-body', pageSurface)
-  set('color-bg-1', pageSurface)
-  set('color-bg-2', defaultSurface)
-  set('color-bg-3', raisedSurface)
-  set('color-bg-4', overlaySurface)
-  set('color-bg-5', overlaySurface)
+  // 5. Surfaces, Content, Fills & Borders (canonical sys tokens only)
   set('sys-color-surface-page', pageSurface)
   set('sys-color-surface-default', defaultSurface)
   set('sys-color-surface-raised', raisedSurface)
+  set('sys-color-surface-elevated', overlaySurface)
   set('sys-color-surface-overlay', overlaySurface)
 
   const fillAlphas = isDark ? [0.05, 0.09, 0.13, 0.18] : [0.04, 0.08, 0.12, 0.16]
-  fillAlphas.forEach((alpha, idx) => {
-    set(`color-fill-${idx + 1}`, formatRgba(inkRgb, alpha))
-  })
-  set('sys-color-surface-muted', `var(--${prefix}-color-fill-1)`)
+  set('sys-color-surface-muted', formatRgba(inkRgb, fillAlphas[0]))
+  set('sys-color-surface-disabled', formatRgba(inkRgb, fillAlphas[1]))
+  set('sys-color-fill-subtle', formatRgba(inkRgb, fillAlphas[1]))
+  set('sys-color-fill-default', formatRgba(inkRgb, fillAlphas[2]))
+  set('sys-color-fill-strong', formatRgba(inkRgb, fillAlphas[3]))
 
   const textAlphas = isDark ? [0.92, 0.72, 0.52, 0.32] : [1, 0.7, 0.46, 0.28]
-  set('color-text-1', isDark ? formatRgba({ r: 1, g: 1, b: 1 }, textAlphas[0]) : primaryInk)
-  set('color-text-2', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, textAlphas[1]))
-  set('color-text-3', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, textAlphas[2]))
-  set('color-text-4', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, textAlphas[3]))
-  set('color-text-disabled', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, isDark ? 0.3 : 0.28))
-  set('color-text', `var(--${prefix}-color-text-1)`)
-
-  set('sys-color-content-primary', `var(--${prefix}-color-text-1)`)
-  set('sys-color-content-secondary', `var(--${prefix}-color-text-2)`)
-  set('sys-color-content-tertiary', `var(--${prefix}-color-text-3)`)
-  set('sys-color-content-decorative', `var(--${prefix}-color-text-4)`)
-  set('sys-color-content-disabled', `var(--${prefix}-color-text-disabled)`)
+  set('sys-color-content-primary', isDark ? formatRgba({ r: 1, g: 1, b: 1 }, textAlphas[0]) : primaryInk)
+  set('sys-color-content-secondary', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, textAlphas[1]))
+  set('sys-color-content-tertiary', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, textAlphas[2]))
+  set('sys-color-content-decorative', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, textAlphas[3]))
+  set('sys-color-content-disabled', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, isDark ? 0.3 : 0.28))
   set('sys-color-content-on-dark', lightContrastInk)
   set('sys-color-content-on-bright', darkContrastInk)
 
   const borderAlphas = isDark ? [0.09, 0.14, 0.24, 0.38] : [0.08, 0.15, 0.28, 0.48]
-  borderAlphas.forEach((alpha, idx) => {
-    set(`color-border-${idx + 1}`, formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, alpha))
-  })
-  set('sys-color-border-subtle', `var(--${prefix}-color-border-1)`)
-  set('sys-color-border-default', `var(--${prefix}-color-border-2)`)
-  set('sys-color-border-strong', `var(--${prefix}-color-border-4)`)
+  set('sys-color-border-subtle', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, borderAlphas[0]))
+  set('sys-color-border-default', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, borderAlphas[1]))
+  set('sys-color-border-emphasis', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, borderAlphas[2]))
+  set('sys-color-border-strong', formatRgba(isDark ? { r: 1, g: 1, b: 1 } : inkRgb, borderAlphas[3]))
 
   // 6. Action, Accent & Auto-Contrast Paired On-Solid Roles
   const activePrimary = vars[`--${prefix}-primary-6`]
@@ -213,12 +200,6 @@ export function fromSeed(seed = {}, options = {}) {
   const activeSuccess = vars[`--${prefix}-success-6`]
   const activeWarning = vars[`--${prefix}-warning-6`]
   const activeDanger = vars[`--${prefix}-danger-6`]
-
-  set('color-primary', activePrimary)
-  set('color-info', activeInfo)
-  set('color-success', activeSuccess)
-  set('color-warning', activeWarning)
-  set('color-danger', activeDanger)
 
   set('sys-color-action-primary', activePrimary)
   set('sys-color-accent', activeAccent)
@@ -247,7 +228,7 @@ export function fromSeed(seed = {}, options = {}) {
   const accentRgb = parseCssColor(activeAccent)
   set(
     'sys-color-state-hover',
-    accentHex !== primaryHex ? formatRgba(accentRgb, isDark ? 0.14 : 0.12) : `var(--${prefix}-color-fill-2)`,
+    accentHex !== primaryHex ? formatRgba(accentRgb, isDark ? 0.14 : 0.12) : `var(--${prefix}-sys-color-fill-subtle)`,
   )
   set('sys-color-state-selected', formatRgba(accentRgb, isDark ? 0.22 : 0.14))
   set('color-primary-light-1', `var(--${prefix}-sys-color-state-selected)`)
@@ -258,7 +239,7 @@ export function fromSeed(seed = {}, options = {}) {
   const standardBgMix = recipe.standardBgMix ?? (isDark ? '14%' : '8%')
   const standardBorderMix = recipe.standardBorderMix ?? (isDark ? '38%' : '30%')
   set('sys-recipe-tonal-mix', tonalMix)
-  set('sys-recipe-standard-bg-mix', standardBgMix)
+  set('sys-recipe-standard-background-mix', standardBgMix)
   set('sys-recipe-standard-border-mix', standardBorderMix)
   if (recipe.hoverOpacity !== undefined) set('sys-state-opacity-hover', String(recipe.hoverOpacity))
   if (recipe.activeOpacity !== undefined) set('sys-state-opacity-active', String(recipe.activeOpacity))

@@ -1,29 +1,29 @@
 {
   "comp": {
     "pagination": {
-      "active-background-color": {
+      "background-color-active": {
         "$type": "color",
         "$value": "{sys.color-state-selected}"
       },
-      "active-color": {
+      "color-active": {
         "$type": "color",
         "$value": "{sys.color-content-accent}"
       },
-      "disabled-background-color": {
+      "background-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
-      "disabled-color": {
+      "color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-text-4}",
+        "$value": "{sys.color-content-decorative}",
         "$extensions": {
           "sparknest": {
-            "cedar": "{ref.color-text-4}",
-            "maple": "{ref.color-text-disabled}"
+            "cedar": "{sys.color-content-decorative}",
+            "maple": "{sys.color-content-disabled}"
           }
         }
       },
-      "focus-color": {
+      "color-focus": {
         "$type": "color",
         "$value": "{sys.color-accent}"
       },
@@ -53,9 +53,9 @@
         "$type": "dimension",
         "$value": "{sys.space-5}"
       },
-      "hover-background-color": {
+      "background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "icon-size": {
         "$type": "dimension",
@@ -71,7 +71,7 @@
       },
       "item-border-radius": {
         "$type": "dimension",
-        "$value": "{sys.control-radius}"
+        "$value": "{sys.control-border-radius}"
       },
       "item-gap": {
         "$type": "dimension",
@@ -107,7 +107,7 @@
       },
       "text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "touch-size": {
         "$type": "dimension",

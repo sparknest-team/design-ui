@@ -31,7 +31,7 @@
       },
       "input-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}"
+        "$value": "{sys.color-fill-subtle}"
       },
       "input-border-radius": {
         "$type": "dimension",
@@ -79,7 +79,7 @@
       },
       "panel-background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-1}"
+        "$value": "{sys.color-surface-page}"
       },
       "panel-block-border-radius": {
         "$type": "dimension",
@@ -95,7 +95,7 @@
       },
       "panel-border-color": {
         "$type": "color",
-        "$value": "{ref.color-border-2}"
+        "$value": "{sys.color-border-default}"
       },
       "panel-border-radius": {
         "$type": "dimension",
@@ -109,7 +109,7 @@
         "$type": "dimension",
         "$value": "{sys.space-4}"
       },
-      "panel-colors-empty-margin-y": {
+      "panel-colors-empty-margin-vertical": {
         "$type": "color",
         "$value": "{sys.space-8}"
       },
@@ -171,7 +171,7 @@
       },
       "preview-border-color": {
         "$type": "color",
-        "$value": "{ref.color-border-2}"
+        "$value": "{sys.color-border-default}"
       },
       "preview-border-size": {
         "$type": "dimension",
@@ -227,11 +227,11 @@
       },
       "value-font-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "value-font-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-text-4}"
+        "$value": "{sys.color-content-decorative}"
       },
       "value-font-size": {
         "$type": "dimension",

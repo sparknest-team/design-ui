@@ -4,7 +4,7 @@ import { misplacedRootTokens } from './token-placement-check.mjs'
 
 test('placement gate catches compact and indented public root declarations', () => {
   assert.deepEqual(
-    misplacedRootTokens(' :root { --mp-picker-background-color: white; --c-test-color: var(--c-color-text); }'),
+    misplacedRootTokens(' :root { --mp-picker-background-color: white; --c-test-color: var(--c-sys-color-content-primary); }'),
     ['--mp-picker-background-color', '--c-test-color'],
   )
   assert.deepEqual(misplacedRootTokens(':root {\n  --mp-test-size: 4px;\n  }'), ['--mp-test-size'])
