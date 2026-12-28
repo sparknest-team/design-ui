@@ -1,5 +1,11 @@
 # @sparknest/ui-doc-preview-vue
 
+## 1.19.0
+
+### Patch Changes
+
+- [#115](https://github.com/sparknest-team/design-ui/pull/115) [`39648c1`](https://github.com/sparknest-team/design-ui/commit/39648c13230586c7e4a7aeeadb0b53211b720ed2) Thanks [@sparknest-team](https://github.com/sparknest-team)! - Upgrade `@sparknest/ui-build-vue` to emit modern ESM-first `"type": "module"` dual outputs (`es/**/*.js` + `lib/**/*.cjs`) with dual TypeScript declarations (`types/**/*.d.ts` + `types/**/*.d.cts`), and update `writeDualDeclarations` to resolve file-over-directory specifiers and ignore non-code stylesheet imports.
+
 ## 1.18.0
 
 ### Patch Changes
