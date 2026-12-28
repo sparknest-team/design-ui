@@ -10,6 +10,7 @@ import { collectModuleEntries } from '../core/module-entries.mjs'
 import { assertNoBundlerHelpers, compileStyles, run, styleImportPlugin } from '../core/styles.mjs'
 import { createTypeScript7Adapter, loadTypeScript7Sync } from '../core/ts7-bridge.mjs'
 import { normalizeVueTypeFiles } from './normalize-vue-type-files.mjs'
+import { writeDualDeclarations } from './dual-declarations.mjs'
 import { downlevelVueDeclarations } from './vue-declarations.mjs'
 import { compileVueSfcStyles, rewriteComponentStyleEntries } from './vue-styles.mjs'
 
@@ -81,14 +82,14 @@ export async function buildLibrary(userConfig) {
 
   const plugins = vueVitePlugins(config)
   const entries = await collectModuleEntries(config.root, config.sourceDir, config.entry)
-  await buildModules(config, entries, 'es', 'es', 'mjs', plugins)
-  await buildModules(config, entries, 'cjs', 'lib', 'js', plugins)
+  await buildModules(config, entries, 'es', 'es', 'js', plugins)
+  await buildModules(config, entries, 'cjs', 'lib', 'cjs', plugins)
   await assertNoBundlerHelpers(config)
   if (config.bundleFormats.includes('es')) {
     await buildBundle(config, 'es', 'es', `${config.bundleName}.esm.js`, plugins)
   }
   if (config.bundleFormats.includes('cjs')) {
-    await buildBundle(config, 'cjs', 'lib', `${config.bundleName}.cjs.js`, plugins)
+    await buildBundle(config, 'cjs', 'lib', `${config.bundleName}.cjs`, plugins)
   }
   if (config.bundleFormats.includes('umd')) {
     await buildBundle(config, 'umd', 'umd', `${config.bundleName}.js`, plugins)
@@ -106,15 +107,17 @@ export async function buildLibrary(userConfig) {
   )
   if (config.emitTypes !== false) {
     await run('tsc', ['--runExternalCode', '-p', config.tsconfig], config.root)
-    await normalizeVueTypeFiles(resolve(config.root, 'types'))
-    if (existsSync(resolve(config.root, '../../node_modules/vue-compat-min/package.json'))) {
-      const { API } = loadTypeScript7Sync()
-      const api = new API()
-      try {
+    const typesRoot = resolve(config.root, 'types')
+    await normalizeVueTypeFiles(typesRoot)
+    const { API } = loadTypeScript7Sync()
+    const api = new API()
+    try {
+      if (existsSync(resolve(config.root, '../../node_modules/vue-compat-min/package.json'))) {
         downlevelVueDeclarations(config.root, 'types', api)
-      } finally {
-        await api.close()
       }
+      writeDualDeclarations(typesRoot, api)
+    } finally {
+      await api.close()
     }
   }
 

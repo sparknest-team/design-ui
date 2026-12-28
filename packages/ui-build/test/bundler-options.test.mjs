@@ -24,11 +24,11 @@ test('buildModules and buildBundle honor jsTarget and minifyUmd options', async 
       jsTarget: 'es2020',
       minifyUmd: true,
     }
-    await buildModules(config, { index: join(root, 'src', 'index.js') }, 'es', 'es', 'mjs', [])
+    await buildModules(config, { index: join(root, 'src', 'index.js') }, 'es', 'es', 'js', [])
     await buildBundle(config, 'umd', 'umd', 'test-lib.min.js', [])
     await buildBundle({ ...config, minifyUmd: false }, 'umd', 'umd', 'test-lib.readable.js', [])
 
-    const esCode = await readFile(join(root, 'es', 'index.mjs'), 'utf8')
+    const esCode = await readFile(join(root, 'es', 'index.js'), 'utf8')
     const minUmd = await readFile(join(root, 'umd', 'test-lib.min.js'), 'utf8')
     const readableUmd = await readFile(join(root, 'umd', 'test-lib.readable.js'), 'utf8')
     assert.match(esCode, /greet/)

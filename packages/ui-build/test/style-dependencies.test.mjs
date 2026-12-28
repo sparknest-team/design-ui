@@ -35,8 +35,8 @@ test('published styles preserve dependencies and the consumer deduplicates CSS m
     assert(fullCss.indexOf('.fixture-loading') < fullCss.indexOf('.fixture-button'))
     assert.equal(fullCss.split('.fixture-loading').length - 1, 1)
     for (const [dir, ext] of [
-      ['es', 'mjs'],
-      ['lib', 'js'],
+      ['es', 'js'],
+      ['lib', 'cjs'],
     ]) {
       const entry = await readFile(join(root, dir, `button/style/index.${ext}`), 'utf8')
       assert(entry.includes('../../loading/style/index.' + ext))
@@ -50,7 +50,7 @@ test('published styles preserve dependencies and the consumer deduplicates CSS m
     }
     await writeFile(
       join(root, 'consumer.js'),
-      "import './es/button/style/index.mjs'\nimport './es/loading/style/index.mjs'\n",
+      "import './es/button/style/index.js'\nimport './es/loading/style/index.js'\n",
     )
     const result = await build({
       configFile: false,

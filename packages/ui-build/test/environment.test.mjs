@@ -13,7 +13,7 @@ test('published modules retain consumer diagnostics while UMD is standalone prod
   const previous = process.env.NODE_ENV
   try {
     await mkdir(join(root, 'src/button'), { recursive: true })
-    await writeFile(join(root, 'package.json'), '{"private":true}')
+    await writeFile(join(root, 'package.json'), '{"private":true,"type":"module"}')
     await writeFile(join(root, 'src/index.ts'), "export * from './button/props'\n")
     await writeFile(join(root, 'src/button/index.ts'), "export * from './props'\n")
     await writeFile(
@@ -40,8 +40,8 @@ test('published modules retain consumer diagnostics while UMD is standalone prod
     const require = createRequire(join(root, 'package.json'))
     for (const environment of ['development', 'production']) {
       process.env.NODE_ENV = environment
-      const esm = await import(`${pathToFileURL(join(root, 'es/button/props.mjs')).href}?env=${environment}`)
-      const file = join(root, 'lib/button/props.js')
+      const esm = await import(`${pathToFileURL(join(root, 'es/button/props.js')).href}?env=${environment}`)
+      const file = join(root, 'lib/button/props.cjs')
       delete require.cache[require.resolve(file)]
       const cjs = require(file)
       for (const output of [esm, cjs]) {
