@@ -101,7 +101,7 @@ for (const repo of repositories) {
       const ui = JSON.parse(readFileSync(resolve(root, 'packages/ui/package.json'), 'utf8'))
       const viteConfig = resolve(root, 'packages/ui/vite.docs.config.mts')
       if (existsSync(viteConfig)) {
-        assert.match(ui.scripts['build:doc'], /node --max-old-space-size=6144 .*vite\.js build --config vite\.docs\.config\.mts/)
+        assert.match(ui.scripts['build:doc'], /node --max-old-space-size=6144 .*vite\.js build --configLoader native --config vite\.docs\.config\.mts/)
         const docsConfig = readFileSync(viteConfig, 'utf8')
         assert.match(docsConfig, /preprocessorMaxWorkers:\s*0\s*,/)
         assert.match(docsConfig, /api:\s*'modern-compiler'/)

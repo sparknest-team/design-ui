@@ -165,18 +165,20 @@ export async function compileStyles(config, { afterComponentStyles } = {}) {
         return specifier.replace(/\.ts$/, `.${extension}`)
       }
       const esCode = imports.length
-        ? imports.map((s) => `import '${resolveImport(s, 'mjs')}'\n`).join('')
+        ? imports.map((s) => `import '${resolveImport(s, 'js')}'\n`).join('')
         : 'export {}\n'
       const cjsCode = imports.length
-        ? imports.map((s) => `require('${resolveImport(s, 'js')}')\n`).join('')
+        ? imports.map((s) => `require('${resolveImport(s, 'cjs')}')\n`).join('')
         : "'use strict'\n"
       await Promise.all([
         mkdir(resolve(root, 'es', targetDir), { recursive: true }),
         mkdir(resolve(root, 'lib', targetDir), { recursive: true }),
       ])
       await Promise.all([
-        writeFile(resolve(root, 'es', targetDir, 'index.mjs'), esCode),
-        writeFile(resolve(root, 'lib', targetDir, 'index.js'), cjsCode),
+        writeFile(resolve(root, 'es', targetDir, 'index.js'), esCode),
+        writeFile(resolve(root, 'es', targetDir, 'index.d.ts'), 'export {}\n'),
+        writeFile(resolve(root, 'lib', targetDir, 'index.cjs'), cjsCode),
+        writeFile(resolve(root, 'lib', targetDir, 'index.d.cts'), 'export {}\n'),
       ])
     }),
   )

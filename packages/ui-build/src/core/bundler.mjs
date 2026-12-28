@@ -67,12 +67,12 @@ export async function buildBundle(config, format, outDir, fileName, plugins) {
 
 export async function assertOutputs(config) {
   const root = resolve(config.root)
-  const required = ['es/index.mjs', `es/${config.bundleName}.css`]
+  const required = ['es/index.js', `es/${config.bundleName}.css`]
   if (config.bundleFormats.includes('es')) required.push(`es/${config.bundleName}.esm.js`)
-  if (config.bundleFormats.includes('cjs')) required.push(`lib/${config.bundleName}.cjs.js`)
+  if (config.bundleFormats.includes('cjs')) required.push(`lib/${config.bundleName}.cjs`)
   if (config.bundleFormats.includes('umd')) required.push(`umd/${config.bundleName}.js`)
   if (config.emitTypes !== false) {
-    required.push('types/index.d.ts')
+    required.push('types/index.d.ts', 'types/index.d.cts')
   }
   const missing = []
   for (const path of required) {

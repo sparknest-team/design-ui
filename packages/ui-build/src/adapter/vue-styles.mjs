@@ -79,8 +79,10 @@ export async function rewriteComponentStyleEntries({ root, cssVariables }) {
         mkdir(resolve(root, 'es', entry.name, 'style'), { recursive: true }),
         mkdir(resolve(root, 'lib', entry.name, 'style'), { recursive: true }),
       ])
-      await writeFile(resolve(root, 'es', entry.name, 'style', 'index.mjs'), esCode)
-      await writeFile(resolve(root, 'lib', entry.name, 'style', 'index.js'), cjsCode)
+      await writeFile(resolve(root, 'es', entry.name, 'style', 'index.js'), esCode)
+      await writeFile(resolve(root, 'es', entry.name, 'style', 'index.d.ts'), 'export {}\n')
+      await writeFile(resolve(root, 'lib', entry.name, 'style', 'index.cjs'), cjsCode)
+      await writeFile(resolve(root, 'lib', entry.name, 'style', 'index.d.cts'), 'export {}\n')
     }),
   )
 }

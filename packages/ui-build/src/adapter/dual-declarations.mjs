@@ -57,9 +57,10 @@ function declarationOutputs(root, files, program) {
     const edits = []
     function add(literal) {
       if (!literal || !isStringLiteral(literal) || !literal.text.startsWith('.')) return
-      let specifier = literal.text
+      if (/\.(?:less|css|scss|sass|json|svg)$/.test(literal.text)) return
+      let specifier = literal.text.replace(/\.(?:d\.)?[cm]?js$/, '')
       let target = resolve(dirname(file), specifier)
-      if (existsSync(target) && statSync(target).isDirectory()) {
+      if (!contents.has(`${target}.d.ts`) && existsSync(target) && statSync(target).isDirectory()) {
         target = join(target, 'index')
         specifier = specifier === '.' ? './index' : `${specifier}/index`
       }
