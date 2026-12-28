@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -16,10 +16,16 @@ export async function checkPublishedEnvironment(root) {
   const previous = process.env.NODE_ENV
   const valid = { size: 'md', status: 'primary', underline: 'hover' }
   try {
+    const esmEntry = existsSync(resolve(ui, 'es/link/props.js'))
+      ? resolve(ui, 'es/link/props.js')
+      : resolve(ui, 'es/link/props.mjs')
+    const cjsEntry = existsSync(resolve(ui, 'lib/link/props.cjs'))
+      ? resolve(ui, 'lib/link/props.cjs')
+      : resolve(ui, 'lib/link/props.js')
     for (const environment of ['development', 'production']) {
       process.env.NODE_ENV = environment
-      const esm = await import(`${pathToFileURL(resolve(ui, 'es/link/props.mjs')).href}?published=${environment}`)
-      const file = resolve(ui, 'lib/link/props.js')
+      const esm = await import(`${pathToFileURL(esmEntry).href}?published=${environment}`)
+      const file = cjsEntry
       delete require.cache[require.resolve(file)]
       const cjs = require(file)
       for (const output of [esm, cjs]) {
