@@ -48,7 +48,7 @@ for (const [name, directory, components] of [
     const html = await renderToString(
       createSSRApp({
         render: () =>
-          h(ThemeProvider, { style: { '--mp-color-primary': '#123456' } }, { default: () => h('span', 'content') }),
+          h(ThemeProvider, { style: { '--mp-sys-color-action-primary': '#123456' } }, { default: () => h('span', 'content') }),
       }),
     )
     assert.match(html, /content/)

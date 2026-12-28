@@ -7,7 +7,7 @@
       },
       "border-radius": {
         "$type": "dimension",
-        "$value": "{sys.control-radius}"
+        "$value": "{sys.control-border-radius}"
       },
       "border-width": {
         "$type": "dimension",
@@ -81,7 +81,7 @@
         "$type": "color",
         "$value": "{sys.color-status-danger}"
       },
-      "focus-color": {
+      "color-focus": {
         "$type": "color",
         "$value": "{sys.color-accent}"
       },
@@ -113,7 +113,7 @@
       },
       "loading-color": {
         "$type": "color",
-        "$value": "{comp.field-decorator.focus-color}"
+        "$value": "{comp.field-decorator.color-focus}"
       },
       "loading-duration": {
         "$type": "duration",
@@ -301,7 +301,7 @@
       },
       "variant-filled-background-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}"
+        "$value": "{sys.color-fill-subtle}"
       },
       "variant-filled-background-color-error": {
         "$type": "color",
@@ -309,7 +309,7 @@
       },
       "variant-filled-background-color-focus": {
         "$type": "color",
-        "$value": "{ref.color-fill-3}"
+        "$value": "{sys.color-fill-default}"
       },
       "variant-filled-background-color-hover": {
         "$type": "color",
@@ -375,7 +375,7 @@
       },
       "variant-standard-line-color-focus": {
         "$type": "color",
-        "$value": "{comp.field-decorator.focus-color}"
+        "$value": "{comp.field-decorator.color-focus}"
       },
       "variant-standard-line-size": {
         "$type": "dimension",
@@ -393,7 +393,7 @@
         "sparknest": {
           "namespace": "field",
           "extraFooter": {
-            "cedar": ":root {\n  --c-search-icon-color: var(--c-sys-color-content-secondary);\n  --c-search-size-icon: 14px;\n}"
+            "cedar": ":root {\n  --c-search-icon-color: var(--c-sys-color-content-secondary);\n  --c-search-icon-size: 14px;\n}"
           }
         }
       }

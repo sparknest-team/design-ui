@@ -42,7 +42,7 @@ try {
   await page.setContent(
     '<style>' +
       css +
-      '</style><div style="width:400px"><div id="time" class="mp-time-picker" style="width:10px;--mp-time-picker-min-width:120px">Time</div></div><div class="mp-date-range-picker" style="--mp-date-range-picker-value-active-color:rgb(123,45,67)"><button id="summary" class="mp-date-range-picker__summary mp-date-range-picker__summary--active">Range</button></div>',
+      '</style><div style="width:400px"><div id="time" class="mp-time-picker" style="width:10px;--mp-time-picker-min-width:120px">Time</div></div><div class="mp-date-range-picker" style="--mp-date-range-picker-value-color-active:rgb(123,45,67)"><button id="summary" class="mp-date-range-picker__summary mp-date-range-picker__summary--active">Range</button></div>',
   )
   assert.equal(Math.round(await page.locator('#time').evaluate((e) => e.getBoundingClientRect().width)), 120)
   await page.locator('#time').evaluate((e) => e.style.setProperty('--mp-time-picker-min-width', '240px'))

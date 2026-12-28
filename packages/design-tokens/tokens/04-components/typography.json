@@ -3,7 +3,7 @@
     "typography": {
       "blockquote-background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}"
+        "$value": "{sys.color-surface-default}"
       },
       "blockquote-border-left-color": {
         "$type": "color",
@@ -31,7 +31,7 @@
       },
       "code-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
       "edit-border-width": {
         "$type": "dimension",
@@ -45,7 +45,7 @@
         "$type": "dimension",
         "$value": "{sys.space-2}"
       },
-      "expand-margin-x": {
+      "expand-margin-horizontal": {
         "$type": "dimension",
         "$value": "{sys.space-2}"
       },
@@ -99,11 +99,11 @@
       },
       "icon-copy-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}"
+        "$value": "{sys.color-fill-subtle}"
       },
       "icon-copy-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
       "icon-copy-color-copied": {
         "$type": "color",
@@ -111,7 +111,7 @@
       },
       "icon-copy-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
       "icon-edit-background-color": {
         "$type": "color",
@@ -119,15 +119,15 @@
       },
       "icon-edit-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}"
+        "$value": "{sys.color-fill-subtle}"
       },
       "icon-edit-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
       "icon-edit-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
       "list-item-margin-left": {
         "$type": "dimension",
@@ -159,11 +159,11 @@
       },
       "text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "text-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-text-4}"
+        "$value": "{sys.color-content-decorative}"
       },
       "text-color-error": {
         "$type": "color",
@@ -179,7 +179,7 @@
       },
       "text-color-secondary": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
       "text-color-success": {
         "$type": "color",

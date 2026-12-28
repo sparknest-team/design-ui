@@ -3,11 +3,11 @@
     "table": {
       "body-background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}"
+        "$value": "{sys.color-surface-default}"
       },
       "body-cell-background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}"
+        "$value": "{sys.color-surface-default}"
       },
       "body-cell-text-color": {
         "$type": "color",
@@ -17,9 +17,9 @@
         "$type": "dimension",
         "$value": "40px"
       },
-      "body-row-active-background-color": {
+      "body-row-background-color-active": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "body-row-active-dark-background-color": {
         "$type": "color",
@@ -31,17 +31,17 @@
           }
         }
       },
-      "body-row-hover-background-color": {
+      "body-row-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "body-sorted-cell-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "body-stripe-row-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "border-color": {
         "$type": "color",
@@ -49,7 +49,7 @@
       },
       "border-radius": {
         "$type": "dimension",
-        "$value": "{sys.surface-card-radius}"
+        "$value": "{sys.surface-card-border-radius}"
       },
       "border-style": {
         "$type": "other",
@@ -77,7 +77,7 @@
       },
       "column-insert-empty-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "column-insert-group-margin-top": {
         "$type": "dimension",
@@ -97,7 +97,7 @@
       },
       "column-insert-group-title-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "column-insert-item-min-height": {
         "$type": "dimension",
@@ -145,11 +145,11 @@
       },
       "expand-content-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
-      "expand-content-hover-background-color": {
+      "expand-content-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "expand-icon-background-color": {
         "$type": "color",
@@ -181,9 +181,9 @@
       },
       "expand-icon-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
-      "expand-icon-hover-background-color": {
+      "expand-icon-background-color-hover": {
         "$type": "color",
         "$value": "var(--c-color-neutral-4)",
         "$extensions": {
@@ -193,13 +193,13 @@
           }
         }
       },
-      "expand-icon-hover-border-color": {
+      "expand-icon-border-color-hover": {
         "$type": "color",
         "$value": "transparent"
       },
-      "expand-icon-hover-color": {
+      "expand-icon-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "expand-loading-icon-color": {
         "$type": "color",
@@ -207,11 +207,11 @@
       },
       "extra-column-icon-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
-      "extra-column-icon-hover-color": {
+      "extra-column-icon-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "filters-bottom-gap": {
         "$type": "dimension",
@@ -261,9 +261,9 @@
         "$type": "dimension",
         "$value": "16px"
       },
-      "filters-icon-hover-background-color": {
+      "filters-icon-background-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-fill-4}"
+        "$value": "{sys.color-fill-strong}"
       },
       "filters-item-font-size": {
         "$type": "dimension",
@@ -322,7 +322,7 @@
       },
       "filters-popup-background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-5}",
+        "$value": "{sys.color-surface-overlay}",
         "$extensions": {
           "sparknest": {
             "platforms": [
@@ -436,11 +436,11 @@
       },
       "header-cell-action-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
-      "header-cell-action-hover-color": {
+      "header-cell-action-color-hover": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "header-cell-action-margin-left": {
         "$type": "dimension",
@@ -460,15 +460,15 @@
         "$type": "color",
         "$value": "{ref.gray-10}"
       },
-      "header-filters-icon-active-color": {
+      "header-filters-icon-color-active": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },
       "header-filters-icon-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
-      "header-filters-icon-hover-background-color": {
+      "header-filters-icon-background-color-hover": {
         "$type": "color",
         "$value": "var(--c-color-neutral-4)",
         "$extensions": {
@@ -488,11 +488,11 @@
           }
         }
       },
-      "header-sorted-cell-hover-background-color": {
+      "header-sorted-cell-background-color-hover": {
         "$type": "color",
         "$value": "color-mix(in srgb, {ref.gray-4} 50%, transparent)"
       },
-      "header-sorter-icon-active-color": {
+      "header-sorter-icon-color-active": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },
@@ -564,7 +564,7 @@
       },
       "pagination-sticky-background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-1}"
+        "$value": "{sys.color-surface-page}"
       },
       "pagination-sticky-padding": {
         "$type": "dimension",

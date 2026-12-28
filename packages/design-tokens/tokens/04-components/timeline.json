@@ -13,7 +13,7 @@
       },
       "content-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "dot-background-color": {
         "$type": "color",
@@ -21,7 +21,7 @@
       },
       "dot-background-color-hollow": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}"
+        "$value": "{sys.color-surface-default}"
       },
       "dot-border-radius": {
         "$type": "dimension",
@@ -37,7 +37,7 @@
           }
         }
       },
-      "dot-size-width": {
+      "dot-width": {
         "$type": "dimension",
         "$value": "{sys.space-3}",
         "$extensions": {
@@ -47,7 +47,7 @@
           }
         }
       },
-      "font-content-size": {
+      "content-font-size": {
         "$type": "dimension",
         "$value": "{sys.font-size-md}",
         "$extensions": {
@@ -57,7 +57,7 @@
           }
         }
       },
-      "font-label-size": {
+      "label-font-size": {
         "$type": "dimension",
         "$value": "{sys.font-size-xs}",
         "$extensions": {
@@ -143,7 +143,7 @@
       },
       "label-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "line-background-color": {
         "$type": "color",

@@ -3,87 +3,233 @@
     "$description": "Layer 2: Cross-platform System semantic roles & parameterized 8-Status x 5-Variant visual recipe.",
     "font-family": {
       "$type": "fontFamily",
-      "$value": "initial"
+      "$value": "initial",
+      "$description": "Global root font family override; defaults to initial so host page typography is inherited unless customized."
     },
     "color-surface-tooltip": {
       "$type": "color",
-      "$value": "#373739"
+      "$value": "#373739",
+      "$description": "High-contrast dark surface for tooltips in both light and dark modes (paired with content-on-dark)."
     },
     "color-scrim": {
       "$type": "color",
-      "$value": "rgba(0, 0, 0, 0.6)"
+      "$value": "rgba(0, 0, 0, 0.6)",
+      "$description": "Semi-transparent backdrop overlay behind modals, dialogs, and drawers."
     },
     "color-surface-page": {
       "$type": "color",
-      "$value": "{ref.color-bg-1}"
+      "$value": "#ffffff",
+      "$description": "Base application page canvas background (not for floating panels).",
+      "$extensions": {
+        "sparknest": {
+          "dark": "#17171a"
+        }
+      }
     },
     "color-surface-default": {
       "$type": "color",
-      "$value": "{ref.color-bg-2}"
+      "$value": "#ffffff",
+      "$description": "Default container surface for cards, tables, navigation bars, and standard content areas.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "#232324"
+        }
+      }
     },
     "color-surface-raised": {
       "$type": "color",
-      "$value": "{ref.color-bg-3}"
+      "$value": "#ffffff",
+      "$description": "Elevated surface above default containers, such as dialogs, drawers, and secondary panels.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "#2a2a2b"
+        }
+      }
+    },
+    "color-surface-elevated": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Higher-elevation surface tier above raised containers for nested panels and dark-mode depth.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "#313132"
+        }
+      }
     },
     "color-surface-overlay": {
       "$type": "color",
-      "$value": "{ref.color-bg-5}"
+      "$value": "#ffffff",
+      "$description": "Floating overlay surface for dropdown menus, popovers, and select popups (not modal scrim).",
+      "$extensions": {
+        "sparknest": {
+          "dark": "#373739"
+        }
+      }
     },
     "color-surface-muted": {
       "$type": "color",
-      "$value": "{ref.color-fill-1}"
+      "$value": "{ref.gray-1}",
+      "$description": "Subtle muted surface for filled inputs, table headers, and low-emphasis sections.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.04)"
+        }
+      }
+    },
+    "color-surface-disabled": {
+      "$type": "color",
+      "$value": "{ref.gray-3}",
+      "$description": "Background surface for disabled controls and non-interactive regions.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.08)"
+        }
+      }
+    },
+    "color-fill-subtle": {
+      "$type": "color",
+      "$value": "{ref.gray-2}",
+      "$description": "Subtle neutral fill for light hover states, secondary chips, and soft dividers.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.08)"
+        }
+      }
+    },
+    "color-fill-default": {
+      "$type": "color",
+      "$value": "{ref.gray-3}",
+      "$description": "Standard neutral fill for tracks, skeleton blocks, and default interactive fills.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.12)"
+        }
+      }
+    },
+    "color-fill-strong": {
+      "$type": "color",
+      "$value": "{ref.gray-4}",
+      "$description": "Strong neutral fill for high-emphasis neutral badges, avatar placeholders, and active tracks.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.16)"
+        }
+      }
     },
     "color-content-primary": {
       "$type": "color",
-      "$value": "{ref.color-text-1}"
+      "$value": "{ref.gray-10}",
+      "$description": "Primary text and icon foreground for headings, body copy, and key controls.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.9)"
+        }
+      }
     },
     "color-content-secondary": {
       "$type": "color",
-      "$value": "{ref.color-text-2}"
+      "$value": "{ref.gray-8}",
+      "$description": "Secondary text and icon foreground for labels, subtitles, and supporting descriptions.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.7)"
+        }
+      }
     },
     "color-content-tertiary": {
       "$type": "color",
-      "$value": "{ref.color-text-3}"
+      "$value": "{ref.gray-6}",
+      "$description": "Tertiary foreground for placeholders, timestamps, and low-emphasis captions.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.5)"
+        }
+      }
     },
     "color-content-decorative": {
       "$type": "color",
-      "$value": "{ref.color-text-4}"
+      "$value": "{ref.gray-4}",
+      "$description": "Non-reading decorative foreground for empty-state illustrations and ornamental strokes.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.3)"
+        }
+      }
     },
     "color-content-disabled": {
       "$type": "color",
-      "$value": "{ref.color-text-disabled}"
+      "$value": "{ref.gray-5}",
+      "$description": "Disabled text and icon foreground for inactive controls.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.3)"
+        }
+      }
     },
     "color-content-on-dark": {
       "$type": "color",
-      "$value": "{ref.color-white}"
+      "$value": "{ref.color-white}",
+      "$description": "High-contrast light text and icon foreground on confirmed dark surfaces."
     },
     "color-content-on-bright": {
       "$type": "color",
-      "$value": "{ref.color-black}"
+      "$value": "{ref.color-black}",
+      "$description": "High-contrast dark text and icon foreground on confirmed bright surfaces (stays dark in dark mode)."
     },
     "color-border-subtle": {
       "$type": "color",
-      "$value": "{ref.color-border-1}"
+      "$value": "{ref.gray-2}",
+      "$description": "Subtle divider and hairline border for low-emphasis separation and popups.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.08)"
+        }
+      }
     },
     "color-border-default": {
       "$type": "color",
-      "$value": "{ref.color-border-2}"
+      "$value": "{ref.gray-3}",
+      "$description": "Default border color for form controls, cards, and standard dividers.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.12)"
+        }
+      }
+    },
+    "color-border-emphasis": {
+      "$type": "color",
+      "$value": "{ref.gray-4}",
+      "$description": "Emphasized border color for hovered controls and medium-contrast boundaries.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.2)"
+        }
+      }
     },
     "color-border-strong": {
       "$type": "color",
-      "$value": "{ref.color-border-4}"
+      "$value": "{ref.gray-6}",
+      "$description": "Strong border color for active, focused, or high-contrast outlines.",
+      "$extensions": {
+        "sparknest": {
+          "dark": "rgba(255, 255, 255, 0.3)"
+        }
+      }
     },
     "color-action-primary": {
       "$type": "color",
-      "$value": "{ref.color-primary}"
+      "$value": "{ref.primary-6}",
+      "$description": "Primary brand action color for solid CTA buttons and primary interactive fills."
     },
     "color-accent": {
       "$type": "color",
-      "$value": "{sys.color-action-primary}"
+      "$value": "{sys.color-action-primary}",
+      "$description": "Cross-component accent color for checked/selected states, sliders, focus rings, and active dates."
     },
     "color-status-default": {
       "$type": "color",
       "$value": "{ref.color-black}",
+      "$description": "Neutral default status solid fill color.",
       "$extensions": {
         "sparknest": {
           "dark": "{ref.gray-9}"
@@ -93,6 +239,7 @@
     "color-status-secondary": {
       "$type": "color",
       "$value": "{ref.gray-7}",
+      "$description": "Neutral secondary status solid fill color.",
       "$extensions": {
         "sparknest": {
           "dark": "{ref.gray-4}"
@@ -102,6 +249,7 @@
     "color-status-tertiary": {
       "$type": "color",
       "$value": "{ref.gray-6}",
+      "$description": "Neutral tertiary status solid fill color.",
       "$extensions": {
         "sparknest": {
           "dark": "{ref.gray-2}"
@@ -110,55 +258,68 @@
     },
     "color-status-info": {
       "$type": "color",
-      "$value": "{ref.color-info}"
+      "$value": "{ref.info-6}",
+      "$description": "Informational status solid fill and highlight color."
     },
     "color-status-success": {
       "$type": "color",
-      "$value": "{ref.color-success}"
+      "$value": "{ref.success-6}",
+      "$description": "Success status solid fill and highlight color."
     },
     "color-status-warning": {
       "$type": "color",
-      "$value": "{ref.color-warning}"
+      "$value": "{ref.warning-6}",
+      "$description": "Warning status solid fill and highlight color."
     },
     "color-status-danger": {
       "$type": "color",
-      "$value": "{ref.color-danger}"
+      "$value": "{ref.danger-6}",
+      "$description": "Danger/error status solid fill and highlight color."
     },
     "color-content-brand": {
       "$type": "color",
-      "$value": "{sys.color-action-primary}"
+      "$value": "{sys.color-action-primary}",
+      "$description": "Brand-tinted text, icons, and matching strokes on regular surfaces."
     },
     "color-content-accent": {
       "$type": "color",
-      "$value": "{sys.color-accent}"
+      "$value": "{sys.color-accent}",
+      "$description": "Accent-tinted text, active items, and interactive highlights on regular surfaces."
     },
     "color-content-info": {
       "$type": "color",
-      "$value": "{sys.color-status-info}"
+      "$value": "{sys.color-status-info}",
+      "$description": "Informational status text, icons, and matching strokes on regular surfaces."
     },
     "color-content-success": {
       "$type": "color",
-      "$value": "{sys.color-status-success}"
+      "$value": "{sys.color-status-success}",
+      "$description": "Success status text, icons, and matching strokes on regular surfaces."
     },
     "color-content-warning": {
       "$type": "color",
-      "$value": "{sys.color-status-warning}"
+      "$value": "{sys.color-status-warning}",
+      "$description": "Warning status text, icons, and matching strokes on regular surfaces."
     },
     "color-content-danger": {
       "$type": "color",
-      "$value": "{sys.color-status-danger}"
+      "$value": "{sys.color-status-danger}",
+      "$description": "Danger/error status text, icons, and matching strokes on regular surfaces."
     },
     "color-content-on-action": {
       "$type": "color",
-      "$value": "{sys.color-content-on-dark}"
+      "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid action-primary fills."
     },
     "color-content-on-accent": {
       "$type": "color",
-      "$value": "{sys.color-content-on-dark}"
+      "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid accent fills."
     },
     "color-content-on-default": {
       "$type": "color",
       "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid status-default fills.",
       "$extensions": {
         "sparknest": {
           "dark": "{sys.color-content-on-bright}"
@@ -167,11 +328,13 @@
     },
     "color-content-on-secondary": {
       "$type": "color",
-      "$value": "{sys.color-content-on-dark}"
+      "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid status-secondary fills."
     },
     "color-content-on-tertiary": {
       "$type": "color",
       "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid status-tertiary fills.",
       "$extensions": {
         "sparknest": {
           "dark": "{sys.color-content-primary}"
@@ -180,27 +343,33 @@
     },
     "color-content-on-info": {
       "$type": "color",
-      "$value": "{sys.color-content-on-dark}"
+      "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid status-info fills."
     },
     "color-content-on-success": {
       "$type": "color",
-      "$value": "{sys.color-content-on-dark}"
+      "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid status-success fills."
     },
     "color-content-on-warning": {
       "$type": "color",
-      "$value": "{sys.color-content-on-dark}"
+      "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid status-warning fills."
     },
     "color-content-on-danger": {
       "$type": "color",
-      "$value": "{sys.color-content-on-dark}"
+      "$value": "{sys.color-content-on-dark}",
+      "$description": "Auto-contrast text and icon foreground on solid status-danger fills."
     },
     "color-state-hover": {
       "$type": "color",
-      "$value": "{ref.color-fill-2}"
+      "$value": "{sys.color-fill-subtle}",
+      "$description": "Neutral hover background feedback for list items, menu options, and subtle controls."
     },
     "color-state-selected": {
       "$type": "color",
       "$value": "color-mix(in srgb, {sys.color-accent} 12%, {sys.color-surface-default})",
+      "$description": "Selected item highlight background tinted with the accent color.",
       "$extensions": {
         "sparknest": {
           "dark": "color-mix(in srgb, {sys.color-accent} 20%, {sys.color-surface-default})"
@@ -210,6 +379,7 @@
     "recipe-tonal-mix": {
       "$type": "dimension",
       "$value": "12%",
+      "$description": "Color-mix percentage for tonal variant status fills.",
       "$extensions": {
         "sparknest": {
           "dark": "18%"
@@ -219,6 +389,7 @@
     "recipe-tonal-neutral-default": {
       "$type": "dimension",
       "$value": "8%",
+      "$description": "Color-mix percentage for tonal default neutral fills.",
       "$extensions": {
         "sparknest": {
           "dark": "12%"
@@ -228,6 +399,7 @@
     "recipe-tonal-neutral-secondary": {
       "$type": "dimension",
       "$value": "7%",
+      "$description": "Color-mix percentage for tonal secondary neutral fills.",
       "$extensions": {
         "sparknest": {
           "dark": "8%"
@@ -237,15 +409,17 @@
     "recipe-tonal-neutral-tertiary": {
       "$type": "dimension",
       "$value": "5%",
+      "$description": "Color-mix percentage for tonal tertiary neutral fills.",
       "$extensions": {
         "sparknest": {
           "dark": "4%"
         }
       }
     },
-    "recipe-standard-bg-mix": {
+    "recipe-standard-background-mix": {
       "$type": "dimension",
       "$value": "8%",
+      "$description": "Color-mix percentage for standard variant soft background fills.",
       "$extensions": {
         "sparknest": {
           "dark": "14%"
@@ -255,6 +429,7 @@
     "recipe-standard-border-mix": {
       "$type": "dimension",
       "$value": "30%",
+      "$description": "Color-mix percentage for standard variant tinted borders.",
       "$extensions": {
         "sparknest": {
           "dark": "38%"
@@ -263,163 +438,203 @@
     },
     "state-opacity-hover": {
       "$type": "number",
-      "$value": "0.08"
+      "$value": "0.08",
+      "$description": "Opacity delta applied to hover state overlays."
     },
     "state-opacity-active": {
       "$type": "number",
-      "$value": "0.12"
+      "$value": "0.12",
+      "$description": "Opacity delta applied to active/pressed state overlays."
     },
     "state-plain-opacity-hover": {
       "$type": "number",
-      "$value": "0.5"
+      "$value": "0.5",
+      "$description": "Opacity multiplier for plain/text variant hover feedback."
     },
     "state-plain-opacity-active": {
       "$type": "number",
-      "$value": "1"
+      "$value": "1",
+      "$description": "Opacity multiplier for plain/text variant active feedback."
     },
     "space-1": {
       "$type": "dimension",
-      "$value": "2px"
+      "$value": "2px",
+      "$description": "Spacing scale step 1 (2px) for micro gaps and hairline offsets."
     },
     "space-2": {
       "$type": "dimension",
-      "$value": "4px"
+      "$value": "4px",
+      "$description": "Spacing scale step 2 (4px) for tight inline icon and badge gaps."
     },
     "space-3": {
       "$type": "dimension",
-      "$value": "6px"
+      "$value": "6px",
+      "$description": "Spacing scale step 3 (6px) for compact control padding and small gaps."
     },
     "space-4": {
       "$type": "dimension",
-      "$value": "8px"
+      "$value": "8px",
+      "$description": "Spacing scale step 4 (8px) for standard element spacing."
     },
     "space-5": {
       "$type": "dimension",
-      "$value": "12px"
+      "$value": "12px",
+      "$description": "Spacing scale step 5 (12px) for medium control padding and group spacing."
     },
     "space-6": {
       "$type": "dimension",
-      "$value": "16px"
+      "$value": "16px",
+      "$description": "Spacing scale step 6 (16px) for card padding and section gutters."
     },
     "space-7": {
       "$type": "dimension",
-      "$value": "20px"
+      "$value": "20px",
+      "$description": "Spacing scale step 7 (20px) for generous container padding."
     },
     "space-8": {
       "$type": "dimension",
-      "$value": "24px"
+      "$value": "24px",
+      "$description": "Spacing scale step 8 (24px) for modal padding and major layout sections."
     },
     "radius-sm": {
       "$type": "dimension",
-      "$value": "2px"
+      "$value": "2px",
+      "$description": "Small border radius (2px) for compact tags, checkboxes, and list options."
     },
     "radius-md": {
       "$type": "dimension",
-      "$value": "4px"
+      "$value": "4px",
+      "$description": "Medium border radius (4px) for standard inputs, buttons, cards, and popups."
     },
     "radius-lg": {
       "$type": "dimension",
-      "$value": "8px"
+      "$value": "8px",
+      "$description": "Large border radius (8px) for dialogs, sheets, and prominent containers."
     },
     "radius-pill": {
       "$type": "dimension",
-      "$value": "999px"
+      "$value": "999px",
+      "$description": "Full pill border radius (999px) for rounded buttons, badges, and switches."
     },
     "border-width": {
       "$type": "dimension",
-      "$value": "1px"
+      "$value": "1px",
+      "$description": "Base border width (1px) shared across controls and containers."
     },
     "shadow-sm": {
       "$type": "shadow",
-      "$value": "0 2px 1px -1px rgba(0, 0, 0, 0.14), 0 1px 1px 0 rgba(0, 0, 0, 0.10), 0 1px 3px 0 rgba(0, 0, 0, 0.08)"
+      "$value": "0 2px 1px -1px rgba(0, 0, 0, 0.14), 0 1px 1px 0 rgba(0, 0, 0, 0.10), 0 1px 3px 0 rgba(0, 0, 0, 0.08)",
+      "$description": "Small elevation shadow for subtle raised elements."
     },
     "shadow-md": {
       "$type": "shadow",
-      "$value": "0 4px 12px -2px rgba(0, 0, 0, 0.10), 0 2px 6px -2px rgba(0, 0, 0, 0.06)"
+      "$value": "0 4px 12px -2px rgba(0, 0, 0, 0.10), 0 2px 6px -2px rgba(0, 0, 0, 0.06)",
+      "$description": "Medium elevation shadow for dropdowns, popovers, and floating panels."
     },
     "shadow-lg": {
       "$type": "shadow",
-      "$value": "0 12px 28px -4px rgba(0, 0, 0, 0.14), 0 4px 12px -4px rgba(0, 0, 0, 0.08)"
+      "$value": "0 12px 28px -4px rgba(0, 0, 0, 0.14), 0 4px 12px -4px rgba(0, 0, 0, 0.08)",
+      "$description": "Large elevation shadow for dialogs, drawers, and high-elevation overlays."
     },
     "backdrop-filter-popup": {
       "$type": "other",
-      "$value": "none"
+      "$value": "none",
+      "$description": "Optional backdrop-filter (e.g., blur) applied to floating popup panels."
     },
     "focus-ring-width": {
       "$type": "dimension",
-      "$value": "2px"
+      "$value": "2px",
+      "$description": "Keyboard :focus-visible outline ring width."
     },
     "focus-ring-offset": {
       "$type": "dimension",
-      "$value": "2px"
+      "$value": "2px",
+      "$description": "Offset gap between a focused control and its :focus-visible ring."
     },
     "focus-ring-color": {
       "$type": "color",
-      "$value": "color-mix(in srgb, {sys.color-accent} 45%, transparent)"
+      "$value": "color-mix(in srgb, {sys.color-accent} 45%, transparent)",
+      "$description": "Keyboard :focus-visible ring color derived from the system accent."
     },
     "font-size-xs": {
       "$type": "dimension",
-      "$value": "12px"
+      "$value": "12px",
+      "$description": "Extra-small font size (12px) for captions, badges, and helper text."
     },
     "font-size-sm": {
       "$type": "dimension",
-      "$value": "13px"
+      "$value": "13px",
+      "$description": "Small font size (13px) for compact controls and secondary labels."
     },
     "font-size-md": {
       "$type": "dimension",
-      "$value": "14px"
+      "$value": "14px",
+      "$description": "Medium base font size (14px) for body copy and default controls."
     },
     "font-size-lg": {
       "$type": "dimension",
-      "$value": "16px"
+      "$value": "16px",
+      "$description": "Large font size (16px) for subheadings and prominent controls."
     },
     "font-size-xl": {
       "$type": "dimension",
-      "$value": "18px"
+      "$value": "18px",
+      "$description": "Extra-large font size (18px) for titles and dialog headers."
     },
     "font-weight-regular": {
       "$type": "fontWeight",
-      "$value": "400"
+      "$value": "400",
+      "$description": "Regular font weight (400) for standard body text."
     },
     "font-weight-medium": {
       "$type": "fontWeight",
-      "$value": "500"
+      "$value": "500",
+      "$description": "Medium font weight (500) for emphasized labels and active items."
     },
     "font-weight-semibold": {
       "$type": "fontWeight",
-      "$value": "600"
+      "$value": "600",
+      "$description": "Semibold font weight (600) for headings, titles, and strong emphasis."
     },
     "motion-duration-fast": {
       "$type": "duration",
-      "$value": "120ms"
+      "$value": "120ms",
+      "$description": "Fast transition duration (120ms) for micro-interactions like hover and press."
     },
     "motion-duration-standard": {
       "$type": "duration",
-      "$value": "180ms"
+      "$value": "180ms",
+      "$description": "Standard transition duration (180ms) for state changes and surface transitions."
     },
     "motion-duration-slow": {
       "$type": "duration",
-      "$value": "240ms"
+      "$value": "240ms",
+      "$description": "Slow transition duration (240ms) for larger panel enter/leave animations."
     },
     "motion-easing-standard": {
       "$type": "cubicBezier",
-      "$value": "cubic-bezier(0.4, 0, 0.2, 1)"
+      "$value": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "$description": "Standard cubic-bezier easing curve for smooth UI transitions."
     },
     "layer-behind": {
       "$type": "number",
-      "$value": "-1"
+      "$value": "-1",
+      "$description": "Z-index layer (-1) for elements placed behind normal content."
     },
     "layer-base": {
       "$type": "number",
-      "$value": "0"
+      "$value": "0",
+      "$description": "Base z-index layer (0) for normal document flow."
     },
     "layer-raised": {
       "$type": "number",
-      "$value": "1"
+      "$value": "1",
+      "$description": "Raised z-index layer (1) for locally elevated elements like sticky headers or active borders."
     },
     "layer-popup": {
       "$type": "number",
       "$value": "{ref.z-index-popup}",
+      "$description": "Z-index layer for floating popups, dropdowns, and popovers.",
       "$extensions": {
         "sparknest": {
           "cedar": "{ref.z-index-popup}",
@@ -430,6 +645,7 @@
     "layer-modal": {
       "$type": "number",
       "$value": "{ref.z-index-modal}",
+      "$description": "Z-index layer for modal dialogs, drawers, and blocking overlays.",
       "$extensions": {
         "sparknest": {
           "cedar": "{ref.z-index-modal}",
@@ -440,6 +656,7 @@
     "control-height-xs": {
       "$type": "dimension",
       "$value": "28px",
+      "$description": "Extra-small control height (Cedar 28px / Maple 44px).",
       "$extensions": {
         "sparknest": {
           "cedar": "28px",
@@ -450,6 +667,7 @@
     "control-height-sm": {
       "$type": "dimension",
       "$value": "32px",
+      "$description": "Small control height (Cedar 32px / Maple 48px).",
       "$extensions": {
         "sparknest": {
           "cedar": "32px",
@@ -460,6 +678,7 @@
     "control-height-md": {
       "$type": "dimension",
       "$value": "36px",
+      "$description": "Medium default control height (Cedar 36px / Maple 52px).",
       "$extensions": {
         "sparknest": {
           "cedar": "36px",
@@ -470,6 +689,7 @@
     "control-height-lg": {
       "$type": "dimension",
       "$value": "40px",
+      "$description": "Large control height (Cedar 40px / Maple 56px).",
       "$extensions": {
         "sparknest": {
           "cedar": "40px",
@@ -480,6 +700,7 @@
     "control-height-xl": {
       "$type": "dimension",
       "$value": "44px",
+      "$description": "Extra-large control height (Cedar 44px / Maple 60px).",
       "$extensions": {
         "sparknest": {
           "cedar": "44px",
@@ -489,7 +710,8 @@
     },
     "control-touch-target": {
       "$type": "dimension",
-      "$value": "44px"
+      "$value": "44px",
+      "$description": "Minimum accessible touch target size (44px)."
     }
   }
 }

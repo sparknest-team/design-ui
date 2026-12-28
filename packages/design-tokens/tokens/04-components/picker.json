@@ -3,13 +3,13 @@
     "picker": {
       "background-color": {
         "$type": "color",
-        "$value": "var(--mp-color-body)"
+        "$value": "{sys.color-surface-page}"
       },
       "mask-background-image": {
         "$type": "color",
         "$value": "linear-gradient( 180deg, color-mix(in srgb, {comp.picker.background-color} 90%, transparent), color-mix(in srgb, {comp.picker.background-color} 40%, transparent) ), linear-gradient( 0deg, color-mix(in srgb, {comp.picker.background-color} 90%, transparent), color-mix(in srgb, {comp.picker.background-color} 40%, transparent) )"
       },
-      "option-active-text-color": {
+      "option-text-color-active": {
         "$type": "color",
         "$value": "{comp.picker.option-text-color}"
       },
@@ -29,9 +29,9 @@
         "$type": "number",
         "$value": "0.5"
       },
-      "option-disabled-text-color": {
+      "option-text-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-text-disabled}"
+        "$value": "{sys.color-content-disabled}"
       },
       "option-font-size": {
         "$type": "dimension",
@@ -43,11 +43,11 @@
       },
       "option-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "picked-border": {
         "$type": "color",
-        "$value": "1px solid {ref.color-border-2}"
+        "$value": "1px solid {sys.color-border-default}"
       },
       "scroll-easing": {
         "$type": "cubicBezier",
@@ -59,7 +59,7 @@
       },
       "title-text-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "toolbar-height": {
         "$type": "dimension",

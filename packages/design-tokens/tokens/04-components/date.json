@@ -21,11 +21,11 @@
         "$type": "dimension",
         "$value": "320px"
       },
-      "date-calendar-selected-background-color": {
+      "date-calendar-background-color-selected": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },
-      "date-calendar-selected-color": {
+      "date-calendar-color-selected": {
         "$type": "color",
         "$value": "var(--mp-button-solid-text-color)"
       },
@@ -99,7 +99,7 @@
       },
       "date-picker-panel-border": {
         "$type": "color",
-        "$value": "{ref.color-border-2}"
+        "$value": "{sys.color-border-default}"
       },
       "date-picker-panel-date-width": {
         "$type": "dimension",
@@ -129,13 +129,13 @@
         "$type": "color",
         "$value": "{sys.color-state-selected}"
       },
-      "date-picker-range-disabled-background-color": {
+      "date-picker-range-background-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "date-picker-range-preview-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}"
+        "$value": "{sys.color-fill-subtle}"
       },
       "date-picker-range-preview-outline": {
         "$type": "other",
@@ -147,7 +147,7 @@
       },
       "date-picker-title-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "date-picker-title-date-font-size": {
         "$type": "dimension",
@@ -175,7 +175,7 @@
       },
       "date-picker-title-hint-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "date-picker-title-hint-font-size": {
         "$type": "dimension",

@@ -3,7 +3,7 @@
     "descriptions": {
       "border-background-color-label": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "border-color": {
         "$type": "color",
@@ -51,7 +51,7 @@
       },
       "border-radius": {
         "$type": "dimension",
-        "$value": "{sys.surface-card-radius}"
+        "$value": "{sys.surface-card-border-radius}"
       },
       "border-style": {
         "$type": "other",
@@ -155,15 +155,15 @@
       },
       "text-color-label": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "text-color-value": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "title-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "box-shadow": {
         "$type": "shadow",

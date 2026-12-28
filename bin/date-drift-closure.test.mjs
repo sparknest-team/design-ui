@@ -92,7 +92,7 @@ for (const [repo, entry, consumers] of [
       [
         '.mp-date-picker .mp-year-picker li.mp-year-picker__range--disabled::before',
         'background',
-        '--mp-date-picker-range-disabled-background-color',
+        '--mp-date-picker-range-background-color-disabled',
       ],
     ],
   ],

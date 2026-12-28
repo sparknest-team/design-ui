@@ -1,57 +1,70 @@
 {
   "sys": {
     "$description": "Layer 3: Shared Anatomical Archetype Roles (Control / Popup / Option / Surface-Card).",
-    "control-radius": {
+    "control-border-radius": {
       "$type": "dimension",
-      "$value": "{sys.radius-md}"
+      "$value": "{sys.radius-md}",
+      "$description": "Shared border radius for form controls, inputs, triggers, and selected tags."
     },
     "control-border-width": {
       "$type": "dimension",
-      "$value": "{sys.border-width}"
+      "$value": "{sys.border-width}",
+      "$description": "Shared border width for form controls and triggers."
     },
-    "popup-radius": {
+    "popup-border-radius": {
       "$type": "dimension",
-      "$value": "{sys.radius-md}"
+      "$value": "{sys.radius-md}",
+      "$description": "Shared border radius for dropdown popups, popovers, and floating panels."
     },
     "popup-border-color": {
       "$type": "color",
-      "$value": "{sys.color-border-subtle}"
+      "$value": "{sys.color-border-subtle}",
+      "$description": "Shared border color for floating popups and shared edit panels."
     },
     "popup-border-width": {
       "$type": "dimension",
-      "$value": "{sys.border-width}"
+      "$value": "{sys.border-width}",
+      "$description": "Shared border width for floating popups."
     },
     "popup-shadow": {
       "$type": "shadow",
-      "$value": "{sys.shadow-md}"
+      "$value": "{sys.shadow-md}",
+      "$description": "Shared elevation shadow for dropdowns, popovers, and floating panels."
     },
-    "option-radius": {
+    "option-border-radius": {
       "$type": "dimension",
-      "$value": "{sys.radius-sm}"
+      "$value": "{sys.radius-sm}",
+      "$description": "Shared border radius for menu items, select options, and calendar cells."
     },
-    "option-background-hover": {
+    "option-background-color-hover": {
       "$type": "color",
-      "$value": "{sys.color-state-hover}"
+      "$value": "{sys.color-state-hover}",
+      "$description": "Shared hover background color for list options and menu items."
     },
-    "option-background-selected": {
+    "option-background-color-selected": {
       "$type": "color",
-      "$value": "{sys.color-state-selected}"
+      "$value": "{sys.color-state-selected}",
+      "$description": "Shared selected background color for active list options and menu items."
     },
-    "surface-card-radius": {
+    "surface-card-border-radius": {
       "$type": "dimension",
-      "$value": "{sys.radius-md}"
+      "$value": "{sys.radius-md}",
+      "$description": "Shared border radius for card containers."
     },
     "surface-card-border-color": {
       "$type": "color",
-      "$value": "{sys.color-border-default}"
+      "$value": "{sys.color-border-default}",
+      "$description": "Shared border color for card containers."
     },
     "surface-card-border-width": {
       "$type": "dimension",
-      "$value": "{sys.border-width}"
+      "$value": "{sys.border-width}",
+      "$description": "Shared border width for card containers."
     },
     "surface-card-shadow": {
       "$type": "shadow",
-      "$value": "none"
+      "$value": "none",
+      "$description": "Shared elevation shadow for card containers."
     }
   }
 }

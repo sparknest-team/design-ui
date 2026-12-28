@@ -104,14 +104,14 @@ test('Switch foreground exception checks the exact reviewed declaration', () => 
 
 test('Switch token defaults must equal the registered platform values', () => {
   const expected = 'var(--mp-sys-color-content-on-bright)'
-  const source = `:root { --mp-switch-checked-text-color: ${expected}; --mp-internal-switch-error-text-color: ${expected}; }`
+  const source = `:root { --mp-switch-text-color-checked: ${expected}; --mp-internal-switch-error-text-color: ${expected}; }`
   assert.match(normalizeSwitchTokenDefaults(source, 'mp', expected), /PLATFORM_CHECKED_TEXT/)
   assert.throws(() => normalizeSwitchTokenDefaults(source.replaceAll(expected, 'red'), 'mp', expected), /unreviewed/)
 })
 
 test('Switch foreground aliases retain strict matching after the reviewed contrast repair', () => {
   const expected = 'var(--mp-switch-text-color)'
-  const source = `:root { --mp-switch-checked-text-color: ${expected}; --mp-internal-switch-error-text-color: ${expected}; }`
+  const source = `:root { --mp-switch-text-color-checked: ${expected}; --mp-internal-switch-error-text-color: ${expected}; }`
   assert.match(normalizeSwitchTokenDefaults(source, 'mp', expected), /PLATFORM_CHECKED_TEXT/)
   assert.throws(
     () =>

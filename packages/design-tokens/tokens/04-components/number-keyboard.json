@@ -3,7 +3,7 @@
     "number-keyboard": {
       "background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-1}"
+        "$value": "{sys.color-surface-page}"
       },
       "close-color": {
         "$type": "color",
@@ -19,7 +19,7 @@
       },
       "header-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "header-font-size": {
         "$type": "dimension",
@@ -29,13 +29,13 @@
         "$type": "dimension",
         "$value": "34px"
       },
-      "key-active-color": {
+      "key-color-active": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "key-background-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-3}"
+        "$value": "{sys.color-fill-default}"
       },
       "key-border-color": {
         "$type": "color",
@@ -51,7 +51,7 @@
       },
       "key-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "key-font-size": {
         "$type": "dimension",

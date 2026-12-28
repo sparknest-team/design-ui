@@ -89,8 +89,8 @@ test('Maple Menu current row states, group geometry and overlay tokens reach act
   const row = '.mp-menu-option'
   for (const [selector, property, value] of [
     [row, 'color', 'var(--mp-menu-option-text-color)'],
-    [row + '--selected-color', 'background-color', 'var(--mp-menu-option-selected-background-color)'],
-    [row + '--selected-color', 'color', 'var(--mp-menu-option-selected-text-color)'],
+    [row + '--selected-color', 'background-color', 'var(--mp-menu-option-background-color-selected)'],
+    [row + '--selected-color', 'color', 'var(--mp-menu-option-text-color-selected)'],
     [
       row + '--selected-color:not(' + row + '--disabled):hover',
       'background-color',

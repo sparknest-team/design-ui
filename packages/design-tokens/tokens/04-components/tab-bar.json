@@ -3,11 +3,11 @@
     "tab-bar": {
       "background-color": {
         "$type": "color",
-        "$value": "{ref.color-bg-2}"
+        "$value": "{sys.color-surface-default}"
       },
       "border-color": {
         "$type": "color",
-        "$value": "{ref.color-border-2}"
+        "$value": "{sys.color-border-default}"
       },
       "fab-border-radius": {
         "$type": "dimension",
@@ -21,15 +21,15 @@
         "$type": "dimension",
         "$value": "50px"
       },
-      "item-active-background-color": {
+      "item-background-color-active": {
         "$type": "color",
         "$value": "transparent"
       },
-      "item-active-color": {
+      "item-color-active": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },
-      "item-focus-color": {
+      "item-color-focus": {
         "$type": "color",
         "$value": "currentColor"
       },
@@ -55,17 +55,17 @@
       },
       "item-inactive-color": {
         "$type": "color",
-        "$value": "{ref.color-text-2}"
+        "$value": "{sys.color-content-secondary}"
       },
       "item-line-height": {
         "$type": "number",
         "$value": "1"
       },
-      "item-variant-active-background-color": {
+      "item-variant-background-color-active": {
         "$type": "color",
         "$value": "color-mix( in srgb, {sys.color-action-primary} 14%, {comp.tab-bar.background-color} )"
       },
-      "item-variant-active-color": {
+      "item-variant-color-active": {
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },

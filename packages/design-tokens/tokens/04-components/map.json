@@ -3,7 +3,7 @@
     "map": {
       "locate-me-background-color": {
         "$type": "color",
-        "$value": "var(--c-color-bg-white)"
+        "$value": "{sys.color-surface-default}"
       },
       "locate-me-bottom": {
         "$type": "dimension",
@@ -31,7 +31,7 @@
       },
       "poi-address-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "poi-address-font-size": {
         "$type": "dimension",
@@ -107,11 +107,11 @@
       },
       "search-item-address-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "search-item-name-color": {
         "$type": "color",
-        "$value": "{ref.color-text-1}"
+        "$value": "{sys.color-content-primary}"
       },
       "search-item-padding-horizontal": {
         "$type": "dimension",
@@ -121,9 +121,9 @@
         "$type": "dimension",
         "$value": "{sys.space-4}"
       },
-      "search-item-selected-background-color": {
+      "search-item-background-color-selected": {
         "$type": "color",
-        "$value": "{ref.color-fill-1}"
+        "$value": "{sys.color-surface-muted}"
       },
       "search-margin": {
         "$type": "dimension",
@@ -135,7 +135,7 @@
       },
       "tips-color": {
         "$type": "color",
-        "$value": "{ref.color-text-3}"
+        "$value": "{sys.color-content-tertiary}"
       },
       "tips-padding-vertical": {
         "$type": "dimension",

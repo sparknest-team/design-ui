@@ -3,7 +3,7 @@
     "button": {
       "border-radius": {
         "$type": "dimension",
-        "$value": "{sys.control-radius}"
+        "$value": "{sys.control-border-radius}"
       },
       "content-gap": {
         "$type": "dimension",
@@ -13,7 +13,7 @@
         "$type": "color",
         "$value": "{sys.color-status-danger}"
       },
-      "danger-disabled-color": {
+      "danger-color-disabled": {
         "$type": "color",
         "$value": "color-mix(in srgb, {comp.button.danger-color} 42%, {sys.color-surface-default})"
       },
@@ -53,9 +53,9 @@
         "$type": "color",
         "$value": "color-mix(in srgb, {comp.button.default-foreground-color} {sys.recipe-tonal-neutral-default}, transparent)"
       },
-      "disabled-color": {
+      "color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-fill-2}"
+        "$value": "{sys.color-fill-subtle}"
       },
       "disabled-solid-text-color": {
         "$type": "color",
@@ -66,11 +66,11 @@
           }
         }
       },
-      "disabled-text-color": {
+      "text-color-disabled": {
         "$type": "color",
         "$value": "{sys.color-content-disabled}"
       },
-      "focus-color": {
+      "color-focus": {
         "$type": "color",
         "$value": "{sys.color-accent}"
       },
@@ -90,7 +90,7 @@
         "$type": "color",
         "$value": "{sys.color-status-info}"
       },
-      "info-disabled-color": {
+      "info-color-disabled": {
         "$type": "color",
         "$value": "color-mix(in srgb, {comp.button.info-color} 42%, {sys.color-surface-default})"
       },
@@ -148,7 +148,7 @@
         "$type": "color",
         "$value": "{sys.color-action-primary}"
       },
-      "primary-disabled-color": {
+      "primary-color-disabled": {
         "$type": "color",
         "$value": "color-mix(in srgb, {comp.button.primary-color} 42%, {sys.color-surface-default})"
       },
@@ -226,7 +226,7 @@
         "$type": "color",
         "$value": "{sys.color-status-success}"
       },
-      "success-disabled-color": {
+      "success-color-disabled": {
         "$type": "color",
         "$value": "color-mix(in srgb, {comp.button.success-color} 42%, {sys.color-surface-default})"
       },
@@ -275,7 +275,7 @@
         "$type": "color",
         "$value": "{sys.color-status-warning}"
       },
-      "warning-disabled-color": {
+      "warning-color-disabled": {
         "$type": "color",
         "$value": "color-mix(in srgb, {comp.button.warning-color} 42%, {sys.color-surface-default})"
       },

@@ -5,7 +5,7 @@
         "$type": "color",
         "$value": "{sys.color-content-primary}"
       },
-      "disabled-text-color": {
+      "text-color-disabled": {
         "$type": "color",
         "$value": "{sys.color-content-disabled}"
       },
@@ -77,23 +77,23 @@
         "$type": "color",
         "$value": "{sys.color-surface-default}"
       },
-      "tag-disabled-background-color": {
+      "tag-background-color-disabled": {
         "$type": "color",
         "$value": "{sys.color-state-hover}"
       },
-      "tag-focus-background-color": {
+      "tag-background-color-focus": {
         "$type": "color",
         "$value": "{sys.color-state-hover}"
       },
       "tag-border-color": {
         "$type": "color",
-        "$value": "{ref.color-fill-3}"
+        "$value": "{sys.color-fill-default}"
       },
-      "tag-disabled-border-color": {
+      "tag-border-color-disabled": {
         "$type": "color",
-        "$value": "{ref.color-fill-3}"
+        "$value": "{sys.color-fill-default}"
       },
-      "tag-focus-border-color": {
+      "tag-border-color-focus": {
         "$type": "color",
         "$value": "{sys.color-state-hover}"
       },
@@ -105,7 +105,7 @@
         "$type": "dimension",
         "$value": "4px"
       },
-      "tag-margin-y": {
+      "tag-margin-vertical": {
         "$type": "dimension",
         "$value": "2px"
       }

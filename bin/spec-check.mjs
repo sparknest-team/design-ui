@@ -123,14 +123,20 @@ for (const component of components) {
         }
         if (sourcePath.endsWith('token.less') || token.startsWith(`${config.tokenPrefix}internal-`)) {
           const rest = token.slice(config.tokenPrefix.length).replace(/^internal-/, '')
-          if (/(^|-)(bg|fg|bdr|br|rad|fz|fs|lh|fw|pad|mar|px|py)(-|$)/.test(rest)) {
+          if (/(^|-)(bg|fg|bdr|br|rad|fz|fs|lh|fw|pad|mar|px|py|btn|desc)(-|$)/.test(rest)) {
             add('error', 'token/no-abbreviation', sourcePath, `custom property ${token} uses forbidden abbreviation; use full CSS property words`)
           }
-          if (/(^|-)padding-(x|y)(-|$)/.test(rest)) {
-            add('error', 'token/padding-direction', sourcePath, `custom property ${token} must use padding-horizontal / padding-vertical`)
+          if (/(^|-)(padding|margin)-(x|y)(-|$)/.test(rest)) {
+            add('error', 'token/padding-direction', sourcePath, `custom property ${token} must use padding/margin-horizontal or vertical`)
           }
-          if (/(^|-)color-(bg|text|border|icon|fill|background|foreground)(-|$)/.test(rest)) {
+          if (/(^|-)color-(bg|text|border|icon|fill|background|foreground|title)(-|$)/.test(rest)) {
             add('error', 'token/property-suffix-order', sourcePath, `custom property ${token} must place property word as suffix`)
+          }
+          if (/(^|-)color-(?!picker-).*-(background-color|text-color|border-color)$/.test(rest)) {
+            add('error', 'token/no-redundant-color', sourcePath, `custom property ${token} must not repeat color prefix`)
+          }
+          if (/(^|-)(hover|active|focus|disabled|checked|selected|pressed)-(background-color|text-color|border-color|icon-color|color)$/.test(rest)) {
+            add('error', 'token/state-suffix-order', sourcePath, `custom property ${token} must place state word as suffix (e.g. background-color-hover)`)
           }
           if (/(^|-)background(?!-(?:color|image|size|position|repeat|clip|mix|opacity|gradient)\b)(?=-|$)/.test(rest)) {
             add('error', 'token/explicit-background-color', sourcePath, `custom property ${token} must use background-color instead of bare background`)
@@ -142,6 +148,10 @@ for (const component of components) {
             add('error', 'token/internal-register-full-name', sourcePath, `internal register ${token} must use border-color instead of bare border`)
           }
         }
+      }
+      const legacyVarRe = new RegExp(`${config.tokenPrefix}color-(?:bg|text|fill|border|body|disabled|primary|info|success|warning|danger)(?![a-z0-9-])`, 'g')
+      for (const m of source.matchAll(legacyVarRe)) {
+        add('error', 'token/no-legacy-color-alias', sourcePath, `legacy variable ${m[0]} is removed; use ${config.tokenPrefix}sys-color-*`)
       }
       const wrongBem = new RegExp(`&--${config.classPrefix}-[a-z]`)
       if (wrongBem.test(source)) {
