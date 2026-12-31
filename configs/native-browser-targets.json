@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-30T05:10:00.000000+00:00",
+  "checkedAt": "2026-12-31T08:08:00.000000+00:00",
   "validDays": 30,
   "selectionPolicy": "Latest two generally released browser version lines on each platform, not two patches; exclude Early Stable/Beta. Safari uses named feature releases; 27.1 is iPhone Duo only and is not a desktop Safari release. Also recommend an iOS26.7.2 device as supplemental previous-major coverage, without assuming its Safari version.",
   "excludedEarlyStable": {
@@ -11,16 +11,16 @@
     "chrome-current": {
       "browserFamily": "chrome",
       "platform": "desktop",
-      "releaseLine": "159",
-      "minimumVerifiedVersion": "159.0.8154.34",
-      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
+      "releaseLine": "160",
+      "minimumVerifiedVersion": "160.0.8195.45",
+      "versionSource": "https://chromereleases.googleblog.com/2026/12/"
     },
     "chrome-previous": {
       "browserFamily": "chrome",
       "platform": "desktop",
-      "releaseLine": "158",
-      "minimumVerifiedVersion": "158.0.8127.90",
-      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
+      "releaseLine": "159",
+      "minimumVerifiedVersion": "159.0.8154.113",
+      "versionSource": "https://chromereleases.googleblog.com/2026/12/"
     },
     "chrome-minimum": {
       "browserFamily": "chrome",
@@ -33,15 +33,15 @@
     "edge-current": {
       "browserFamily": "edge",
       "platform": "desktop",
-      "releaseLine": "158",
-      "minimumVerifiedVersion": "158.0.4370.45",
+      "releaseLine": "159",
+      "minimumVerifiedVersion": "159.0.4402.72",
       "versionSource": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel"
     },
     "edge-previous": {
       "browserFamily": "edge",
       "platform": "desktop",
-      "releaseLine": "157",
-      "minimumVerifiedVersion": "157.0.4341.60",
+      "releaseLine": "158",
+      "minimumVerifiedVersion": "158.0.4370.61",
       "versionSource": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel"
     },
     "edge-minimum": {
@@ -55,16 +55,16 @@
     "firefox-current": {
       "browserFamily": "firefox",
       "platform": "desktop",
-      "releaseLine": "161",
-      "minimumVerifiedVersion": "161.0",
-      "versionSource": "https://www.firefox.com/en-US/firefox/161.0/releasenotes/"
+      "releaseLine": "162",
+      "minimumVerifiedVersion": "162.0.2",
+      "versionSource": "https://www.firefox.com/en-US/firefox/162.0.2/releasenotes/"
     },
     "firefox-previous": {
       "browserFamily": "firefox",
       "platform": "desktop",
-      "releaseLine": "160",
-      "minimumVerifiedVersion": "160.0.1",
-      "versionSource": "https://www.firefox.com/en-US/firefox/160.0.1/releasenotes/"
+      "releaseLine": "161",
+      "minimumVerifiedVersion": "161.0.1",
+      "versionSource": "https://www.firefox.com/en-US/firefox/161.0.1/releasenotes/"
     },
     "firefox-minimum": {
       "browserFamily": "firefox",
@@ -77,16 +77,16 @@
     "safari-current": {
       "browserFamily": "safari",
       "platform": "desktop",
-      "releaseLine": "27.2",
-      "minimumVerifiedVersion": "27.2",
-      "versionSource": "https://webkit.org/blog/18515/webkit-features-for-safari-27-2/"
+      "releaseLine": "27.3",
+      "minimumVerifiedVersion": "27.3.1",
+      "versionSource": "https://support.apple.com/en-us/100100"
     },
     "safari-previous": {
       "browserFamily": "safari",
       "platform": "desktop",
-      "releaseLine": "27.0",
-      "minimumVerifiedVersion": "27.0",
-      "versionSource": "https://support.apple.com/en-us/100100"
+      "releaseLine": "27.2",
+      "minimumVerifiedVersion": "27.2",
+      "versionSource": "https://webkit.org/blog/18515/webkit-features-for-safari-27-2/"
     },
     "safari-minimum": {
       "browserFamily": "safari",
@@ -101,20 +101,18 @@
     "ios-safari-current": {
       "browserFamily": "safari",
       "platform": "ios",
-      "releaseLine": "27.2",
-      "minimumVerifiedVersion": "27.2",
-      "versionSource": "https://webkit.org/blog/18515/webkit-features-for-safari-27-2/",
-      "osReleaseLine": "27.2"
+      "releaseLine": "27.3",
+      "minimumVerifiedVersion": "27.3.1",
+      "versionSource": "https://support.apple.com/en-us/100100",
+      "osReleaseLine": "27.3"
     },
     "ios-safari-previous": {
       "browserFamily": "safari",
       "platform": "ios",
-      "releaseLine": "27.1",
-      "minimumVerifiedVersion": "27.1",
-      "versionSource": "https://webkit.org/blog/18486/webkit-features-for-safari-27-1/",
-      "osReleaseLine": "27.1",
-      "deviceRequirement": "iPhone Duo; Safari 27.1 is device-specific",
-      "deviceModel": "iPhone Duo"
+      "releaseLine": "27.2",
+      "minimumVerifiedVersion": "27.2",
+      "versionSource": "https://webkit.org/blog/18515/webkit-features-for-safari-27-2/",
+      "osReleaseLine": "27.2"
     },
     "ios-safari-minimum": {
       "browserFamily": "safari",
@@ -128,16 +126,16 @@
     "android-chrome-current": {
       "browserFamily": "chrome",
       "platform": "android",
-      "releaseLine": "159",
-      "minimumVerifiedVersion": "159.0.8154.33",
-      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
+      "releaseLine": "160",
+      "minimumVerifiedVersion": "160.0.8195.60",
+      "versionSource": "https://chromereleases.googleblog.com/2026/12/"
     },
     "android-chrome-previous": {
       "browserFamily": "chrome",
       "platform": "android",
-      "releaseLine": "158",
-      "minimumVerifiedVersion": "158.0.8127.93",
-      "versionSource": "https://chromereleases.googleblog.com/2026/11/"
+      "releaseLine": "159",
+      "minimumVerifiedVersion": "159.0.8154.112",
+      "versionSource": "https://chromereleases.googleblog.com/2026/12/"
     },
     "android-chrome-minimum": {
       "browserFamily": "chrome",
