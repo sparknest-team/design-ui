@@ -2,41 +2,89 @@
 // Baseline compatible with Node >= 20 and modern browsers (Chrome 111 / Safari 16.4 / Firefox 121).
 
 const clamp = (v, min, max) => (v < min ? min : v > max ? max : v)
-
 const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 const linearToSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
+
+function parseHueAngle(raw, unit = 'deg') {
+  const value = Number.parseFloat(raw)
+  let deg = value
+  const u = unit.toLowerCase()
+  if (u === 'turn') deg = value * 360
+  else if (u === 'rad') deg = (value * 180) / Math.PI
+  else if (u === 'grad') deg = value * 0.9
+  return ((deg % 360) + 360) % 360
+}
+
+function hslToSrgb(hDeg, s, l) {
+  const h = ((hDeg % 360) + 360) % 360
+  const c = (1 - Math.abs(2 * l - 1)) * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const m = l - c / 2
+  let r1 = 0
+  let g1 = 0
+  let b1 = 0
+  if (h < 60) {
+    r1 = c
+    g1 = x
+  } else if (h < 120) {
+    r1 = x
+    g1 = c
+  } else if (h < 180) {
+    g1 = c
+    b1 = x
+  } else if (h < 240) {
+    g1 = x
+    b1 = c
+  } else if (h < 300) {
+    r1 = x
+    b1 = c
+  } else {
+    r1 = c
+    b1 = x
+  }
+  return {
+    r: clamp(r1 + m, 0, 1),
+    g: clamp(g1 + m, 0, 1),
+    b: clamp(b1 + m, 0, 1),
+  }
+}
 
 export function parseCssColor(input) {
   if (typeof input !== 'string') throw new TypeError(`Expected CSS color string, got ${typeof input}`)
   const str = input.trim()
+  const parseAlpha = (raw) =>
+    raw === undefined
+      ? 1
+      : raw.endsWith('%')
+        ? clamp(Number.parseFloat(raw) / 100, 0, 1)
+        : clamp(Number.parseFloat(raw), 0, 1)
 
-  // #RGB, #RGBA, #RRGGBB, #RRGGBBAA
   const hexMatch = /^#([0-9a-f]{3,8})$/i.exec(str)
   if (hexMatch) {
     const h = hexMatch[1]
     if (h.length === 3 || h.length === 4) {
-      const r = parseInt(h[0] + h[0], 16) / 255
-      const g = parseInt(h[1] + h[1], 16) / 255
-      const b = parseInt(h[2] + h[2], 16) / 255
-      const a = h.length === 4 ? parseInt(h[3] + h[3], 16) / 255 : 1
-      return { r, g, b, a }
+      return {
+        r: Number.parseInt(h[0] + h[0], 16) / 255,
+        g: Number.parseInt(h[1] + h[1], 16) / 255,
+        b: Number.parseInt(h[2] + h[2], 16) / 255,
+        a: h.length === 4 ? Number.parseInt(h[3] + h[3], 16) / 255 : 1,
+      }
     }
     if (h.length === 6 || h.length === 8) {
-      const r = parseInt(h.slice(0, 2), 16) / 255
-      const g = parseInt(h.slice(2, 4), 16) / 255
-      const b = parseInt(h.slice(4, 6), 16) / 255
-      const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1
-      return { r, g, b, a }
+      return {
+        r: Number.parseInt(h.slice(0, 2), 16) / 255,
+        g: Number.parseInt(h.slice(2, 4), 16) / 255,
+        b: Number.parseInt(h.slice(4, 6), 16) / 255,
+        a: h.length === 8 ? Number.parseInt(h.slice(6, 8), 16) / 255 : 1,
+      }
     }
   }
 
-  // rgb() / rgba() (comma or space syntax)
-  const rgbMatch = /^rgba?\(\s*([0-9.]+%?)\s*[\s,]\s*([0-9.]+%?)\s*[\s,]\s*([0-9.]+%?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(str)
+  const rgbMatch =
+    /^rgba?\(\s*([0-9.]+%?)\s*[\s,]\s*([0-9.]+%?)\s*[\s,]\s*([0-9.]+%?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(str)
   if (rgbMatch) {
     const parseChannel = (raw) =>
-      raw.endsWith('%') ? clamp(parseFloat(raw) / 100, 0, 1) : clamp(parseFloat(raw) / 255, 0, 1)
-    const parseAlpha = (raw) =>
-      raw === undefined ? 1 : raw.endsWith('%') ? clamp(parseFloat(raw) / 100, 0, 1) : clamp(parseFloat(raw), 0, 1)
+      raw.endsWith('%') ? clamp(Number.parseFloat(raw) / 100, 0, 1) : clamp(Number.parseFloat(raw) / 255, 0, 1)
     return {
       r: parseChannel(rgbMatch[1]),
       g: parseChannel(rgbMatch[2]),
@@ -45,19 +93,30 @@ export function parseCssColor(input) {
     }
   }
 
-  // oklch(L C H / A)
-  const oklchMatch = /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+([0-9.]+)(?:deg)?(?:\s*\/\s*([0-9.]+%?))?\s*\)$/i.exec(str)
-  if (oklchMatch) {
-    const lRaw = oklchMatch[1]
-    const l = lRaw.endsWith('%') ? parseFloat(lRaw) / 100 : parseFloat(lRaw)
-    const c = parseFloat(oklchMatch[2])
-    const h = parseFloat(oklchMatch[3])
-    const aRaw = oklchMatch[4]
-    const a = aRaw === undefined ? 1 : aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : parseFloat(aRaw)
-    return { ...oklchToSrgb({ l, c, h }), a: clamp(a, 0, 1) }
+  const hslMatch =
+    /^hsla?\(\s*([+-]?[0-9.]+)(deg|rad|grad|turn)?\s*[\s,]\s*([0-9.]+)%\s*[\s,]\s*([0-9.]+)%(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(
+      str,
+    )
+  if (hslMatch) {
+    const h = parseHueAngle(hslMatch[1], hslMatch[2])
+    const s = clamp(Number.parseFloat(hslMatch[3]) / 100, 0, 1)
+    const l = clamp(Number.parseFloat(hslMatch[4]) / 100, 0, 1)
+    return { ...hslToSrgb(h, s, l), a: parseAlpha(hslMatch[5]) }
   }
 
-  throw new Error(`Unsupported CSS color format: "${input}". Bare RGB channel tuples are forbidden; pass #hex, rgb(), or oklch().`)
+  const oklchMatch =
+    /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+([+-]?[0-9.]+)(deg|rad|grad|turn)?(?:\s*\/\s*([0-9.]+%?))?\s*\)$/i.exec(str)
+  if (oklchMatch) {
+    const lRaw = oklchMatch[1]
+    const l = lRaw.endsWith('%') ? Number.parseFloat(lRaw) / 100 : Number.parseFloat(lRaw)
+    const c = Number.parseFloat(oklchMatch[2])
+    const h = parseHueAngle(oklchMatch[3], oklchMatch[4])
+    return { ...oklchToSrgb({ l, c, h }), a: parseAlpha(oklchMatch[5]) }
+  }
+
+  throw new Error(
+    `Unsupported CSS color format: "${input}". Bare RGB channel tuples are forbidden; pass #hex, rgb(), hsl(), or oklch().`,
+  )
 }
 
 export function formatHex({ r, g, b, a = 1 }) {
@@ -67,6 +126,10 @@ export function formatHex({ r, g, b, a = 1 }) {
       .padStart(2, '0')
   const base = `#${toByte(r)}${toByte(g)}${toByte(b)}`
   return a < 0.999 ? `${base}${toByte(a)}` : base
+}
+
+export function formatOpaqueHex({ r, g, b }) {
+  return formatHex({ r, g, b, a: 1 })
 }
 
 export function formatRgba({ r, g, b }, alpha) {
@@ -110,7 +173,7 @@ function rawOklchToLinearSrgb({ l, c, h }) {
   const s3 = s_ * s_ * s_
 
   return {
-    lr: +4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+    lr: 4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
     lg: -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
     lb: -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
   }
@@ -119,7 +182,6 @@ function rawOklchToLinearSrgb({ l, c, h }) {
 const inGamut = ({ lr, lg, lb }) =>
   lr >= -0.0001 && lr <= 1.0001 && lg >= -0.0001 && lg <= 1.0001 && lb >= -0.0001 && lb <= 1.0001
 
-// Gamut-maps OKLCH to sRGB by preserving Lightness & Hue and binary-searching Chroma.
 export function oklchToSrgb({ l, c, h }) {
   const L = clamp(l, 0, 1)
   if (L <= 0.0001) return { r: 0, g: 0, b: 0 }
@@ -148,7 +210,7 @@ export function oklchToSrgb({ l, c, h }) {
 }
 
 export function oklchToHex(lch) {
-  return formatHex(oklchToSrgb(lch))
+  return formatOpaqueHex(oklchToSrgb(lch))
 }
 
 export function relativeLuminance(color) {
@@ -164,11 +226,6 @@ export function wcagContrast(foreground, background) {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
-// Automatically selects high-contrast foreground ink for any solid brand/status fill.
-// Accounts for the Helmholtz-Kohlrausch effect in OKLCH: saturated mid-tones (#00bebe teal,
-// #00b42a green, #ff7d00 orange) appear perceptually deeper and pair crisply with white text,
-// whereas high-lightness or pastel fills (#eaff68 lime, #ffc76b light amber, #cfc7ff lavender)
-// switch automatically to dark ink.
 export function pickReadableOnSolid(solidColor, { lightInk = '#ffffff', darkInk = '#17224b' } = {}) {
   const rgb = parseCssColor(solidColor)
   const { l, c } = srgbToOklch(rgb)
@@ -179,62 +236,50 @@ export function pickReadableOnSolid(solidColor, { lightInk = '#ffffff', darkInk 
   return lightInk
 }
 
-// Generates a perceptually uniform 10-step CSS #hex palette in OKLCH space.
-// Step 6 (index 5) preserves the exact input seed color in light mode so brand identity is exact.
 export function generateOklchScale(seedColor, { mode = 'light', surfaceColor } = {}) {
   const seedRgb = parseCssColor(seedColor)
-  const seedHex = formatHex(seedRgb)
+  const seedHex = formatOpaqueHex(seedRgb)
   const seedLch = srgbToOklch(seedRgb)
 
   if (mode === 'light') {
+    const hiL = clamp(Math.max(0.972, seedLch.l + (0.994 - seedLch.l) * 0.88), seedLch.l, 1)
     const lightTargets = [
-      { l: Math.max(0.965, seedLch.l + (0.985 - seedLch.l) * 0.88), cScale: 0.16 },
-      { l: Math.max(0.925, seedLch.l + (0.96 - seedLch.l) * 0.72), cScale: 0.32 },
-      { l: Math.max(0.865, seedLch.l + (0.92 - seedLch.l) * 0.54), cScale: 0.52 },
-      { l: Math.max(0.80, seedLch.l + (0.88 - seedLch.l) * 0.36), cScale: 0.72 },
-      { l: clamp(seedLch.l + (0.84 - seedLch.l) * 0.18, seedLch.l, 0.92), cScale: 0.88 },
-      null, // Step 6 = exact seed
-      { l: clamp(seedLch.l * 0.88, 0.22, 0.85), cScale: 0.96 },
-      { l: clamp(seedLch.l * 0.75, 0.18, 0.74), cScale: 0.90 },
-      { l: clamp(seedLch.l * 0.61, 0.14, 0.60), cScale: 0.80 },
-      { l: clamp(seedLch.l * 0.47, 0.10, 0.46), cScale: 0.68 },
+      { l: seedLch.l + (hiL - seedLch.l) * 0.94, cScale: 0.16 },
+      { l: seedLch.l + (hiL - seedLch.l) * 0.8, cScale: 0.32 },
+      { l: seedLch.l + (hiL - seedLch.l) * 0.63, cScale: 0.52 },
+      { l: seedLch.l + (hiL - seedLch.l) * 0.43, cScale: 0.72 },
+      { l: seedLch.l + (hiL - seedLch.l) * 0.22, cScale: 0.88 },
+      null,
+      { l: clamp(seedLch.l * 0.88, 0, seedLch.l), cScale: 0.96 },
+      { l: clamp(seedLch.l * 0.75, 0, seedLch.l), cScale: 0.9 },
+      { l: clamp(seedLch.l * 0.61, 0, seedLch.l), cScale: 0.8 },
+      { l: clamp(seedLch.l * 0.47, 0, seedLch.l), cScale: 0.68 },
     ]
     return lightTargets.map((step) =>
-      step === null
-        ? seedHex
-        : oklchToHex({
-            l: step.l,
-            c: seedLch.c * step.cScale,
-            h: seedLch.h,
-          }),
+      step === null ? seedHex : oklchToHex({ l: step.l, c: seedLch.c * step.cScale, h: seedLch.h }),
     )
   }
 
-  // Dark mode: step 1 is deepest surface-tinted shade, step 6 is vibrant dark-adapted primary, step 10 is pale highlight
-  const baseL = surfaceColor ? srgbToOklch(parseCssColor(surfaceColor)).l : 0.19
-  const anchorL = clamp(Math.max(seedLch.l, 0.64), 0.58, 0.92)
+  const baseL = clamp(surfaceColor ? srgbToOklch(parseCssColor(surfaceColor)).l : 0.19, 0.08, 0.45)
+  const anchorL = clamp(Math.max(seedLch.l, 0.64), 0.64, 1)
+  const preserveDarkSeed = seedLch.l >= 0.64
   const darkTargets = [
-    { l: clamp(baseL + (anchorL - baseL) * 0.14, 0.18, 0.34), cScale: 0.34 },
-    { l: clamp(baseL + (anchorL - baseL) * 0.26, 0.22, 0.42), cScale: 0.48 },
-    { l: clamp(baseL + (anchorL - baseL) * 0.40, 0.28, 0.52), cScale: 0.64 },
-    { l: clamp(baseL + (anchorL - baseL) * 0.56, 0.36, 0.64), cScale: 0.80 },
-    { l: clamp(baseL + (anchorL - baseL) * 0.76, 0.46, 0.78), cScale: 0.92 },
-    { l: anchorL, cScale: 1.0 },
-    { l: clamp(anchorL + (0.97 - anchorL) * 0.24, anchorL, 0.95), cScale: 0.84 },
-    { l: clamp(anchorL + (0.97 - anchorL) * 0.48, anchorL, 0.96), cScale: 0.64 },
-    { l: clamp(anchorL + (0.98 - anchorL) * 0.72, anchorL, 0.98), cScale: 0.40 },
-    { l: clamp(anchorL + (0.99 - anchorL) * 0.90, anchorL, 0.99), cScale: 0.20 },
+    { l: clamp(baseL + (anchorL - baseL) * 0.14, baseL, anchorL), cScale: 0.34 },
+    { l: clamp(baseL + (anchorL - baseL) * 0.26, baseL, anchorL), cScale: 0.48 },
+    { l: clamp(baseL + (anchorL - baseL) * 0.4, baseL, anchorL), cScale: 0.64 },
+    { l: clamp(baseL + (anchorL - baseL) * 0.56, baseL, anchorL), cScale: 0.8 },
+    { l: clamp(baseL + (anchorL - baseL) * 0.76, baseL, anchorL), cScale: 0.92 },
+    preserveDarkSeed ? null : { l: anchorL, cScale: 1 },
+    { l: clamp(anchorL + (Math.max(anchorL, 0.97) - anchorL) * 0.24, anchorL, 1), cScale: 0.84 },
+    { l: clamp(anchorL + (Math.max(anchorL, 0.975) - anchorL) * 0.48, anchorL, 1), cScale: 0.64 },
+    { l: clamp(anchorL + (Math.max(anchorL, 0.985) - anchorL) * 0.72, anchorL, 1), cScale: 0.4 },
+    { l: clamp(anchorL + (Math.max(anchorL, 0.992) - anchorL) * 0.9, anchorL, 1), cScale: 0.2 },
   ]
   return darkTargets.map((step) =>
-    oklchToHex({
-      l: step.l,
-      c: seedLch.c * step.cScale,
-      h: seedLch.h,
-    }),
+    step === null ? seedHex : oklchToHex({ l: step.l, c: seedLch.c * step.cScale, h: seedLch.h }),
   )
 }
 
-// Generates a 10-step neutral gray scale tinted subtly toward a surface or brand hue.
 export function generateNeutralScale({ surfaceColor = '#ffffff', contentColor = '#1d2129', mode = 'light' } = {}) {
   const surfLch = srgbToOklch(parseCssColor(surfaceColor))
   const inkLch = srgbToOklch(parseCssColor(contentColor))
@@ -243,8 +288,8 @@ export function generateNeutralScale({ surfaceColor = '#ffffff', contentColor = 
 
   const lightnessSteps =
     mode === 'light'
-      ? [0.978, 0.961, 0.929, 0.858, 0.765, 0.635, 0.485, 0.375, 0.285, clamp(inkLch.l, 0.14, 0.30)]
-      : [0.205, 0.255, 0.320, 0.395, 0.485, 0.595, 0.715, 0.825, 0.905, 0.965]
+      ? [0.978, 0.961, 0.929, 0.858, 0.765, 0.635, 0.485, 0.375, 0.285, clamp(inkLch.l, 0.14, 0.3)]
+      : [0.205, 0.255, 0.32, 0.395, 0.485, 0.595, 0.715, 0.825, 0.905, 0.965]
 
   return lightnessSteps.map((l, idx) =>
     oklchToHex({

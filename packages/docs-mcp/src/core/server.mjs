@@ -94,19 +94,60 @@ export async function startDocsMcpServer({ sites, version, frameworkLabel = 'Vue
     'generate_theme_from_seed',
     {
       description:
-        'Generate a contrast-safe W3C DTCG / OKLCH StyleVars theme object from high-level brand & visual seeds (primary, accent, surface, content, mode, radius, borderWidth, shadow, backdropBlur, density).',
+        'Generate a contrast-safe W3C DTCG / OKLCH StyleVars theme object from high-level brand & visual seeds (primary, accent, surface, content, info, success, warning, danger, mode, radius, borderWidth, shadow, backdropBlur, density, fontFamily, recipe).',
       inputSchema: {
-        primary: z.string().optional().describe('Primary action CSS color (#hex, rgb(), or oklch())'),
+        primary: z.string().optional().describe('Primary action CSS color (#hex, rgb(), hsl(), or oklch())'),
         accent: z.string().optional().describe('Selection/focus accent CSS color'),
         surface: z.string().optional().describe('Page background CSS color'),
         content: z.string().optional().describe('Primary ink CSS color'),
+        info: z.string().optional().describe('Informational status CSS color'),
+        success: z.string().optional().describe('Success status CSS color'),
+        warning: z.string().optional().describe('Warning status CSS color'),
+        danger: z.string().optional().describe('Danger/error status CSS color'),
         mode: z.enum(['light', 'dark']).optional(),
-        radius: z.enum(['none', 'sharp', 'sm', 'md', 'lg', 'xl', 'pill']).optional(),
+        radius: z
+          .union([
+            z.enum(['none', 'sharp', 'sm', 'md', 'lg', 'xl', 'pill']),
+            z.object({
+              sm: z.string().optional(),
+              md: z.string().optional(),
+              lg: z.string().optional(),
+              pill: z.string().optional(),
+            }),
+          ])
+          .optional(),
         borderWidth: z.string().optional(),
-        shadow: z.enum(['none', 'flat', 'crisp', 'soft', 'brutal']).optional(),
-        backdropBlur: z.enum(['none', 'sm', 'md', 'lg']).optional(),
-        density: z.enum(['compact', 'default', 'comfortable']).optional(),
+        shadow: z
+          .union([
+            z.enum(['none', 'flat', 'crisp', 'soft', 'brutal']),
+            z.object({ sm: z.string().optional(), md: z.string().optional(), lg: z.string().optional() }),
+          ])
+          .optional(),
+        backdropBlur: z.string().optional().describe("Blur preset ('none' | 'sm' | 'md' | 'lg') or CSS length/blur()"),
+        density: z
+          .union([
+            z.enum(['compact', 'default', 'comfortable']),
+            z.object({
+              xs: z.string().optional(),
+              sm: z.string().optional(),
+              md: z.string().optional(),
+              lg: z.string().optional(),
+              xl: z.string().optional(),
+            }),
+          ])
+          .optional(),
         fontFamily: z.string().optional(),
+        recipe: z
+          .object({
+            tonalMix: z.string().optional(),
+            standardBgMix: z.string().optional(),
+            standardBorderMix: z.string().optional(),
+            hoverOpacity: z.union([z.number(), z.string()]).optional(),
+            activeOpacity: z.union([z.number(), z.string()]).optional(),
+            plainHoverOpacity: z.union([z.number(), z.string()]).optional(),
+            plainActiveOpacity: z.union([z.number(), z.string()]).optional(),
+          })
+          .optional(),
         prefix: z.enum(['c', 'mp']).optional().describe('Token prefix: c for Cedar desktop, mp for Maple mobile'),
       },
     },
