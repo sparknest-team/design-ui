@@ -79,13 +79,13 @@ async function fixture(library = 'maple') {
 }
 test('version comparison cannot substitute two identical releases, old patches or Early Stable', () => {
   const valid = [
-    { version: '159.0.8154.34', executablePath: '/fixture/current' },
-    { version: '158.0.8127.90', executablePath: '/fixture/previous' },
+    { version: '160.0.8195.45', executablePath: '/fixture/current' },
+    { version: '159.0.8154.113', executablePath: '/fixture/previous' },
   ]
   assertStableChromeBinaries(valid)
   assert.throws(() => assertStableChromeBinaries([valid[0], valid[0]]), /duplicate/)
   assert.throws(() => assertStableChromeBinaries([{ ...valid[0], version: '157.0.8103.30' }, valid[1]]), /Early Stable/)
-  assert.throws(() => assertStableChromeBinaries([valid[0], { ...valid[1], version: '158.0.8127.38' }]), /predates/)
+  assert.throws(() => assertStableChromeBinaries([valid[0], { ...valid[1], version: '159.0.8154.34' }]), /predates/)
 })
 
 test('mobile release acceptance binds platform, exact release line, capabilities, physical devices and evidence hashes', async () => {
@@ -117,10 +117,9 @@ test('mobile release acceptance binds platform, exact release line, capabilities
       await assert.rejects(verifyNativeAcceptance(f.root, 'maple', f.path), reason)
     }
     for (const [id, field, value, reason] of [
-      ['android-chrome-current', 'browserVersion', '159.0.8154.18', /older/],
-      ['android-chrome-previous', 'browserVersion', '159.0.8154.18', /version line/],
+      ['android-chrome-current', 'browserVersion', '160.0.8195.35', /older/],
+      ['android-chrome-previous', 'browserVersion', '160.0.8195.35', /version line/],
       ['ios-safari-minimum', 'browserVersion', '18.4', /version line/],
-      ['ios-safari-previous', 'device', 'ordinary iPhone', /iPhone Duo/],
       ['wechat-android', 'engineVersionSource', '', /verified/],
       ['wechat-ios', 'hostAppVersion', '', /host app/],
       ['android-webview-minimum', 'engineName', '', /actual WebView/],
@@ -129,6 +128,17 @@ test('mobile release acceptance binds platform, exact release line, capabilities
       changed.targets.find((row) => row.id === id)[field] = value
       await f.save(changed)
       await assert.rejects(verifyNativeAcceptance(f.root, 'maple', f.path), reason)
+    }
+    const prevModel = targetCatalog.maple['ios-safari-previous'].deviceModel
+    try {
+      targetCatalog.maple['ios-safari-previous'].deviceModel = 'iPhone Duo'
+      const changed = structuredClone(f.report)
+      changed.targets.find((row) => row.id === 'ios-safari-previous').device = 'ordinary iPhone'
+      await f.save(changed)
+      await assert.rejects(verifyNativeAcceptance(f.root, 'maple', f.path), /iPhone Duo/)
+    } finally {
+      if (prevModel === undefined) delete targetCatalog.maple['ios-safari-previous'].deviceModel
+      else targetCatalog.maple['ios-safari-previous'].deviceModel = prevModel
     }
     await f.save({ ...f.report, targetCatalogSha256: 'old-catalog' })
     await assert.rejects(verifyNativeAcceptance(f.root, 'maple', f.path), /catalog changed/)
