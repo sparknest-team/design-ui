@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  compileSystemLess,
-  compileValueExpression,
-  dtcgPathToCssVar,
-} from '../src/compiler.mjs'
+import { compileSystemLess, compileValueExpression, dtcgPathToCssVar } from '../src/compiler.mjs'
 import { fromSeed } from '../src/from-seed.mjs'
 import {
   formatHex,
@@ -58,10 +54,32 @@ test('fromSeed generates contrast-safe, bare-channel-free themes across Firefly 
   assert.equal(firefly['--mp-sys-color-accent'], '#816ce0')
   assert.equal(firefly['--mp-sys-color-content-on-action'], '#17224b')
   assert.equal(firefly['--mp-sys-color-content-on-accent'], '#ffffff')
+  assert.equal(firefly['--mp-sys-control-border-radius'], 'var(--mp-sys-radius-pill)')
+  assert.equal('--mp-color-neutral-1' in firefly, false)
   assert.ok(wcagContrast(firefly['--mp-sys-color-content-on-action'], '#eaff68') > 10)
   for (const [k, v] of Object.entries(firefly)) {
     assert.equal(isBareRgbTuple(v), false, `${k} emitted bare RGB tuple: ${v}`)
   }
+
+  for (const seed of ['#000000', '#0f172a', '#6366f1', '#eaff68', '#ffffff']) {
+    const lightL = generateOklchScale(seed, { mode: 'light' }).map((hex) => srgbToOklch(parseCssColor(hex)).l)
+    for (let i = 1; i < lightL.length; i++) assert.ok(lightL[i] <= lightL[i - 1] + 0.005)
+    const darkL = generateOklchScale(seed, { mode: 'dark' }).map((hex) => srgbToOklch(parseCssColor(hex)).l)
+    for (let i = 1; i < darkL.length; i++) assert.ok(darkL[i] >= darkL[i - 1] - 0.005)
+  }
+
+  const whiteDark = fromSeed({ primary: '#ffffff', mode: 'dark' }, { prefix: 'c' })
+  assert.equal(whiteDark['--c-primary-6'], '#ffffff')
+  assert.equal(whiteDark['--c-sys-color-content-on-action'], '#17171a')
+
+  const hslZeroBlur = fromSeed({ primary: 'hsl(239 84% 67% / 50%)', backdropBlur: '0px' }, { prefix: 'c' })
+  assert.match(hslZeroBlur['--c-primary-6'], /^#[0-9a-f]{6}$/)
+  assert.equal(hslZeroBlur['--c-sys-backdrop-filter-popup'], 'none')
+  assert.equal(hslZeroBlur['--c-sys-color-surface-overlay'], '#ffffff')
+
+  const sharedDark = fromSeed({ primary: '#eaff68', content: '#17224b', mode: 'dark' }, { prefix: 'mp' })
+  assert.ok(srgbToOklch(parseCssColor(sharedDark['--mp-sys-color-content-primary'])).l > 0.85)
+  assert.equal(sharedDark['--mp-sys-color-content-on-action'], '#17224b')
 
   const brutal = fromSeed(
     {
