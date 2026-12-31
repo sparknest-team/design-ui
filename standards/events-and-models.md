@@ -11,20 +11,22 @@
 
 Button/SplitButton 的 click 使用普通 Emits 通知，支持 async 监听器，但不使用监听器返回值驱动加载。业务通过 loading（SplitButton 通过 buttonProps.loading）控制等待，并在 finally 中恢复；错误处理使用正常的 Vue 事件错误链。基础 Button 不提供 action 或 autoLoading 任务入口。
 
-主值与默认值统一采用 `modelValue` / `defaultValue`，支持普通 `v-model`。Tabs 主值为标签 name，Collapse 为展开项 name 数组，Pagination 为当前页码，Steps 为当前步骤（后二者从 1 开始）。`defaultValue` 仅在创建时初始化非受控状态，不监听后续变化、不在初始化时发更新事件、不回写父级；显式受控值优先。Pagination 的 `pageSize/defaultPageSize`、选择器的 `inputValue/defaultInputValue` 与 `open/defaultOpen` 仍为独立状态。选项对象的 `value/label` 表示身份/展示内容，与组件主值无冲突。
+主值与默认值统一采用 `modelValue` / `defaultValue`，支持普通 `v-model`。Tabs 主值为标签 name，Collapse 为展开项 name 数组，Pagination 为当前页码（从 1 开始），Steps 为当前步骤索引（从 0 开始）。`defaultValue` 仅在创建时初始化非受控状态，不监听后续变化、不在初始化时发更新事件、不回写父级；显式受控值优先。Pagination 的 `pageSize/defaultPageSize`、选择器的 `inputValue/defaultInputValue` 与 `open/defaultOpen` 仍为独立状态。选项对象的 `value/label` 表示身份/展示内容，与组件主值无冲突。
 
 动作菜单、弹层或可打开面板优先使用 open/update:open/defaultOpen，不为统一主值而改成 modelValue。FAB 的 open 表示动作菜单，visible 表示整体显示，openIcon/closedIcon 表示展开/收起图标。Tabs 的 TabPane/TabNav/TabItem 使用必填且同组唯一的 name；Vue key 只用于节点复用，不作为业务标识的后备来源。
 
-主值审查补充：Carousel 与 ImagePreviewGroup 的模型是从 1 开始的序号，TabBar 使用子项 name 或位置索引，FloatingPanel 使用modelValue/defaultValue 表示 px 停靠高度；这些数值不改成 open。Image 的单一内嵌预览面板也使用 open/defaultOpen。Switch.defaultValue 是实际选项值，不能继续把它当成 boolean 的 defaultChecked。声明式子项业务标识使用 name；数据选项 value/label、行键和文件 uid 保持各自语义。完整范围及具名状态保留理由见 audits/primary-model-naming.md。
+主值审查补充：除 Pagination 页码从 1 开始外，Carousel、ImagePreviewGroup、Steps 等位置型组件的模型统一为从 0 开始的 `index`，TabBar 使用子项 name 或从 0 开始的位置索引，FloatingPanel 使用 modelValue/defaultValue 表示 px 停靠高度；这些数值不改成 open。Image 的单一内嵌预览面板也使用 open/defaultOpen。Switch.defaultValue 是实际选项值，不能继续把它当成 boolean 的 defaultChecked。声明式子项业务标识使用 name；数据选项 value/label、行键和文件 uid 保持各自语义。完整范围及具名状态保留理由见 audits/primary-model-naming.md。
 
 ### 数据字段、序号与尺寸状态
 
-Tree / TreeSelect 业务节点使用 value/label/children，状态集合使用 selectedValues/checkedValues/halfCheckedValues/expandedValues；声明式子项使用 name，Vue key 与 Table rowKey 保持原有含义。Carousel / ImagePreviewGroup 对外序号从 1 开始，包括模型、方法与事件；渲染参数使用 slideNumber/imageNumber，内部数组下标仍从 0 开始。FloatingPanel 使用 modelValue/defaultValue/update:modelValue 表示 px 高度，FAB.visible/open 分别控制整体显示和动作菜单展开。
+Tree / TreeSelect 业务节点使用 value/label/children，状态集合使用 selectedValues/checkedValues/halfCheckedValues/expandedValues；声明式子项使用 name，Vue key 与 Table rowKey 保持原有含义。Carousel / ImagePreviewGroup / Steps 对外索引统一从 0 开始，包括模型、方法与事件；渲染与事件参数统一使用 `index`（及 `previousIndex`），默认视觉展示（如步骤圆圈数字与预览页码 `1 / N`）在渲染层做 `index + 1`。FloatingPanel 使用 modelValue/defaultValue/update:modelValue 表示 px 高度，FAB.visible/open 分别控制整体显示和动作菜单展开。
 
-## Explicit loading and before-hook feedback (2026-10-30)
+## Explicit loading, before-hook feedback, and dynamic URL resolution
 
-普通通知事件不读取返回值、不推断 async loading。业务 loading 与守卫 pending 是两个独立来源，展示取 OR。守卫等待期间标记 aria-busy 并给出可见反馈；false/拒绝/异常后恢复，重置或失活后的旧结果不能写回或清除新等待。
+普通通知事件（如 `close`、`change`、`remove`、`preview`、`download`）不读取返回值、不推断 async loading，专供状态同步与无损埋点。需要异步校验或自定义接管默认动作时，统一提供 `beforeXxx` Prop（如 `beforeClose`、`beforeChange`、`beforeRemove`、`beforePreview`、`beforeDownload`，支持 `boolean | void | Promise<boolean | void>`）：业务 loading 与守卫 pending 是两个独立来源，展示取 OR；守卫等待期间禁用对应触发按钮或标记 `aria-busy` 并给出可见反馈；返回 `false` 或 Promise reject 后恢复且不触发后续默认动作与事后通知事件；重置或失活后的旧结果不能写回或清除新等待。
 
-组件保留具名职责：字段复用 FieldDecorator 或共享 PendingFeedback；Dialog/Drawer/Popconfirm 的确认/取消使用原有按钮加载属性；没有默认按钮的关闭操作和自定义 footer 使用公共反馈。Upload 的 beforeAdd/beforeRead/beforeUpload/beforeRemove 汇总并发等待，不串行化不同文件。TabBar 保留不同目标的最后请求优先，同一目标不重复提交。SwipeCell 关闭守卫异常改为 guard-error 通知并恢复；新手势取消旧关闭请求。
+带有效期的私有存储资源（`Image`、`ImagePreview` / `ImagePreviewGroup`、`Upload`、`Avatar`）统一通过 `resolveUrl` Prop 按需返回 `string | undefined | Promise<string | undefined>`（多场景组件通过上下文传入 `action: 'thumbnail' | 'preview' | 'download'`），保持 `src`、`imageUrl` 与 `UploadFileItem.url` / `thumbnailUrl` 为纯字符串：有初始地址时首屏直出，组件在存活及预览弹窗开关期间复用已解析地址，仅在 `<img>` 加载失败（如 403 过期）时自动单次重调 `resolveUrl` 刷新，并在点击下载时实时获取下载地址；无初始地址时媒体展示按需解析、普通附件点击预览/下载时按需解析，并将解析出的真实 `{ url }` 传入 `beforePreview` / `beforeDownload` 及 `preview` / `download` 事件。
+
+组件保留具名职责：字段复用 FieldDecorator 或共享 PendingFeedback；Dialog/Drawer/Popconfirm 的确认/取消使用原有按钮加载属性；没有默认按钮的关闭操作和自定义 footer 使用公共反馈。Upload 的 beforeAdd/beforeRead/beforeUpload/beforeRemove/beforePreview 汇总并发等待，不串行化不同文件。Tabs / TabBar 的 beforeChange 保留不同目标的最后请求优先，同一目标不重复提交。SwipeCell 关闭守卫异常改为 guard-error 通知并恢复；新手势取消旧关闭请求。
 
 保留现有 before 签名和 done 协议，不把普通事件改成函数 Prop。纯布局组件不因统一规则而新增 loading。
