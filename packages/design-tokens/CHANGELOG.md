@@ -1,5 +1,11 @@
 # @sparknest/design-tokens-vue
 
+## 1.19.2
+
+### Patch Changes
+
+- [#120](https://github.com/sparknest-team/design-ui/pull/120) [`6b676f7`](https://github.com/sparknest-team/design-ui/commit/6b676f795dbfba2c789a6a88604918d5b8b918b6) Thanks [@sparknest-team](https://github.com/sparknest-team)! - fix(design-tokens): align `fromSeed` token emission with canonical DTCG variables and sync full 16-option MCP seed schema
+
 ## 1.19.1
 
 No changes in this release.
