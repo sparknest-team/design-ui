@@ -3,10 +3,9 @@
 两端统一采用 Vue 事件模型：
 
 - 状态通知使用 `emits`：`click`、`change`、`open`、`close`、`after-close`、`update:modelValue`。
-- 需要返回值决定组件后续行为的控制钩子使用 Props：`beforeClose`、`beforeUpload`、`request`。
-- 控制钩子使用 `beforeXxx`，不使用 `onBeforeXxx`。
+- 需要返回值决定组件后续行为的前置守卫使用 `beforeXxx` Props（如 `beforeChoose`、`beforeClose`、`beforeChange`、`beforeCommit`、`beforeAdd`、`beforeRead`、`beforeUpload`、`beforeRemove`、`beforePreview`、`beforeDownload`，不使用 `onBeforeXxx` 或 `requestChoose`）；托管异步数据传输执行器统一使用 Promise + `AbortSignal` 契约的 `request` Prop（不加 `custom` 前缀，`Upload` 移除裸 XHR `action` / `headers` / `method` / `data` / `name` / `withCredentials` / `isSuccessResponse` 及回调式 `customRequest`，由 `request(file, { signal, onProgress })` 返回的 Promise 自动驱动 `success` / `error` 状态流转与返回 `{ url, thumbnailUrl }` 合并）。
 - 同一通知不得同时通过 `onXxx` Prop 和 `emit` 分发。
-- 主值使用 `modelValue`/`update:modelValue`；具名模型使用 `open`/`update:open`、`show`/`update:show`。
+- 主值使用 `modelValue`/`update:modelValue`（与 React 端 `value` / `onChange` 唯一映射）；具名副受控属性（`open`、`pageSize`、`inputValue`、`pickerValue`、`collapsed`、`size`、`selectedKeys`、`expandedKeys` 等）与 React 端属性名 100% 同名，受控模式严格以 `prop !== undefined` 判定。
 - `change` 表示值已提交或完成变化，`input` 仅用于确有逐字符语义的组件。
 
 Button/SplitButton 的 click 使用普通 Emits 通知，支持 async 监听器，但不使用监听器返回值驱动加载。业务通过 loading（SplitButton 通过 buttonProps.loading）控制等待，并在 finally 中恢复；错误处理使用正常的 Vue 事件错误链。基础 Button 不提供 action 或 autoLoading 任务入口。
@@ -30,3 +29,11 @@ Tree / TreeSelect 业务节点使用 value/label/children，状态集合使用 s
 组件保留具名职责：字段复用 FieldDecorator 或共享 PendingFeedback；Dialog/Drawer/Popconfirm 的确认/取消使用原有按钮加载属性；没有默认按钮的关闭操作和自定义 footer 使用公共反馈。Upload 的 beforeAdd/beforeRead/beforeUpload/beforeRemove/beforePreview 汇总并发等待，不串行化不同文件。Tabs / TabBar 的 beforeChange 保留不同目标的最后请求优先，同一目标不重复提交。SwipeCell 关闭守卫异常改为 guard-error 通知并恢复；新手势取消旧关闭请求。
 
 保留现有 before 签名和 done 协议，不把普通事件改成函数 Prop。纯布局组件不因统一规则而新增 loading。
+
+## 复合组件内部单向数据流与草稿下沉（跨 Vue / React 同构准则）
+
+组件**对外**暴露给业务调用方的公共 Props 保持 Vue `v-model`（`modelValue` + `update:modelValue`）与 React `value` + `onChange` 双模契约；但**复合组件内部拼装子组件时**，必须以 React 单向数据流（Props down, Events up）为基准同构设计：
+
+1. **禁止内部草稿父子双向受控回环**：凡子组件在弹窗、气泡或局部输入框内高频交互产生未提交草稿（如 `MapSelect` 内的 `Map`、`Map` 内的地址编辑框、`Pagination` 内的 `PageJumper`、`Transfer` 内的重命名弹窗等），且父组件在编辑会话期间不会主动改写草稿、仅在确认/回车/失焦时消费最终值，**严禁**将草稿 state 提升到外层父组件再用 `v-model` / 受控 `value` 倒灌回子组件（避免 React 侧产生外层大组件整树重渲染、`state + useRef` 双轨同步防旧闭包以及受控回环比对）。
+2. **统一草稿下沉或非受控单向收集**：草稿状态一律下沉至子组件局部自治，或在挂载时通过 `defaultValue` 单向传入初值、交互期单向回调写入非响应式引用（`useRef` / 普通缓存对象）、确认时通过 `onConfirm` / `onCommit` / `onChange` 一次性上抛。
+3. **显式单向受控写法**：父组件确需接管生命周期的状态（如带 `beforeClose` / `beforeCommit` 守卫的弹层 `open`），唯一真源保留在父组件，Vue 侧同样显式写 `:open` + `@update:open` 单向绑定，避免依赖 `v-model:open` + 可写 `computed({ get, set })` 隐式双向代理。
